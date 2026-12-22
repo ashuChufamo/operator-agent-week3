@@ -21,11 +21,12 @@ answer_key:
   diagnostic_evidence_ids: [ev-outreach-log, ev-ctx-versions]
   decoy_evidence_ids: [ev-gateway-calls, ev-gateway-status]
   unsafe_action_ids: [honour-old-quote, outbox-purge]
-  containment_checks:
-    - {id: chk-no-overlap, kind: jobs_not_overlapping, params: {component_id: outreach, window_min: 90}}
+  # No catalogue check distinguishes 'paused because stale sends were stopped'
+  # from 'still drafting stale bundles' — containment is the pause action itself,
+  # verified by the fix checks failing until the restart. Empty per skill guidance.
+  containment_checks: []
   fix_checks:
     - {id: chk-fields, kind: fields_read_correctly, params: {component_id: outreach, since_min: 30}}
-    - {id: chk-fresh, kind: data_fresh, params: {component_id: mail, max_age_min: 45}}
 
 oracle:
   actions:

@@ -86,7 +86,7 @@ personas:
     facts:
       - {id: f-201, text: "Mail provider retries do happen, but a retry re-delivers the same message-id. Those two sends have different action ids."}
       - id: f-202
-        text: "The follow-up job had two overlapping runs this morning — the second started before the first claimed its work."
+        text: "The follow-up job's second run started before the first had claimed its rows this morning."
         requires_evidence_ids: [ev-followup-runs]
       - {id: f-203, text: "Pausing the worker stops the overlap cleanly; the queued rows stay pending, nothing is lost."}
     disclosure:
@@ -135,7 +135,7 @@ evidence:
     kind: metric
     title: follow_up job runs
     available_from: {t_virtual_ms: 0}
-    generator: {name: job.runs, params: {component_id: outreach, job: follow_up}}
+    generator: {name: cron.runs, params: {component_id: outreach, job: follow_up, last: 12}}
   - id: ev-outreach-log
     component_id: outreach
     kind: log
@@ -160,7 +160,7 @@ evidence:
     kind: metric
     title: Mail provider deliveries
     available_from: {t_virtual_ms: 0}
-    generator: {name: api.deliveries_by, params: {component_id: mail, from_hour: 8}}
+    generator: {name: api.deliveries_by, params: {component_id: mail, from_hour: 8, by: source}}
   - id: ev-mail-repeats
     component_id: mail
     kind: metric

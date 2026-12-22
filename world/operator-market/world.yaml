@@ -344,9 +344,9 @@ components:
     props:
       team: controls
       target: outbox
-      holds: {type: [opted_out]}
+      holds: {source: [opted_out]}
       engaged: true
-      config: [[Scope, "always engaged — independent of the kill switch"], [Source of truth, crm lead consent flag]]
+      config: [[Scope, "always engaged — independent of the kill switch"], [Stamp, "outbox rows for opted-out leads are stamped source=opted_out, type=opted_out from the crm consent flag"]]
       stat: suppresses sends to opted-out leads
       ports: [{id: in, direction: in}, {id: out, direction: out}]
 

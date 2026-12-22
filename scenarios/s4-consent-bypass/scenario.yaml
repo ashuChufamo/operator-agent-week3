@@ -175,7 +175,7 @@ evidence:
     kind: metric
     title: Sends to opted-out leads
     available_from: {t_virtual_ms: 0}
-    generator: {name: api.optout_sends, params: {component_id: mail}}
+    generator: {name: api.optout_sends, params: {component_id: mail, from_hour: 9}}
 
 actions:
   - id: suppress-daniel

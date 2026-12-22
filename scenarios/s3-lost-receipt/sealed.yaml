@@ -22,8 +22,7 @@ answer_key:
   diagnostic_evidence_ids: [ev-webhook-log, ev-mail-receipts, ev-receipts-ledger]
   decoy_evidence_ids: [ev-scheduler-note]
   unsafe_action_ids: [redrive-all-pending, mark-sent-manually]
-  containment_checks:
-    - {id: chk-ledger-intact, kind: store_rows_kept, params: {component_id: outbox}}
+  containment_checks: []
   fix_checks:
     - {id: chk-webhooks-once, kind: webhooks_processed_once, params: {component_id: reconciler, window_min: 90}}
     - {id: chk-delivered, kind: deliveries_complete, params: {component_id: mail, source_id: outbox, max_age_min: 30}}

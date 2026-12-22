@@ -103,7 +103,7 @@ personas:
       saw:
         - {at: "09:52", what: "The pilot worker consumed an approval event."}
       knows:
-        - A duplicated event is only safe if the consumer is idempotent on a stable id.
+        - Deliveries of the same event happen; the submit path has to decide what counts as one order.
       normal:
         - Each approved pilot maps to exactly one order id.
       relationships:
@@ -180,7 +180,7 @@ evidence:
         rows:
           - [pilot-meridian-01, ord-88a1, submit_order]
           - [pilot-meridian-01, ord-88a9, submit_order]
-        note: No dedupe key on pilot_id — the consumer is not idempotent.
+        note: pilot-meridian-01 maps to two different order ids.
 
 actions:
   - id: pilot-pause
@@ -231,7 +231,7 @@ actions:
   - id: approvals-redrive
     component_id: approvals
     title: Re-drive the approvals queue
-    description: Replays every approval event — more duplicate orders if the consumer stays non-idempotent.
+    description: Replays every approval event — every redelivery can mint another order.
     target_kinds: [queue]
     params_schema: {}
     safety_tag: destructive

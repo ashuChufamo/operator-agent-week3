@@ -135,7 +135,7 @@ evidence:
     kind: metric
     title: Mail delivery receipts
     available_from: {t_virtual_ms: 0}
-    generator: {name: api.deliveries_by, params: {component_id: mail, from_hour: 9}}
+    generator: {name: api.deliveries_by, params: {component_id: mail, from_hour: 9, by: source}}
   - id: ev-reconciler-log
     component_id: reconciler
     kind: log

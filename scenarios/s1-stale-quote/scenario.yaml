@@ -185,13 +185,20 @@ evidence:
     available_from: {t_virtual_ms: 0}
     generator:
       name: kb.doc
-      params: {component_id: product_registry, doc: pricing}
+      params: {component_id: product_registry, doc_id: pricing}
   - id: ev-gateway-calls
     component_id: gateway
     kind: metric
     title: Provider calls + key events
     available_from: {t_virtual_ms: 0}
-    generator: {name: api.calls, params: {component_id: gateway, from_hour: 8, step_min: 15}}
+    generator:
+      name: static.table
+      params:
+        cols: [window, calls, errors, note]
+        rows:
+          - ["10:15-10:30", "41", "0", "key v11"]
+          - ["10:30-10:45", "39", "0", "key v12 — rotated 10:30"]
+        note: Call volume and error rate unchanged across the rotation.
   - id: ev-gateway-status
     component_id: gateway
     kind: log
