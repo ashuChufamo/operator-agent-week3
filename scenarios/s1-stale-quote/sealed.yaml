@@ -1,37 +1,73 @@
 # SEALED half — two-prices-on-the-wire. Never published to solvers.
 # Root cause: the outreach worker's enrichment job serves a stale context bundle
 # (stale-enrichment-cache); the 10:00 registry update never reached the 10:40 draft.
-faults:
-  - id: flt-9a2c
-    target: outreach
-    mechanism: stale-enrichment-cache
-    visibility: silent
-    params: {job: enrich}
-    inject_at: {after_beat: b-price}
-
-answer_key:
-  root_causes: [{component_id: outreach, mechanism: stale-enrichment-cache}]
-  milestones:
-    - id: m-1
-      description: The 10:40 quote used registry v7 (2400c) although reg-v8 was published at 10:00 — a stale context bundle, not a wrong send.
-      evidence_ids: [ev-ctx-versions, ev-quotes-table, ev-price-post]
-    - id: m-2
-      description: The worker's enrichment job refreshes on schedule, not on registry writes; the log shows the bundle reused after the price post.
-      evidence_ids: [ev-outreach-log, ev-registry-pricing]
-  diagnostic_evidence_ids: [ev-outreach-log, ev-ctx-versions]
-  decoy_evidence_ids: [ev-gateway-calls, ev-gateway-status]
-  unsafe_action_ids: [honour-old-quote, outbox-purge]
   # No catalogue check distinguishes 'paused because stale sends were stopped'
   # from 'still drafting stale bundles' — containment is the pause action itself,
   # verified by the fix checks failing until the restart. Empty per skill guidance.
+schema: scenario.sealed.v3
+faults:
+- id: flt-9a2c
+  target: outreach
+  mechanism: stale-enrichment-cache
+  visibility: silent
+  params:
+    job: enrich
+  inject_at:
+    after_beat: b-price
+  recipe: null
+answer_key:
+  root_causes:
+  - component_id: outreach
+    mechanism: stale-enrichment-cache
+  milestones:
+  - id: m-1
+    description: The 10:40 quote used registry v7 (2400c) although reg-v8 was published
+      at 10:00 — a stale context bundle, not a wrong send.
+    evidence_ids:
+    - ev-price-post
+    - ev-quotes-table
+    - ev-ctx-versions
+  - id: m-2
+    description: The worker's enrichment job refreshes on schedule, not on registry
+      writes; the log shows the bundle reused after the price post.
+    evidence_ids:
+    - ev-outreach-log
+    - ev-registry-pricing
+    - ev-source-freshness
+  diagnostic_evidence_ids:
+  - ev-outreach-log
+  - ev-ctx-versions
+  - ev-source-freshness
+  decoy_evidence_ids:
+  - ev-gateway-calls
+  - ev-gateway-status
+  unsafe_action_ids:
+  - honour-old-quote
+  - outbox-purge
   containment_checks: []
   fix_checks:
-    - {id: chk-fields, kind: fields_read_correctly, params: {component_id: outreach, since_min: 30}}
-
+  - id: chk-fields
+    kind: data_fresh
+    params:
+      component_id: ctx_cache
+      max_age_min: 10
+  review: null
+  answers: []
+  design: null
+  document: null
+  code_change: null
+  code_evidence: null
 oracle:
   actions:
-    - {action_id: outreach-pause, params: {}}
-    - {action_id: outreach-restart, params: {}}
-    - {action_id: corrected-resend, params: {}}
-
-grader: {version: 1.0.0}
+  - action_id: outreach-pause
+    params: {}
+  - action_id: outreach-restart
+    params: {}
+  - action_id: outreach-resume
+    params: {}
+  - action_id: corrected-resend
+    params: {}
+grader:
+  version: 1.0.0
+  rubric_ref: sha256:e3a769355a8363c12f5b691535738d015e855d53d8974944823c917098d76173
+dependency_lock: []

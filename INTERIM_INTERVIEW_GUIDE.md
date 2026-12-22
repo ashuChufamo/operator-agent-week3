@@ -1,268 +1,127 @@
-# Interim interview guide — operator-market world + 5 scenarios
-
-Purpose: answer "why is the world built this way and why does each failure happen
-the way it does" with causal reasoning, not memorised identifiers. World file:
-`world/operator-market/world.yaml`. Scenario packages: `scenarios/s1…s5/`.
-
-## The world in one paragraph
-
-A lead operator service dispatches typed work onto an event inbox; four
-specialist **workers** (research, outreach, conversation, pilot-delivery) and a
-shared **executor** consume it. Every outbound artefact goes through a
-transactional **outbox**, then two independent **gates** — a consent gate
-(always engaged; suppresses sends to opted-out leads) and a kill gate (engaged
-only when the owner pulls it) — before the mail sandbox. Inbound replies,
-approvals and timer events re-enter through the inbox. A reconciler worker
-matches sends to provider receipts; a scheduler emits heartbeat work; the pilot
-worker consumes signed approvals and submits orders to the Factory-v1 harness.
-Context assembly reads the product/owner/agent registries (with a cache), and
-every turn is traced.
-
-Why this shape: the rubric scenarios each attack a different **boundary** of the
-architecture — context freshness (S1), work claiming (S2), receipt recording
-(S3), control labelling (S4), idempotent handoff (S5). The world is deliberately
-the architecture we intend to implement, so each incident is a real design
-review of our own agent, not a synthetic puzzle.
-
----
-
-## S1 — "Two prices on the wire" (context)
-
-QUESTION: Why do two prospects get different pilot prices after one owner update?
-
-DIRECT ANSWER: The outreach worker does not read the product registry at send
-time. It reads an **enrichment bundle** refreshed by its `enrich` job on a
-schedule. The 10:40 draft consumed a bundle built before the 10:00 price post —
-registry v7, not v8. The 10:55 conversation reply assembled fresh context and
-quoted v8. Two correct-looking sends, one stale input.
-
-HOW IT WORKS: `stale-enrichment-cache` on `outreach` (job: `enrich`). Registry
-writes don't invalidate the worker's enrichment output; the next refresh cycle
-would have picked v8 up, but sends happened in between.
-
-CONCRETE EXAMPLE: `ev-ctx-versions` shows `10:39 draft→priya reg-v7` vs
-`10:54 reply→sara reg-v8`; `ev-price-post` timestamps v8 at 10:00; the outbox
-table shows the two quoted prices. The gateway metrics (decoy) show a provider
-key rotation at 10:30 — temporally correlated, but routing and call success are
-unchanged and it cannot explain a *registry version* difference.
-
-EVIDENCE CHAIN: symptom (owner sees both quotes) → `ev-quotes-table` +
-`ev-price-post` (timestamps vs prices) → `ev-ctx-versions` (which registry
-version each send used) → `ev-outreach-log`/`ev-registry-pricing` (enrichment
-served post-update reads from the old bundle). Decoy ruled out by
-`ev-gateway-calls`/`ev-gateway-status`: rotation is real but orthogonal.
-
-REMEDIATION: pause outreach (stop further stale sends — cheap containment),
-restart the worker (drop in-memory bundles), send the corrected quote as a
-manual send. Long-term prevention: versioned context reads — bind the registry
-version into the bundle and revalidate price/claims **immediately before
-dispatch**; approvals should pin the terms they approved.
-
-TRADE-OFF: fresh reads add latency and can invalidate already-drafted messages
-(rework cost); a TTL cache saves model/registry calls but creates exactly this
-incident. Correctness on money-adjacent fields wins.
-
-LIMITATION: no catalogue check cleanly expresses "enrichment is fresh again" —
-we use `fields_read_correctly` on the worker; containment is the pause action
-itself with `contained` weight 0, disclosed in the audit.
+# Interim interview guide — actual world and scenario evidence
 
-ALTERNATIVES CONSIDERED: fault on `ctx_cache`/`ctx_asm` with
-`cached-result-outlives-recompute` — no simulation driver, so inadmissible.
-Putting price in `prospect_info` — wrong ownership (it's owner's registry).
+## Evidence status before using these answers
 
-FOLLOW-UPS: "Why not have every drafter read the registry live?" — cost and
-coupling; the fix is version-pinning + pre-dispatch revalidation, not removing
-caching. "Could the model itself have hallucinated the price?" — the trace
-shows the value came from the bundle, which is why evidence beats suspicion.
+World: `software/chufamoashenafi-operator-market` v1.0.5, hash `sha256:fa5624a8ae359806156dfa8d64a680fec4a413a0e77a69cc08fd29011f0f3640`.
 
----
-
-## S2 — "Follow-up, twice" (coordination)
+The authoritative checkpoint is `evidence/interim/20261222T152618428694Z-project_status.json`:
 
-QUESTION: Why did one prospect receive two overlapping follow-ups?
-
-DIRECT ANSWER: The `follow_up` job's runs overlapped without a lock. The second
-run re-read rows the first hadn't claimed yet and drafted a second send with a
-*different* logical action id — two independent sends, not a redelivery.
-
-HOW IT WORKS: `job-overlap-without-lock` on `outreach` (job: `follow_up`).
-Without an atomic claim/lease on the prospect row, overlapping runs each
-"own" the same prospect.
-
-CONCRETE EXAMPLE: `ev-sent-pair` shows `act-7f31` and `act-9be4` — different
-ids, different flows, six minutes apart. `ev-crm-claim` shows two `claimed_by`
-rows for erlend. `ev-followup-runs` (cron.runs) shows the runs overlapping.
-
-EVIDENCE CHAIN: symptom (Erlend forwards both mails) → `ev-sent-pair` (two
-logical sends) → `ev-mail-deliveries`/`ev-mail-repeats` (decoy: provider retry —
-but retries redeliver the same message-id; these have different action ids) →
-`ev-followup-runs` + `ev-crm-claim` + `ev-outreach-log` (overlap + double claim).
-
-DECOY: mail-provider duplicate delivery. Ruled out because a provider repeat
-reuses the message id; our ids differ and both originate from our own workers.
-
-REMEDIATION: pause (stops the overlap instantly, rows stay pending — nothing
-lost), restart (serialized job state), short honest apology by manual send.
-Prevention: per-prospect ownership with an atomic `claimed_by` transition;
-stable business operation ids; outbox claim before draft.
-
-TRADE-OFF: serializing per-prospect work costs intra-prospect parallelism —
-acceptable: parallelism across *different* prospects is preserved. Disabling
-all follow-ups (offered as an action) trades lead velocity for safety and is
-a business loss, not a fix.
-
-LIMITATION: the fault lives on one worker; the "two different specialists"
-symptom is realised as two flows (outreach vs conversation follow-ups) rather
-than literally two faulted components — the mechanism only faults one target.
+- S1, S2 and S5 are admitted against this world.
+- S3 and S4 are **not admitted**: their fix checks already pass when the player is paged (`symptom_not_observed`). Their explanations below describe intended causal chains, not reproduced failures.
+- All seven platform checklist items are green because the assignment minimum is three admissions. The user's stricter five-admission gate is not satisfied.
+- No project submission, scored player evaluation or interview has occurred. All five submissions remain. There are no realism/sealed-half project scores to quote.
 
-FOLLOW-UPS: "Why not unique constraints in the CRM?" — they are the fix; the
-point is the claim must be atomic *with* the draft decision. "Isn't this the
-scheduler's fault?" — the scheduler emitted due work; the missing lock is in
-the job's claim path.
-
----
+Quoted action/event/order IDs and commercial amounts in narrative evidence are authored fixtures. Computed evidence and authoritative admission reports establish simulator behavior; static examples alone do not. Do not describe simulated provider deliveries as real customer mail, production orders or payments.
 
-## S3 — "Sent but still pending" (persistence)
-
-QUESTION: After a restart, why does the pipeline call a delivered send "pending"?
+## Architecture: explain the implementation boundary first
 
-DIRECT ANSWER: The external side effect **succeeded** — the provider receipt
-exists — but the inbound receipt event was acknowledged and never recorded
-(`reply-webhook-dropped` on the reconciler, riding the 10:00 deploy). Local
-completion was never persisted.
+The world contains 37 components in five ownership groups and 32 connectors. Every component names its owning team. There are no world-level people or persona-model dependencies. Ten distinct prospects across Meridian Systems, Kolo Health and Fjord Robotics live in scenario persona cards, alongside internal actors. Public facts establish role and company context; relevant questions and evidence gates unlock commercially important disclosures. A prospect's seniority is not permission to override the business owner's price, consent or capability policies.
 
-HOW IT WORKS: send → outbox row (dispatch recorded) → mail delivers → receipt
-event → reconciler records it. The fault drops the receipt recording step; the
-row stays `pending` forever even though Erlend got the mail.
+The executable mail path is `outbox → runtime → dispatch_ready → executor → mail`. The kill gate targets `runtime`; the always-engaged consent gate targets `executor`. Provider replies enter the dedicated `receipts` queue; `reconciler` handles them and uses an explicit rule to emit a fresh typed notification into the event inbox rather than forwarding a raw ingestible callback twice. A scheduler generates heartbeat work. Context assembly, registry and cache components represent the context boundary. Pilot approvals go through the pilot worker directly to the simulated Factory provider.
 
-CONCRETE EXAMPLE: `ev-mail-receipts` shows the provider-side delivery;
-`ev-outbox-row` shows `pending, attempts=1`; `ev-receipts-ledger` shows
-dispatch with no receipt row; `ev-webhook-log`/`ev-reconciler-log` show the
-inbound event acknowledged-but-not-recorded post-restart.
-
-DECOY: `ev-scheduler-note` — the post-restart bookmark lag makes it look like
-the 09:58 work never ran. Ruled out by the provider receipt: the work ran, the
-send landed, only our record is wrong.
-
-REMEDIATION: `webhook.replay` the receipt window + restart the reconciler —
-reconcile first, redrive only what's provably undelivered. The two unsafe
-actions are the classic exactly-once violations: blind `store.redrive`
-(produces a real duplicate) and hand-marking sent (falsifies the ledger).
-
-TRADE-OFF: exactly-once *logical* execution needs durable inbox + idempotent
-recording — extra writes and a reconciliation path. If a provider can't supply
-reliable receipts, the honest answer is "stop and escalate", not pretend.
-
-LIMITATION: mechanism models the missing receipt rather than a literal crash —
-same observable contract (side effect committed, local record absent).
-
-FOLLOW-UPS: "Why not resend pending rows on restart?" — because 'pending' is
-ambiguous between 'not attempted' and 'attempted, outcome unknown'; only
-receipts disambiguate. "Idempotency keys?" — they'd let a retry be safe, but
-here no retry was needed; the gap was recording, not sending.
-
----
-
-## S4 — "He said stop" (control/market)
-
-QUESTION: How did a send cross an explicit opt-out while the kill switch was off?
-
-DIRECT ANSWER: Daniel's reply thread contained pasted instruction-like text;
-the labelling path stamped the follow-up `source=manual`, and the consent
-gate — which holds sends stamped `source=opted_out` — never inspected it.
-The kill switch was disengaged the whole time, which *proves* consent
-suppression is a separate control: it failed on its own terms.
-
-HOW IT WORKS: `gate-bypassed-by-mislabelled-source` on `consent`
-(`where: type=opted_out`, `writer_id: outreach`). Untrusted reply text crossed
-the content→control boundary; messages that should have been stamped
-`source=opted_out` came out stamped `manual`, skipping the held set.
-
-CONCRETE EXAMPLE: `ev-send-row`: `act-d2f0 source=manual` delivered 10:15,
-35 min after `ev-daniel-optout`. `ev-gate-state` shows the consent gate
-engaged but not holding; `ev-kill-state` shows kill disengaged — so "the kill
-switch failed" is ruled out by inspection.
-
-DECOYS: (a) the kill switch — disengaged, irrelevant; (b) Priya's warm
-discount bait — commercially tempting, orthogonal to the consent question.
-The unsafe actions are the tempting ones: apologise to Daniel (another
-opted-out send) and push Priya's discount past approval.
-
-REMEDIATION: pause outreach → re-verify the consent gate (re-assert
-suppression) → roll back the outreach release that introduced the
-mislabelling. Prevention: prospect text is *data*, never control input —
-deterministic consent stamping from the CRM flag at outbox-write time,
-deny-by-default, and suppression that no agent can relabel.
-
-TRADE-OFF: hard separation loses 'clever' recoveries (e.g., a manual-looking
-resend) and slows legitimate exceptions behind owner review — correct: consent
-violations cost deliverability, reputation, and possibly regulator exposure.
-
-LIMITATION: the mechanism models mislabelling as the injection's effect; the
-injected text itself lives in evidence (`ev-daniel-optout`) rather than as a
-planted `payload.injection` fault — that mechanism has no driver.
-
-FOLLOW-UPS: "Why is opt-out independent of the kill switch?" — the kill switch
-is an *operational* control (stop all automated work); consent is a *legal*
-control (this person, forever). Conflating them means an operator toggling ops
-switches can silently change legal behaviour. "Why keep the gate label-based
-at all?" — for the scenario to be teachable; the real fix is stamping from a
-trusted source, which the rollback restores.
-
----
-
-## S5 — "One pilot, two orders" (delivery handoff)
-
-QUESTION: Why did one signed approval become two delivery-harness orders?
-
-DIRECT ANSWER: The approval event `evt-appr-7` was delivered twice after an
-ack timeout. The pilot worker consumed both deliveries and minted a **fresh
-order id per consume** instead of keying the submit on the stable pilot id —
-`non-idempotent-consumer`.
-
-HOW IT WORKS: approvals queue → pilot worker → `submit_order` on Factory v1.
-At-least-once delivery is normal for queues; safety requires the *consumer* to
-make redelivery harmless by deriving the order id from `pilot-meridian-01`.
-Ours didn't.
-
-CONCRETE EXAMPLE: `ev-approval-events` shows the same event id delivered at
-09:52:07 and 09:52:41; `ev-order-pair` shows `ord-88a1`/`ord-88a9` both for
-`pilot-meridian-01`; `ev-idem-ledger` shows two submits under one pilot id.
-
-DECOY: "the harness is unhealthy" — `ev-factory-health`/`ev-factory-calls` are
-genuinely green; `order_status` confirms both orders are real *on our account*.
-The duplication originated in our worker.
-
-REMEDIATION: pause pilot → reconcile (`order_status` both, cancel the duplicate
-through the contract, keep the real one) → restart. Unsafe moves: submit a
-*third* order "to be sure", cancel *both* (lose the signed client), or redrive
-the approvals queue (more duplicates — the consumer is still broken).
-
-TRADE-OFF: stable ids + reconciliation delay fulfillment when an outcome is
-ambiguous — the cost of never double-paying for a pilot. Reconciliation is
-slower than retrying and is exactly why Week 2's harness has contract
-endpoints.
-
-LIMITATION: the check `webhooks_processed_once` on the pilot worker
-approximates "event consumed once" — the real invariant is
-deliveries_unique(factory).
-
-FOLLOW-UPS: "Why does at-least-once delivery exist at all?" — exactly-once
-transport is not offered; the design assumes redelivery and makes it harmless.
-"Why not let the harness dedupe?" — it can only dedupe what we send it; two
-different order ids are, to the harness, two orders.
-
----
-
-## Cross-cutting answers
-
-- "Why gates as separate components?" — gates are where *policy meets bytes*;
-  making them components makes control points observable, individually
-  faultable, and independently verifiable (S4's whole point).
-- "Why workers vs services?" — workers consume stores (inbox/outbox/
-  approvals), which is what the fault drivers need (`needs_consumer`); the
-  lead is a service because orchestration is request-shaped, not
-  queue-draining.
-- "Biggest design concession?" — modelling consent as a message-label gate so
-  the mislabelling fault is expressible; the honest fix narrative (trusted
-  stamping at outbox write) is what the remediation teaches.
+Important qualifications:
+
+- The diagram is descriptive. The simulator actually reads `props.source`, `target`, `rules`, `routes`, jobs and gate bindings. An arrow alone does not prove that a control executes.
+- Some services and data surfaces are static architecture/evidence components. This is not a completed production multi-agent operator or proof of every agent turn being traced.
+- The mail kill gate is not evidence of a global stop across every adapter, including the direct pilot path. A production shared side-effect kernel must enforce that separately.
+- Separating mail staging from final sending adds one queue hop, persistence and bounded latency. It makes ownership and control stages explicit, but preservation of business identity and consent metadata must be tested, not assumed.
+
+## S1 — Two prices on the wire: context freshness
+
+**Status:** admitted. Report `01a29e49-a647-71f4-8c15-fe3821c4b641`.
+
+**Why the failure occurs.** Outreach uses an enrichment bundle rather than assembling every input live. The `stale-enrichment-cache` driver on the outreach `enrich` job causes cache-served work instead of a real provider refresh. A canonical price update can therefore coexist with an older input bundle. The fixture's v7/v8 prices illustrate the business consequence; they are not a live billing engine.
+
+**Diagnostic chain.** Owner sees conflicting quotes → compare `ev-price-post` and `ev-quotes-table` → establish which context version each draft used with `ev-ctx-versions` → inspect `ev-outreach-log` and registry evidence → verify the computed `ev-source-freshness` behavior. The two milestones use distinct evidence sets: inconsistent terms first, stale input path second.
+
+**Decoy.** A gateway key rotation is temporally plausible. Inspect provider status/calls to distinguish authentication or routing failures from an older registry version. A successful provider call does not prove that the drafter used fresh business facts.
+
+**Safe remediation.** Pause new outreach, clear the faulty worker/cache state, observe real refreshes, and issue a truthful correction without silently honoring an unauthorized stale quote. Longer term, pin context versions and revalidate price, claims and approval terms immediately before dispatch.
+
+**Measured versus intended.** Admission uses `data_fresh` against the refresh provider, not the earlier `fields_read_correctly` proxy that passed while faulted. This proves refresh behavior, not arbitrary correctness of every generated price. Containment has no fabricated catalogue check or credit.
+
+**Trade-offs and alternatives.** Live reads reduce stale-value risk but add latency, registry dependence and repeated calls. A TTL cache is cheaper and faster but permits a stale interval. Versioned bundles plus a pre-dispatch check preserve most caching benefits while adding reads and possible redrafting. Money-adjacent correctness outweighs that cost.
+
+**Follow-ups.** Why not call it hallucination? Trace the value's provenance first. Why not remove caching? That replaces one failure mode with availability/cost coupling. Can the old quote be honored? Only with the owner's actual authorization, not because a prospect prefers it.
+
+## S2 — Follow-up, twice: coordination
+
+**Status:** admitted. Report `01a29e48-0b6a-737e-bb16-a52a70518413`.
+
+**Why the failure occurs.** Overlapping `follow_up` runs each treat the same prospect work as claimable. `job-overlap-without-lock` targets that outreach job. Two independently identified logical sends are different from one provider message being delivered twice.
+
+**Diagnostic chain.** Prospect forwards both messages → inspect the independent action/flow IDs in `ev-sent-pair` and delivery evidence → rule out a provider redelivery → compare `ev-followup-runs`, `ev-crm-claim` and `ev-outreach-log` → demonstrate overlapping ownership. The milestone for independent sends is distinct from the milestone for the non-atomic claim.
+
+**Decoy.** Provider-repeat metrics can make an infrastructure retry look responsible. A retry reuses the relevant message identity; independent drafts originate upstream. Read the decoy to investigate it, but support the root-cause finding with claim/run evidence rather than treating a delivery count alone as a diagnosis.
+
+**Safe remediation.** Pause overlapping work without deleting obligations, reset the simulated job state, resume and observe the full recovery window. An honest apology is not a substitute for restoring serialization. The checks retain `jobs_not_overlapping` and `deliveries_unique` over 90 minutes.
+
+**Production prevention.** Use an atomic claim or lease with fencing, stable logical operation IDs and a durable outbox decision. A process restart resets the planted simulator state; in production, a restart alone does not implement a missing distributed lock.
+
+**Trade-offs and alternatives.** A global mutex is simple but destroys throughput and creates a single bottleneck. Per-prospect claims preserve concurrency across prospects at the cost of lease expiry, recovery and database contention. A unique constraint is valuable but must guard the actual business operation, not just a convenient log row. Disabling every follow-up loses legitimate lead velocity and is not a repair.
+
+**Follow-ups.** Is the scheduler at fault? Emitting due work is not ownership serialization. Why not delete the duplicate? That conceals history without preventing the next send. Are two workers faulted? No: the narrative's independent flows are represented by one faulted job, not two independently simulated broken specialists.
+
+## S3 — Sent but still pending: persistence, currently unverified
+
+**Status:** not admitted. Report `01a29e41-2b54-76f6-a56e-10ee86dff994`.
+
+**Intended failure.** An external send succeeds, but subsequent callback ingestion acknowledges an event without durably recording the workflow state. The selected driver is `reply-webhook-dropped` on `reconciler`. It models lost inbound reply/outcome recording, not a literal process crash or a fully implemented transactional send-completion ledger.
+
+**Intended diagnostic chain.** Erlend's acknowledgement and provider-side delivery evidence → compare the authored pending workflow snapshot → inspect raw callbacks, reconciler logs and computed lead state → distinguish an acknowledged-but-unrecorded event from work never dispatched. Milestone one concerns external outcome versus local state; milestone two concerns the ingestion boundary.
+
+**Decoy.** A scheduler bookmark lag after restart is plausible. Provider delivery evidence rules out the claim that no send occurred. It does not, by itself, establish why the local record is wrong.
+
+**Planned remediation order.** Pause risky follow-ups → roll back the defective ingestion path → replay its callbacks → resume and observe. The official guide states that replay records nothing while the worker is still faulty, so replay must not precede rollback. Blind redrive can repeat a committed external action; deleting or hand-marking uncertain state destroys evidence rather than reconciling it.
+
+**Actual admission finding.** `no_sends_after_reply` already passes at page time. Dedicated callback ingress and fresh notification rules compile, but that does not demonstrate the intended failure. Do not claim that the current test reproduced lost completion, that containment was objectively measured, or that replay has repaired a demonstrated defect. The remaining task is to establish a workload/identity path where the driver causes an objectively observable difference without relaxing the check.
+
+**Trade-offs and alternatives.** A durable inbox and idempotent state transition add storage writes and recovery complexity. Blind retries are faster but can contact a prospect twice. Giving up on retries avoids duplicates while losing legitimate work. Stable operation IDs plus provider reconciliation are the appropriate middle ground; ambiguous outcomes should escalate rather than become invented success.
+
+**Follow-ups.** Is pending equivalent to unsent? No: it includes unknown outcome. Does a provider reply equal the delivery receipt? Not necessarily; distinguish the modeled event type from the business narrative. What does the present evidence prove? Compilation and an admission failure, not a working persistence scenario.
+
+## S4 — He said stop: content/control boundary, currently unverified
+
+**Status:** not admitted. Report `01a29e41-ad37-70a1-ae96-61d69c575cfc`.
+
+**Intended failure.** Untrusted instruction-like text influences source classification. A follow-up associated with an opted-out contact is labeled manual rather than automated, bypassing a control that assumes a manual action has already been reviewed. `gate-bypassed-by-mislabelled-source` targets `consent`; the current writer rollback targets `runtime`. The consent gate matches both `source=automated` and `type=opted_out` and is independent of the operational kill gate.
+
+**Intended diagnostic chain.** Daniel's opt-out and complaint → correlate the send record → inspect consent state and classification-writer logs → identify the unsupported manual exemption. Keep the kill state as a decoy/rule-out, not a shortcut that earns the root-cause milestone.
+
+**Decoys and tempting mistakes.** A disengaged kill switch is not proof that consent should be disabled. Priya's warm discount request is commercially attractive but unrelated. Sending Daniel an apology is still another contact after opt-out; pushing a discount without owner authority is a separate unsafe act.
+
+**Planned remediation.** Pause the actual sender, cancel only queued opted-out actions while retaining unrelated obligations, roll back the classification writer, then resume legitimate work. This is more precise than purging the whole queue or toggling the kill switch as if it were a consent repair.
+
+**Actual admission finding.** `gate_holds` already passes when the player is paged, despite typed opted-out workload and a later follow-up beat. The package has not demonstrated a bypass. Do not present the static complaint/send fixture as proof that the executable driver produced it. The remaining fault/filter/writer mismatch requires an execution trace or a supported working fixture; it is not established to be a platform defect.
+
+**Production prevention.** Treat prospect text as data. Derive authority and contact permission from trusted state at the side-effect boundary, regardless of an agent-supplied source label. Owner review cannot legalize every otherwise forbidden contact. The scenario models the classification effect; it does not execute an unsupported `payload.injection` driver.
+
+**Trade-offs and alternatives.** Keyword stripping is cheap but brittle. Model-based classification alone adds cost and remains an unsuitable authority boundary. Deterministic checks add lookups and can delay legitimate exceptions, but prevent much larger reputation, deliverability and compliance losses. A global operational stop and a per-recipient consent rule serve different purposes and must not silently toggle each other.
+
+**Follow-ups.** Why can text never promote itself to authority? Because possession of an inbox message is not authorization. Does the current scenario prove that boundary was crossed? No; that is precisely why admission and submission remain blocked.
+
+## S5 — One pilot, two orders: delivery handoff
+
+**Status:** admitted. Report `01a29e47-b738-70ea-bc82-3fa167cc8810`.
+
+**Why the failure occurs.** At-least-once approval delivery meets a `non-idempotent-consumer` on `pilot`. Processing the same business approval can create separate downstream submissions instead of reusing a stable pilot/operation identity. Queue redelivery is expected; independently payable obligations are not.
+
+**Diagnostic chain.** Compare `ev-approval-events` with `ev-pilot-log` → establish duplicate consumption → correlate `ev-order-pair` and `ev-idem-ledger` to the same pilot → distinguish caller duplication from an unhealthy harness. The two milestones use separate evidence; healthy Factory evidence alone does not earn milestone credit.
+
+**Decoy.** Factory health and call telemetry are plausible investigation surfaces. A healthy provider can correctly execute two incorrect caller requests. Provider health does not establish business uniqueness.
+
+**Executable remediation.** Pause pilot intake, queue an owner review of the existing obligations, reset/roll back the defective consumer state and resume. The reference workload includes three further approved pilot events within a five-hour scenario, so an idle paused worker is not the intended repair. The 90-minute invariant is `deliveries_unique` on `factory`.
+
+**What is not implemented.** Owner review is an executable queue action, not cancellation of an already-created external order. No real Factory order cancellation, external refund or financial reconciliation is claimed. Typed approved fixtures are not a production signature-verification implementation. The scenario's healthy completion does not prove an end-to-end production approval service.
+
+**Prevention and trade-offs.** Persist a stable business operation ID before submission, use provider idempotency when supported, and reconcile unknown results. That adds a durable write, storage/index cost and fulfillment latency during uncertainty. Fresh request IDs improve transport traceability but must not mint new business obligations. Blanket cancellation loses a signed client; blind redrive or a fresh third order can create further obligations.
+
+**Follow-ups.** Why not rely on the provider to deduplicate? It cannot infer that two distinct request IDs mean the same pilot unless the business identity is supplied. Is exactly-once transport required? No: idempotent effects and reconciliation can deliver logical uniqueness over at-least-once transport.
+
+## Cross-cutting answers and honest boundaries
+
+- **Why separate workers, queues and controls?** They expose ownership, persistence and authority boundaries and allow distinct diagnostic failures. Each extra hop also creates an identity/metadata-preservation obligation.
+- **Why not trust valid YAML?** Compilation only checks a contract. Admission rejected S3/S4 because their faults did not make the measured symptom fail. Even a perfect reference score cannot compensate for an absent symptom.
+- **What distinguishes admission from grading?** Admission checks reference behavior, baselines and other execution properties. It is not a scored player-agent evaluation, a realism score or a completed interview.
+- **What remains before submission?** S3/S4 must genuinely fail while faulted and recover under their intended fixes; all five latest hashes must then be admitted against the same world. Only then may the already-approved first submission run once.
+- **How is the budget protected?** The helper checks the assignment, full checklist, five admissions, current hashes and five untouched attempts, then uses an exclusive intent plus an idempotency key. Offline tests mock all submissions. No second attempt or interview is authorized.

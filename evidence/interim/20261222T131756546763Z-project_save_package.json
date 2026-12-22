@@ -1,0 +1,14 @@
+{
+  "tool": "project_save_package",
+  "at_utc": "20261222T131756546763Z",
+  "request_sha256": "3f48858df3502e79163d6f71211e587b86fcff8e733e675dff15c275868627a6",
+  "response": {
+    "content": [
+      {
+        "text": "{\"dry_run\": true, \"hint\": \"nothing was kept: call again with dry_run false to save these drafts\", \"items\": [{\"hash\": \"sha256:c07ad69c787bed89e63d59f009114b455c47c6500a12861f231033d64243825f\", \"id\": \"software/chufamoashenafi-operator-market\", \"kind\": \"world\", \"outcome\": \"unchanged\", \"sealed\": null, \"version_label\": \"1.0.0\", \"warnings\": []}, {\"id\": \"chufamoashenafi-he-said-stop\", \"issues\": [{\"code\": \"reporter_cannot_describe\", \"message\": \"amara: no saw line at 10:45; the saw lines do not cover what the brief says they saw\", \"path\": \"personas[0].card.saw\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"outcome\": \"does_not_compile\"}], \"saved\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

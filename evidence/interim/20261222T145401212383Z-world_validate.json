@@ -1,0 +1,14 @@
+{
+  "tool": "world_validate",
+  "at_utc": "20261222T145401212383Z",
+  "request_sha256": "b69ae670c67b2bfacb93693c8b38a8f7699cab3d2b9156df6f9ac60e3958b4fa",
+  "response": {
+    "content": [
+      {
+        "text": "{\"composition\": {\"composed\": [], \"units\": [\"approvals\", \"calendar\", \"checkpoints\", \"consent\", \"conversation\", \"crm\", \"ctx_asm\", \"ctx_cache\", \"dispatch_ready\", \"eval_runner\", \"executor\", \"factory\", \"gateway\", \"inbox\", \"kill\", \"lead\", \"ledger\", \"limits\", \"mail\", \"memory\", \"outbox\", \"outreach\", \"owner_chat\", \"owner_registry\", \"owner_ui\", \"pilot\", \"policy\", \"product_registry\", \"prospect_info\", \"receipts\", \"reconciler\", \"registry\", \"researcher\", \"runtime\", \"scheduler\", \"secrets\", \"traces\"]}, \"issues\": [{\"code\": \"kind_param_invalid\", \"message\": \"Value error, a consumer worker needs both source and target (or rules, or routes)\", \"path\": \"components[30].props\"}, {\"code\": \"connector_unknown\", \"message\": \"c-receipts-reconciler: reconciler.in is not a declared port\", \"path\": \"connectors[27].to\"}, {\"code\": \"connector_unknown\", \"message\": \"c-reconciler-crm: reconciler.out is not a declared port\", \"path\": \"connectors[28].from\"}], \"nodes\": [], \"ok\": false, \"storable\": false, \"storage\": \"fix the issues above (or call world_prepare_pins to populate exact pins)\", \"world_hash\": null}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

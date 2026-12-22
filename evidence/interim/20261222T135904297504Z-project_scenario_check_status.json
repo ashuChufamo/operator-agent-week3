@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check_status",
+  "at_utc": "20261222T135904297504Z",
+  "request_sha256": "1bbb85a47b6bd90b0925b1b90f7ff22bc9a2d75508e7c13929bcd17807c5a790",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": false, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 1, \"code\": null, \"created_at\": \"2026-12-22T13:52:30.689933+00:00\", \"error_code\": null, \"eta_s\": null, \"failed_checks\": [\"oracle_5x\", \"noop_no_drift\", \"baselines_fail\", \"browser_headless_match\", \"reference_endpoint\", \"noop_endpoint\", \"baseline_gap\", \"leakage\"], \"final\": true, \"finished_at\": \"2026-12-22T13:52:35.253450+00:00\", \"job_id\": \"347676f4-3bed-4793-b65a-b11a6edf48b3\", \"kind\": \"scenario\", \"message\": null, \"passed\": false, \"position\": null, \"reasons\": [{\"advice\": {\"checks\": [\"oracle_5x\"], \"code\": \"oracle_not_submitted\", \"docs\": {\"anchor\": \"oracle_not_submitted-oracle_5x\", \"path\": \"guides/check-failures.md\"}, \"example\": \"oracle_trajectory:\\n  # \u2026 reads, cites, actions \u2026\\n  - {tool: submit_finding, args: {finding_id: finding-1, component_id: <component>, mechanism: <mechanism>, summary: \\\"\u2026\\\"}}\\n  - {tool: end_run, args: {}}\\n\", \"fix\": [\"Include a `submit_finding` naming the root cause's component and mechanism (as in `answer_key.root_causes`).\", \"End the trajectory with `end_run`.\", \"Keep the total of its `wait` calls inside the time left after the page (`duration_virtual_ms` minus the `solver.page` beat's `t_virtual_ms`), or the run times out before it ends.\", \"A run that reaches `duration_virtual_ms` ends `timeout` even after a correct `submit_finding`; if you shorten the scenario or page later, shorten the waits too.\"], \"means\": \"An oracle run ended without a submission: it timed out, or ended without `submit_finding`.\", \"title\": \"The reference solve never submits a finding\"}, \"check\": \"oracle_5x\", \"code\": \"oracle_not_submitted\", \"codes\": [], \"summary\": \"the oracle submitted its finding but the run reached the scenario's end (duration_virtual_ms = 240 min) before end_run: end the trajectory with end_run, and keep its waits inside the time left after the page\"}], \"report_id\": \"01a29e06-7dab-7340-a4cd-4ea51ea7dfb5\", \"scenario_hash\": \"sha256:1f0822142b9b03145dbf53cb8550afa4b9b881f62c06e1c2c2085f99471e7654\", \"scenario_id\": \"chufamoashenafi-sent-but-still-pending\", \"started_at\": \"2026-12-22T13:52:30.955914+00:00\", \"status\": \"failed\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

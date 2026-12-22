@@ -1,0 +1,14 @@
+{
+  "tool": "project_save_package",
+  "at_utc": "20261222T131341777408Z",
+  "request_sha256": "55c26af9b8528fac7a8a10829002760db7d8c51efb00bb1a76db366463fe266d",
+  "response": {
+    "content": [
+      {
+        "text": "{\"dry_run\": true, \"hint\": \"nothing was kept: call again with dry_run false to save these drafts\", \"items\": [{\"hash\": \"sha256:c07ad69c787bed89e63d59f009114b455c47c6500a12861f231033d64243825f\", \"id\": \"software/chufamoashenafi-operator-market\", \"kind\": \"world\", \"outcome\": \"unchanged\", \"sealed\": null, \"version_label\": \"1.0.0\", \"warnings\": []}, {\"id\": \"chufamoashenafi-s1-stale-quote\", \"issues\": [{\"code\": \"id_dir_mismatch\", \"message\": \"id must equal the directory name\", \"path\": \"id\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"outcome\": \"does_not_compile\"}], \"saved\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

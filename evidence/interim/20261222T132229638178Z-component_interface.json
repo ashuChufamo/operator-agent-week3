@@ -1,0 +1,14 @@
+{
+  "tool": "component_interface",
+  "at_utc": "20261222T132229638178Z",
+  "request_sha256": "8a245c7525e09bbdf776f64bed73a676008c44779b620420e6551dd294b7bf21",
+  "response": {
+    "content": [
+      {
+        "text": "{\"hash\": \"sha256:a9ffc708840c14c3686bdff1100c37bbf38542a7c54a0654fe5ec3b966e56b26\", \"head_hash\": \"sha256:a9ffc708840c14c3686bdff1100c37bbf38542a7c54a0654fe5ec3b966e56b26\", \"id\": \"software/orders\", \"interface\": {\"actions\": {}, \"children\": [], \"extends\": null, \"faults\": {}, \"hidden_faults\": 0, \"observables\": {}, \"ports\": [], \"props\": {\"orders\": {\"default\": {}, \"of\": \"map\", \"type\": \"map\"}, \"routine\": {\"default\": {}, \"maxItems\": 8, \"of\": \"integer\", \"type\": \"map\"}, \"routine_month\": {\"default\": \"2026-05\", \"type\": \"string\"}, \"routine_tz\": {\"default\": \"Europe/London\", \"type\": \"string\"}, \"subscriptions\": {\"default\": {}, \"of\": \"map\", \"type\": \"map\"}}, \"realization\": \"simulated\"}, \"published_versions\": [\"1.0.0\"], \"purpose\": \"Customers' orders and subscriptions, with delivery dates in local time\", \"ref\": \"software/orders@1.0.0\", \"state\": \"published\", \"title\": \"Orders\", \"type\": \"composed\", \"use\": {\"hash\": \"sha256:a9ffc708840c14c3686bdff1100c37bbf38542a7c54a0654fe5ec3b966e56b26\", \"id\": \"software/orders\", \"type\": \"component\", \"version\": \"1.0.0\"}, \"use_example\": {\"fidelity\": \"simulated\", \"id\": \"orders\", \"layout\": null, \"props\": {}, \"title\": \"Orders\", \"use\": {\"hash\": \"sha256:a9ffc708840c14c3686bdff1100c37bbf38542a7c54a0654fe5ec3b966e56b26\", \"id\": \"software/orders\", \"type\": \"component\", \"version\": \"1.0.0\"}}, \"version\": \"1.0.0\", \"versions\": [{\"hash\": \"sha256:a9ffc708840c14c3686bdff1100c37bbf38542a7c54a0654fe5ec3b966e56b26\", \"state\": \"published\", \"version\": \"1.0.0\"}]}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

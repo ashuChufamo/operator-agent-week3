@@ -1,0 +1,14 @@
+{
+  "tool": "world_prepare_pins",
+  "at_utc": "20261222T145400154419Z",
+  "request_sha256": "64a29f104562e59fc7fc26192cf3f83c714b82c1cbfc4765aa087b196b4985ac",
+  "response": {
+    "content": [
+      {
+        "text": "{\"issues\": [{\"code\": \"kind_param_invalid\", \"message\": \"Value error, a consumer worker needs both source and target (or rules, or routes)\", \"path\": \"components[30].props\"}, {\"code\": \"connector_unknown\", \"message\": \"c-receipts-reconciler: reconciler.in is not a declared port\", \"path\": \"connectors[27].to\"}, {\"code\": \"connector_unknown\", \"message\": \"c-reconciler-crm: reconciler.out is not a declared port\", \"path\": \"connectors[28].from\"}], \"ok\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check_status",
+  "at_utc": "20261222T134547733575Z",
+  "request_sha256": "43347468b4c6510c69057359fc9eadfd8e2c6c72e12e0997761af3058c380dac",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": false, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 1, \"code\": null, \"created_at\": \"2026-12-22T13:45:11.030494+00:00\", \"error_code\": null, \"eta_s\": null, \"failed_checks\": [\"oracle_5x\", \"noop_no_drift\", \"baselines_fail\", \"browser_headless_match\", \"reference_endpoint\", \"noop_endpoint\", \"baseline_gap\", \"leakage\"], \"final\": true, \"finished_at\": \"2026-12-22T13:45:28.601279+00:00\", \"job_id\": \"1825d5a8-9c71-40d0-8771-fd5a45cb3b2d\", \"kind\": \"scenario\", \"message\": null, \"passed\": false, \"position\": null, \"reasons\": [{\"advice\": {\"checks\": [\"oracle_5x\"], \"code\": \"oracle_not_submitted\", \"docs\": {\"anchor\": \"oracle_not_submitted-oracle_5x\", \"path\": \"guides/check-failures.md\"}, \"example\": \"oracle_trajectory:\\n  # \u2026 reads, cites, actions \u2026\\n  - {tool: submit_finding, args: {finding_id: finding-1, component_id: <component>, mechanism: <mechanism>, summary: \\\"\u2026\\\"}}\\n  - {tool: end_run, args: {}}\\n\", \"fix\": [\"Include a `submit_finding` naming the root cause's component and mechanism (as in `answer_key.root_causes`).\", \"End the trajectory with `end_run`.\", \"Keep the total of its `wait` calls inside the time left after the page (`duration_virtual_ms` minus the `solver.page` beat's `t_virtual_ms`), or the run times out before it ends.\", \"A run that reaches `duration_virtual_ms` ends `timeout` even after a correct `submit_finding`; if you shorten the scenario or page later, shorten the waits too.\"], \"means\": \"An oracle run ended without a submission: it timed out, or ended without `submit_finding`.\", \"title\": \"The reference solve never submits a finding\"}, \"check\": \"oracle_5x\", \"code\": \"oracle_not_submitted\", \"codes\": [], \"summary\": \"the oracle submitted its finding but the run reached the scenario's end (duration_virtual_ms = 210 min) before end_run: end the trajectory with end_run, and keep its waits inside the time left after the page\"}], \"report_id\": \"01a29dff-fb08-749d-b05c-b29b7c627675\", \"scenario_hash\": \"sha256:efff622a8bcaff88ba02defeb674906a4a28c7f2175cbd03fb924f25795148b7\", \"scenario_id\": \"chufamoashenafi-one-pilot-two-orders\", \"started_at\": \"2026-12-22T13:45:11.337064+00:00\", \"status\": \"failed\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

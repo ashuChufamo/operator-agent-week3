@@ -1,0 +1,14 @@
+{
+  "tool": "world_prepare_pins",
+  "at_utc": "20261222T130029330995Z",
+  "request_sha256": "b7621e1a78651f97f9051fa71e7afa7716880ffd853eb2025ad9061cc2c23893",
+  "response": {
+    "content": [
+      {
+        "text": "{\"issues\": [{\"code\": \"ref_kind\", \"message\": \"checkpoints: 'inbox' must be one of ['object_store']\", \"path\": \"components[2].props.source\"}, {\"code\": \"ref_kind\", \"message\": \"crm: 'inbox' must be one of ['object_store']\", \"path\": \"components[5].props.source\"}, {\"code\": \"ref_component\", \"message\": \"outbox: 'dead' is not a builtin component\", \"path\": \"components[19].props.dead_letter\"}], \"ok\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

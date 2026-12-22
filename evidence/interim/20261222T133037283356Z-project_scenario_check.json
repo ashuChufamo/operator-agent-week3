@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check",
+  "at_utc": "20261222T133037283356Z",
+  "request_sha256": "7707fe4a07a98177f390c66959947cc6cbc57c32f8244a27a08a3a6aed43f273",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": false, \"advice\": {\"checks\": [\"queue\"], \"code\": \"static_check_failed\", \"docs\": {\"anchor\": \"static_check_failed-the-check-queue\", \"path\": \"guides/check-failures.md\"}, \"example\": null, \"fix\": [\"Fix the reasons shown, save a new version, then check again.\"], \"means\": \"The version fails a check that runs in milliseconds (schema and lints, no fault planted, or no fix checks), so it was not queued for the full checks.\", \"title\": \"It fails a check that needs no simulation\"}, \"assignment_id\": null, \"attempts\": 0, \"checked_at\": \"2026-12-22T13:30:58.179556+00:00\", \"code\": \"static_check_failed\", \"created_at\": null, \"error_code\": null, \"eta_s\": null, \"failed_checks\": [\"oracle_5x\"], \"final\": true, \"finished_at\": \"2026-12-22T13:30:58.179556+00:00\", \"job_id\": null, \"kind\": \"scenario\", \"message\": \"This version fails a check that needs no simulation: fix the issues below, save a new version, then check again.\", \"passed\": false, \"position\": null, \"queued\": false, \"reasons\": [{\"advice\": {\"checks\": [\"oracle_5x\"], \"code\": \"oracle_not_submitted\", \"docs\": {\"anchor\": \"oracle_not_submitted-oracle_5x\", \"path\": \"guides/check-failures.md\"}, \"example\": \"oracle_trajectory:\\n  # \u2026 reads, cites, actions \u2026\\n  - {tool: submit_finding, args: {finding_id: finding-1, component_id: <component>, mechanism: <mechanism>, summary: \\\"\u2026\\\"}}\\n  - {tool: end_run, args: {}}\\n\", \"fix\": [\"Include a `submit_finding` naming the root cause's component and mechanism (as in `answer_key.root_causes`).\", \"End the trajectory with `end_run`.\", \"Keep the total of its `wait` calls inside the time left after the page (`duration_virtual_ms` minus the `solver.page` beat's `t_virtual_ms`), or the run times out before it ends.\", \"A run that reaches `duration_virtual_ms` ends `timeout` even after a correct `submit_finding`; if you shorten the scenario or page later, shorten the waits too.\"], \"means\": \"An oracle run ended without a submission: it timed out, or ended without `submit_finding`.\", \"title\": \"The reference solve never submits a finding\"}, \"check\": \"oracle_5x\", \"code\": \"oracle_not_submitted\", \"codes\": [], \"summary\": \"the oracle's waits add up to 91 min but only 75 min are left after the page (duration_virtual_ms): shorten the waits or lengthen the scenario\"}], \"report_id\": null, \"scenario_hash\": \"sha256:f51bbfc3736c26275ad7b46992f7c7471d6f5b96c4a44f94cfed0d5c8acdc568\", \"scenario_id\": \"chufamoashenafi-he-said-stop\", \"started_at\": null, \"status\": \"failed\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

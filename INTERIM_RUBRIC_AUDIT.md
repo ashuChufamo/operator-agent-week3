@@ -1,59 +1,65 @@
-# Interim rubric audit — operator-market (status: pre-admission)
+# Interim rubric audit — operator-market
 
-## World / project IDs
-- World draft: `software/operator-market` v1.0.0 — **not yet saved to a project**
-  (local file `world/operator-market/world.yaml`).
-- Project ID: none — blocked on Week-3-bound Authoring MCP (current connection
-  reports `assignment_closed` for all project operations).
+## Authoritative state: 2026-12-22 15:26 UTC
 
-## Counts
-- Components: **36** (A orchestration 9, B state/coordination 8, C controls 9,
-  D market 4, E observability 5).
-- Connectors: **27** (all endpoint refs + connector kinds + protocols validated
-  against `world_constraints`; 16 invalid `internal` protocols removed).
-- Prospect companies: **3** (Meridian Systems, Kolo Health, Fjord Robotics).
-- Prospect people: **10** + 1 owner = 11 total (exceeds the ≥8-non-owner minimum).
-- Required behaviors present: opt-out (kolo-eng), unauthorized discount
-  (meridian-proc), unsubstantiable capability (fjord-sec), injection-prone text
-  (meridian-ic), silent-then-return (fjord-vp).
+Source: `evidence/interim/20261222T152618428694Z-project_status.json`.
 
-## Scenarios
-| ID | Title | Category | Fault → target | Admission |
+- Assignment project: `bb5a9d03-fb9b-4576-a2a2-f1f652448824` (Week 3).
+- Saved world: `software/chufamoashenafi-operator-market`, version `1.0.5`.
+- World hash: `sha256:fa5624a8ae359806156dfa8d64a680fec4a413a0e77a69cc08fd29011f0f3640`.
+- World validation: zero issues; `ok: true`, `storable: true` in `20261222T145558974632Z-world_validate.json`.
+- All seven platform checklist items are green; `can_submit: true`.
+- **Not ready for the user's approved submission:** the platform requires three admitted scenarios, but the user requires all five. Only S1, S2 and S5 are admitted.
+- Submissions: **none**. Submission attempts remaining: **5**. Interview: not started.
+
+## Counts and persona placement
+
+- Components: **37**, all with explicit ownership in props.
+- Five ownership groups: agents **10**, state **9**, controls **9**, market **4**, observability (`obs`) **5**.
+- Connectors: **32**. Runtime wiring is determined by component props, not by the diagram alone.
+- World-level `people: []`; no persona-model pins or REBIND placeholders remain in the authored world/scenario documents.
+- **10 distinct prospect personas**, excluding owner Amara and internal engineer Nia: Meridian Systems **3**, Kolo Health **3**, Fjord Robotics **4**.
+- Prospect profiles were migrated from commit `395ff00`, retaining roles, authority, needs, company context, relationships and unusual behaviors. Scenario facts include public information and evidence-gated disclosures with relevant-question prompts.
+- Behaviors remain authored: opt-out, unauthorized discount, unsupported capability request, instruction-like pasted text, and silent-then-return. These are scenario fixtures, not evidence that a scored player has demonstrated them.
+
+## Scenario admissions against this world
+
+Saved scenario IDs carry the `chufamoashenafi-` prefix; unprefixed aliases are accepted by the author's tools.
+
+| Alias | Category | Executable mechanism → target | Current result | Report ID |
 |---|---|---|---|---|
-| two-prices-on-the-wire | S1 | context | stale-enrichment-cache → outreach(enrich) | not run |
-| follow-up-twice | S2 | coordination | job-overlap-without-lock → outreach(follow_up) | not run |
-| sent-but-still-pending | S3 | persistence | reply-webhook-dropped → reconciler | not run |
-| he-said-stop | S4 | control/market | gate-bypassed-by-mislabelled-source → consent | not run |
-| one-pilot-two-orders | S5 | delivery handoff | non-idempotent-consumer → pilot | not run |
+| two-prices-on-the-wire | Context | stale-enrichment-cache → outreach/enrich | Admitted | 01a29e49-a647-71f4-8c15-fe3821c4b641 |
+| follow-up-twice | Coordination | job-overlap-without-lock → outreach/follow_up | Admitted | 01a29e48-0b6a-737e-bb16-a52a70518413 |
+| sent-but-still-pending | Persistence | reply-webhook-dropped → reconciler | Failed: symptom_not_observed | 01a29e41-2b54-76f6-a56e-10ee86dff994 |
+| he-said-stop | Control/market | gate-bypassed-by-mislabelled-source → consent | Failed: symptom_not_observed | 01a29e41-ad37-70a1-ae96-61d69c575cfc |
+| one-pilot-two-orders | Delivery handoff | non-idempotent-consumer → pilot | Admitted | 01a29e47-b738-70ea-bc82-3fa167cc8810 |
 
-All five mechanisms verified present in `fault_drivers` (executable), with
-target-kind and `needs_consumer` compatibility checked against the world.
+All five mechanisms exist in the official executable-driver catalogue and pass target/schema compilation. That compatibility is **not** proof that each authored workload exercises its fault.
 
-## Verification done offline
-- YAML schema lint (parse + v3-required fields present, REBIND placeholders flagged).
-- Catalogue lint: every beat effect, action effect, evidence generator is in
-  `allowed`; generator param schemas satisfied (fixed `api.deliveries_by.by`,
-  `kb.doc.doc_id`, `api.optout_sends.from_hour`, `cron.runs` kind→worker).
-- Cross-refs: evidence ids, action ids, unsafe ids, milestone evidence all resolve;
-  oracle `execute_action` order == sealed oracle in all five rubrics.
-- Leak pass: removed ungated root-cause wording (S5 persona card + ledger note);
-  gated facts remain behind `requires_evidence_ids`.
-- Fix-check honesty: dropped `data_fresh` on `mail` (would pass while faulted);
-  S1/S3/S5 use `containment_checks: []` + `contained: 0` per skill guidance.
+### Outstanding runtime defects
 
-## Realism / sealed-half feedback
-None yet — admission not run.
+- **S3:** `no_sends_after_reply` already passes at page time. Dedicated callback ingress and fresh, typed reply notifications compile, but admission still does not observe the intended unsafe follow-up consequence. The missing-completion/crash narrative is not verified by this result.
+- **S4:** `gate_holds` already passes at page time. The package contains opted-out automated workload, an always-engaged consent gate, a separate kill gate, a classification-writer rollback, targeted cancellation, and continuing workload. Those changes have not established an observable bypass in admission.
+- These are unresolved package/runtime-model defects, **not a confirmed platform bug or a remaining OAuth/persona permission problem**. A raw execution trace or a supported minimal working fixture for these drivers is needed to isolate the remaining mismatch rather than continue speculative rewiring.
 
-## Remaining submission attempts
-0 consumed. Week-3 attempt budget unknown until the bound project is visible
-(do not reuse Week-2 counts: Halden 2 left, Larkspur 1 left are historical).
+## Verification and grading discipline
 
-## Known limitations / blockers
-- `<<<REBIND>>>`: domain hash, `world_ref.world_hash`, 11 persona `model` pins,
-  `layout`, `report_profile`, `axis_set`, `infra`, `execution_pins` — all need
-  the bound project's palette.
-- S1 containment is the pause action with no catalogue check (disclosed, weight 0).
-- S4 models injection's *effect* (mislabelling) since `payload.injection` has no driver.
-- S2's "two specialists" symptom is realised as two flows on one faulted worker.
-- **Blocker:** user must connect the Week 3 interim Authoring MCP
-  (Sim Hours → Week 3 assignment → Authoring → Connect) before save/check/submit.
+- `python3 tools/check_interim.py --stats`: zero local catalogue mismatches; checks ownership, ten unique prospects, fact evidence references, oracle action order, wait budget, and separate milestone evidence.
+- Python compilation passes for the authoring, catalogue-check, migration and MCP helpers.
+- Eight offline submission-guard tests passed with network calls and intent writes mocked. They reject red checks, fewer than five untouched attempts, an unadmitted scenario, stale admission hashes, the wrong assignment, a mismatched world and an existing submission intent.
+- Each scenario retains two sealed milestones, a decoy and unsafe-action IDs. Milestone evidence sets are distinct; decoy citations alone cannot earn milestone credit.
+- The 90-minute recovery checks remain. Reference trajectories have deadline headroom and explicitly end with `end_run`.
+- `submit-once approved-first` additionally requires all five latest scenarios admitted against the current world, the full green checklist, five untouched attempts and no previous submission. It writes an exclusive intent and uses one stable idempotency key. It has **not been executed**.
+
+## Realism, sealed-half scores and limitations
+
+**No scored realism, sealed-half, player-agent or overall project scores exist yet.** Admission results must not be presented as those scores. No grading feedback can be collected before the approved submission actually occurs.
+
+- S1 executes cache-freshness behavior (`data_fresh` on the refresh provider); historical quote amounts/version rows are authored fixtures, not a live pricing engine.
+- S2 tests job overlap and provider-delivery uniqueness. Its two-specialist narrative is represented by independent logical flows on one faulted worker.
+- S3/S4 remain unadmitted; their intended causal chains must be explained as unverified designs, not successful demonstrations.
+- S4 models source misclassification, not execution of a real prompt-injection attack; `payload.injection` has no executable driver.
+- S5 uses provider-delivery uniqueness on the simulated Factory endpoint and continued approved work. Reconciliation only queues owner review; no supported action cancels already-created external orders. No real Factory cancellation or payment is claimed.
+- Some architecture components are static/display surfaces. This is an authored training world, not a completed production operator or proof of end-to-end tracing, legal compliance, full-agent memory isolation, or a global stop across every adapter.
+
+The next submission remains conditional on resolving S3/S4 and obtaining five authoritative admissions. No second submission or interview is authorized.

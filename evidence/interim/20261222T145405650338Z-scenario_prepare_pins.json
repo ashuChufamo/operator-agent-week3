@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_prepare_pins",
+  "at_utc": "20261222T145405650338Z",
+  "request_sha256": "204667a48e0b043e1105499e8f03b333b085cd33e2935e86221e868b0dc7a260",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"world_pin_required\", \"message\": \"target world could not be resolved for scenario preparation\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

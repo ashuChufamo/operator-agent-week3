@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_prepare_pins",
+  "at_utc": "20261222T130905281863Z",
+  "request_sha256": "0259222c28b3a480573f91700a5257944355f349b82a4f25b486cac9cf64ca77",
+  "response": {
+    "content": [
+      {
+        "text": "{\"issues\": [{\"code\": \"invalid_value\", \"message\": \"Input should be a valid string\", \"path\": \"personas.0.disclosure.0.when_asked_about.4\"}], \"ok\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

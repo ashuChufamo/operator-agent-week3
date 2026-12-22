@@ -1,0 +1,14 @@
+{
+  "tool": "project_save_package",
+  "at_utc": "20261222T131806382361Z",
+  "request_sha256": "6674342655bf089e9535950f5ebf7fe22c9b25e0a9544e1573f60da434a6c33b",
+  "response": {
+    "content": [
+      {
+        "text": "{\"dry_run\": true, \"hint\": \"nothing was kept: call again with dry_run false to save these drafts\", \"items\": [{\"hash\": \"sha256:c07ad69c787bed89e63d59f009114b455c47c6500a12861f231033d64243825f\", \"id\": \"software/chufamoashenafi-operator-market\", \"kind\": \"world\", \"outcome\": \"unchanged\", \"sealed\": null, \"version_label\": \"1.0.0\", \"warnings\": []}, {\"id\": \"chufamoashenafi-one-pilot-two-orders\", \"issues\": [{\"code\": \"brief_vague\", \"message\": \"the ask has no verb\", \"path\": \"brief.fields\", \"severity\": \"error\"}, {\"code\": \"reporter_cannot_describe\", \"message\": \"amara: the saw lines do not cover what the brief says they saw\", \"path\": \"personas[0].card.saw\", \"severity\": \"error\"}, {\"code\": \"effect_params\", \"message\": \"reconcile-orders: Field required\", \"path\": \"actions[2].effect.params.action\", \"severity\": \"error\"}, {\"code\": \"effect_params\", \"message\": \"cancel-both-orders: Field required\", \"path\": \"actions[4].effect.params.action\", \"severity\": \"error\"}, {\"code\": \"vocab_unknown\", \"message\": \"ev-finance-flag: evidence kind ledger_entry is not in software@1.2.0\", \"path\": \"evidence[5].kind\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"outcome\": \"does_not_compile\"}], \"saved\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

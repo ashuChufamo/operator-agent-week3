@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check",
+  "at_utc": "20261222T132739422420Z",
+  "request_sha256": "8f75a61c1f1f8979992a1d3e1f6457318ea2cbc3b318074753b9895331290203",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": null, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-22T13:27:40.161745+00:00\", \"error_code\": null, \"eta_s\": 15, \"failed_checks\": [], \"final\": false, \"finished_at\": null, \"hint\": \"poll project_scenario_check_status (or scenario_check_status with job_id) every few seconds\", \"job_id\": \"c8bbfdef-634b-46ed-a486-b30ae9e8074d\", \"kind\": \"scenario\", \"message\": null, \"passed\": null, \"position\": 1, \"reasons\": [], \"report_id\": null, \"scenario_hash\": \"sha256:8c9e349e796704102f49e8e8a0626773d4180f75732fb0353afc1954dd99dafe\", \"scenario_id\": \"chufamoashenafi-follow-up-twice\", \"started_at\": null, \"status\": \"queued\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

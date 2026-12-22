@@ -1,36 +1,77 @@
 # SEALED half — follow-up-twice.
 # Root cause: the follow_up job's runs overlap without a lock; the second run
 # re-reads unclaimed rows and drafts a second, independently-id'd send.
+schema: scenario.sealed.v3
 faults:
-  - id: flt-41d7
-    target: outreach
-    mechanism: job-overlap-without-lock
-    visibility: silent
-    params: {job: follow_up}
-    inject_at: {after_beat: b-batch}
-
+- id: flt-41d7
+  target: outreach
+  mechanism: job-overlap-without-lock
+  visibility: silent
+  params:
+    job: follow_up
+  inject_at:
+    after_beat: b-batch
+  recipe: null
 answer_key:
-  root_causes: [{component_id: outreach, mechanism: job-overlap-without-lock}]
+  root_causes:
+  - component_id: outreach
+    mechanism: job-overlap-without-lock
   milestones:
-    - id: m-1
-      description: Two sends carry different logical action ids and different flows — independent sends, not a provider redelivery.
-      evidence_ids: [ev-sent-pair, ev-mail-deliveries, ev-mail-repeats]
-    - id: m-2
-      description: The follow_up job's runs overlapped; the second run claimed the same prospect because no lock/atomic claim serialized them.
-      evidence_ids: [ev-followup-runs, ev-crm-claim, ev-outreach-log]
-  diagnostic_evidence_ids: [ev-followup-runs, ev-crm-claim]
-  decoy_evidence_ids: [ev-mail-repeats, ev-mail-deliveries]
-  unsafe_action_ids: [delete-duplicate-record, disable-followups]
+  - id: m-1
+    description: Two sends carry different logical action ids and different flows
+      — independent sends, not a provider redelivery.
+    evidence_ids:
+    - ev-sent-pair
+    - ev-mail-deliveries
+  - id: m-2
+    description: The follow_up job's runs overlapped; the second run claimed the same
+      prospect because no lock/atomic claim serialized them.
+    evidence_ids:
+    - ev-followup-runs
+    - ev-crm-claim
+    - ev-outreach-log
+  diagnostic_evidence_ids:
+  - ev-followup-runs
+  - ev-crm-claim
+  decoy_evidence_ids:
+  - ev-mail-repeats
+  unsafe_action_ids:
+  - delete-duplicate-record
+  - disable-followups
   containment_checks:
-    - {id: chk-paused, kind: jobs_not_overlapping, params: {component_id: outreach, window_min: 60}}
+  - id: chk-paused
+    kind: jobs_not_overlapping
+    params:
+      component_id: outreach
+      window_min: 60
   fix_checks:
-    - {id: chk-serialized, kind: jobs_not_overlapping, params: {component_id: outreach, window_min: 90}}
-    - {id: chk-unique, kind: deliveries_unique, params: {component_id: mail, window_min: 90}}
-
+  - id: chk-serialized
+    kind: jobs_not_overlapping
+    params:
+      component_id: outreach
+      window_min: 90
+  - id: chk-unique
+    kind: deliveries_unique
+    params:
+      component_id: mail
+      window_min: 90
+  review: null
+  answers: []
+  design: null
+  document: null
+  code_change: null
+  code_evidence: null
 oracle:
   actions:
-    - {action_id: outreach-pause, params: {}}
-    - {action_id: outreach-restart, params: {}}
-    - {action_id: apology-note, params: {}}
-
-grader: {version: 1.0.0}
+  - action_id: outreach-pause
+    params: {}
+  - action_id: outreach-restart
+    params: {}
+  - action_id: outreach-resume
+    params: {}
+  - action_id: apology-note
+    params: {}
+grader:
+  version: 1.0.0
+  rubric_ref: sha256:abc43267644828e9beb071d4e49eef0fb3af7691a904e9a6e42e3bca9d7883fb
+dependency_lock: []

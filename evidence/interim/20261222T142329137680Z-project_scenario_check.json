@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check",
+  "at_utc": "20261222T142329137680Z",
+  "request_sha256": "43347468b4c6510c69057359fc9eadfd8e2c6c72e12e0997761af3058c380dac",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": null, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-22T14:23:38.196751+00:00\", \"error_code\": null, \"eta_s\": 15, \"failed_checks\": [], \"final\": false, \"finished_at\": null, \"hint\": \"poll project_scenario_check_status (or scenario_check_status with job_id) every few seconds\", \"job_id\": \"d3dd6c2b-fb53-4435-be44-f04704b08357\", \"kind\": \"scenario\", \"message\": null, \"passed\": null, \"position\": 1, \"reasons\": [], \"report_id\": null, \"scenario_hash\": \"sha256:1ba7c57240dc2e23de5cfec797ece1bba89cad7eda88d67ec6088fffe0209899\", \"scenario_id\": \"chufamoashenafi-one-pilot-two-orders\", \"started_at\": null, \"status\": \"queued\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}
