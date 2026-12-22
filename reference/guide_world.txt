@@ -1,0 +1,100 @@
+## 3. Writing a world
+
+A world is an ordinary, healthy company. It holds no fault; scenarios layer on top and never edit
+it (art. 1).
+
+1. Choose components from the kinds the simulator understands and their params:
+   [`specs/01-world-compiler/contracts/component-kinds.md`](../../specs/01-world-compiler/contracts/component-kinds.md).
+   Some kinds are simulated minute by minute (message logs, sinks, tables, dashboards, outboxes and
+   queues, consumer workers, external APIs, scheduled jobs). Others are mostly static: they exist
+   for the diagram and for evidence you write by hand. `uv run swan scenario catalog --kind <kind>`
+   shows what a kind supports today.
+2. Give every world `schema: world.v3` and an explicit `domain: {id, version, hash}` pin (never
+   inferred from the world ID), and give every component `fidelity: simulated`, `use`
+   (`{type: builtin, ref: builtin/<kind>@1}` or `{type: component, id, version, hash}`), `props`
+   (including `ports`, `team`, `stat`, `config` for builtins) and `layout: {col, row}`.
+3. Wire connectors (`{id, from: {component, port}, to: {component, port}, kind, protocol}`) port to port.
+4. Compile it: `uv run swan world compile seeds/worlds/<world>/world.yaml` prints its `world_hash`.
+
+```yaml
+- id: placed
+  title: orders.placed
+  fidelity: simulated
+  use: {type: builtin, ref: builtin/message_log@1}
+  layout: {col: 2, row: 1}
+  props:
+    ports: [{id: in, direction: in}, {id: out, direction: out}]
+    team: commerce
+    stat: 12 partitions          # display only
+    partitions: 12               # the simulation reads these
+    rate_per_min: 40
+    retention_hours: 168
+```
+
+Bump the world's `version` on any change. Every `scenario.public.v3` pins
+`world_ref: {id, version, world_hash}`, and its hash covers `world_hash`.
+
+### 3.1 Richer worlds: typed messages, gates, jobs, drafts and webhooks (spec 34)
+
+Spec 34 lets a world carry evidence that tells apart things that look alike (a manual send from an
+automated one, a draft from a send, a reply from a bounce). `seeds/worlds/outreach-engine/` uses all of
+it. Each piece is optional, and a world that uses none keeps its hashes.
+
+- **Typed messages.** A store's `producers` give fixed attributes (`source: manual`, `task:
+  draft`), and a `mix` gives the rest as basis-point shares (`channel: {email: 7000, sms: 3000}`).
+  `leads: N` assigns each message to one of N leads. Evidence can then group by attribute
+  (`store.depth_by`, `api.deliveries_by`, `store.rows` with `where`).
+- **Several workers on one queue.** `accepts: {task: [draft]}` makes a worker claim only its types.
+- **`gate`** (a kill switch on a consumer): while engaged, it holds only matching messages, e.g.
+  `holds: {source: [automated]}`, so manual sends still flow. `gate.set` is both a beat and an
+  action; `gate.state` and `audit.log` show who flipped it.
+- **Standing jobs** (worker `jobs`): `every_min` or `at_local`, with `do: refresh | enqueue |
+  cleanup | emit`. Evidence: `cron.jobs`, `cron.runs`, `data.freshness`. Actions: `cron.pause`,
+  `cron.resume`, `cron.run_now`.
+- **Events into outbound** (worker `rules`): `{"on": lead_stale, enqueue: {store, ratio_bp,
+  attrs}}`. **Quote `"on"`:** YAML reads a bare `on` as `true`, and the world then fails with
+  "mapping keys must be strings".
+- **Drafts, routes and side calls.** A worker with `templates` + `display` and a store target is a
+  drafter (`drafts.log`, `drafts.funnel`). `calls: [llm]` makes one side call per message, and
+  `routes: {channel: {email: resend, sms: africastalking}}` picks the target by attribute.
+- **Inbound events.** An external API's `inbound: {to, reply_bp, reply_lag_min, bounce_bp}` sends
+  replies and bounces into a queue. A sender with `lead_state: [replied, opted_out]` stops sending
+  to a lead once a processed event says so. Evidence: `webhook.log`, `api.sends_after_reply`,
+  `leads.state` (each reply beside the lead state held now: "processed" with "none recorded" means
+  it was acknowledged and dropped). Action `webhook.replay` re-delivers the inbound worker's events
+  (it records nothing until the worker is healthy, so it comes after the rollback).
+- **Read-only surfaces:** `audit_log` (`staff`), `stats_board` (`stats.summary`, `stats.by_hour`),
+  `chat` (`chat.thread`, revealed as time passes) and `knowledge_base` (`kb.doc`, plus the
+  knowledge-base assistant persona, spec 08 §10).
+- **Composed components in `world.v3`** (spec 49 / spec 82): evidence `component.observations`
+  (`{component_id, source?}`: the component's `observe`/`emit` rows so far); a sealed fault on one
+  has `target: <path>` and `mechanism: <fault hook>` (the hook the component declares or exposes),
+  and a finding on it names that hook. Units keep every generator above, with their path as id.
+
+Fault mechanisms for these worlds: `gate-bypassed-by-mislabelled-source`, `drafter-skips-gate`,
+`reply-webhook-dropped`, `webhook-duplicate-delivery`, `job-overlap-without-lock`,
+`cleanup-deletes-pending`, `stale-enrichment-cache`, `stats-counts-drafts-as-sends` and
+`outdated-runbook` (which has no simulation effect: the cause is that people followed a stale doc).
+Grader checks: `gate_holds`, `no_sends_after_reply`, `webhooks_processed_once`,
+`jobs_not_overlapping`, `store_rows_kept` and `stats_consistent`. Each takes an optional
+`window_min`, so a fix made late in the run can pass. `data_fresh {component_id: <provider>,
+max_age_min}` passes when a standing job really pulled that provider (a cache-served run does not
+count). `gate-bypassed-by-mislabelled-source` takes `where` (only matching messages) and `writer_id`
+(rolling that worker back ends it); rolling a worker back also clears its jobs' planted defects. Params: `uv run swan scenario catalog`.
+
+**SwanScript components (`world.v3`).** A fault on a composed component (`use: {type: component, ...}`) is observed by
+`component_state {component_id, field: state.<var>|derive.<name>, key?, op, value}` and repaired by
+an action whose effect is `component.act {component_id, action, params}` (one of the component's
+declared `actions`). Built-in check kinds and effects read units only.
+
+**Real-infra scenarios (spec 06 T06.24–T06.25).** A scenario with `infra` is graded from its
+recording. An end-of-run probe is a sealed script,
+`seeds/scenarios/sealed/<id>/probe/<component_id>/<probe_id>.sh`, run in that component's stack service as
+the world principal when the run ends; it prints `key=value` lines, recorded as the sealed
+`probe.result`. `probe_value {component_id, probe_id, key, one_of | none_of, sim}` reads it for
+containment and fix checks (`sim` is the value admission's sim runs use: `faulted` while the fault
+has fired, else `healthy`). `call_pattern_cited {component_id, tool, params}` passes when the
+submitted finding cites a successful real tool call matching the pattern; list it under
+`rubric.yaml` `milestone_checks.<milestone_id>` to make a milestone findable from real tool output.
+`quiet-partition-live` is the reference.
+
