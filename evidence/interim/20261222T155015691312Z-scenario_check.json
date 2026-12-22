@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T155015691312Z",
+  "request_sha256": "1b519a39a787f14ed586a876656d261d4446e9395cac27ac6a2578ddf7c877ac",
+  "response": {
+    "content": [
+      {
+        "text": "{\"accepted\": true, \"compiles\": true, \"eta_s\": 17, \"hint\": \"poll scenario_check_status (or job_status) with this job_id every few seconds until status is passed, failed or error\", \"issues\": [], \"job\": {\"admitted\": null, \"advice\": null, \"assignment_id\": null, \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-22T15:50:16.881743+00:00\", \"error_code\": null, \"eta_s\": 17, \"failed_checks\": [], \"final\": false, \"finished_at\": null, \"job_id\": \"8073d3b1-0b65-4611-a854-861caa85380c\", \"kind\": \"draft\", \"message\": null, \"passed\": null, \"position\": 1, \"reasons\": [], \"report_id\": null, \"scenario_hash\": \"sha256:f8a1967036ce7406410d0764c4725562c282ea1c9d25aa680b7778cf3377e968\", \"scenario_id\": \"diagnostic-key-one-s3\", \"started_at\": null, \"status\": \"queued\"}, \"job_id\": \"8073d3b1-0b65-4611-a854-861caa85380c\", \"kind\": \"scenario\", \"position\": 1, \"report\": null, \"scenario\": {\"grading\": {\"human_graded\": false, \"mode\": \"auto\"}, \"id\": \"diagnostic-key-one-s3\", \"scenario_hash\": \"sha256:f8a1967036ce7406410d0764c4725562c282ea1c9d25aa680b7778cf3377e968\", \"title\": \"Sent but still pending\", \"version\": \"1.0.2\", \"world\": {\"id\": \"software/chufamoashenafi-operator-market\", \"version\": \"1.0.6\"}, \"world_hash\": \"sha256:abcfce897f06af73446eb1f41d006c6d232fdd10b02a43eeb2717e2aa13e5a12\"}, \"status\": \"queued\", \"world\": {\"components\": 37, \"domain\": \"software\", \"id\": \"software/chufamoashenafi-operator-market\", \"title\": \"Operator Market \u2014 outbound sales desk\", \"version\": \"1.0.6\", \"world_hash\": \"sha256:abcfce897f06af73446eb1f41d006c6d232fdd10b02a43eeb2717e2aa13e5a12\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

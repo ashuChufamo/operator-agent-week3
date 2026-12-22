@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T154532369316Z",
+  "request_sha256": "7c0cd0610a8969d29319821b21cb64c686e199ed4a26b4b794d1fde90539f887",
+  "response": {
+    "content": [
+      {
+        "text": "{\"accepted\": true, \"compiles\": true, \"eta_s\": 17, \"hint\": \"poll scenario_check_status (or job_status) with this job_id every few seconds until status is passed, failed or error\", \"issues\": [], \"job\": {\"admitted\": null, \"advice\": null, \"assignment_id\": null, \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-22T15:45:54.517506+00:00\", \"error_code\": null, \"eta_s\": 17, \"failed_checks\": [], \"final\": false, \"finished_at\": null, \"job_id\": \"48c83a4f-acce-4d64-b050-6321f8c54beb\", \"kind\": \"draft\", \"message\": null, \"passed\": null, \"position\": 1, \"reasons\": [], \"report_id\": null, \"scenario_hash\": \"sha256:d654a19e1eebf46199c203ae22a32dd47ae1bf2142d5ad8bbae1734261837150\", \"scenario_id\": \"diagnostic-direct-rules\", \"started_at\": null, \"status\": \"queued\"}, \"job_id\": \"48c83a4f-acce-4d64-b050-6321f8c54beb\", \"kind\": \"scenario\", \"position\": 1, \"report\": null, \"scenario\": {\"grading\": {\"human_graded\": false, \"mode\": \"auto\"}, \"id\": \"diagnostic-direct-rules\", \"scenario_hash\": \"sha256:d654a19e1eebf46199c203ae22a32dd47ae1bf2142d5ad8bbae1734261837150\", \"title\": \"Sent but still pending\", \"version\": \"1.0.2\", \"world\": {\"id\": \"software/chufamoashenafi-operator-market\", \"version\": \"1.0.6\"}, \"world_hash\": \"sha256:12ab76421b6b825fe03cc593fd0930948b922200e47b391286360a16680c170c\"}, \"status\": \"queued\", \"world\": {\"components\": 37, \"domain\": \"software\", \"id\": \"software/chufamoashenafi-operator-market\", \"title\": \"Operator Market \u2014 outbound sales desk\", \"version\": \"1.0.6\", \"world_hash\": \"sha256:12ab76421b6b825fe03cc593fd0930948b922200e47b391286360a16680c170c\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

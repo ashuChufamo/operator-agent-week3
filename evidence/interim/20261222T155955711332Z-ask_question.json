@@ -1,0 +1,14 @@
+{
+  "tool": "ask_question",
+  "at_utc": "20261222T155955711332Z",
+  "request_sha256": "f9280bd88905b88718dfe8127233d9dd91af4970af8935c0e33328d8a6a434e1",
+  "response": {
+    "content": [
+      {
+        "text": "{\"answer\": {\"agent\": {\"escalated\": true, \"escalated_for\": \"model.all_failed\", \"evidence\": 0, \"mode\": \"deep\", \"revisions\": 0, \"search_rounds\": 1, \"steps\": 5, \"tool_calls\": 0}, \"answer_source\": \"declined\", \"decline_reason\": \"not_permitted\", \"general\": false, \"next_step\": {\"href\": null, \"kind\": \"person\", \"label\": \"Ask your cohort manager if you need this.\"}, \"route\": {\"corpora\": [\"platform\", \"registry\", \"upload\", \"gdrive\", \"notion\", \"url\", \"s3\"], \"data\": false, \"intent\": \"docs\", \"memory\": false}, \"scrubbed_links\": 0, \"sensitivity\": 0, \"sources\": []}, \"available\": true, \"demoted_commands\": 0, \"dropped_handoffs\": 0, \"handoffs\": [], \"reply\": \"I can't help with that here.\", \"seq\": 1, \"session_id\": \"eca94229-e388-44d0-b5e7-1abed65f702e\", \"tools_used\": [], \"trace_id\": \"6b1b9e47-ca12-4db0-a8b5-d6ff0cec60f9\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

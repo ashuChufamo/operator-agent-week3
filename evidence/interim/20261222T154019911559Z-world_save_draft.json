@@ -1,0 +1,14 @@
+{
+  "tool": "world_save_draft",
+  "at_utc": "20261222T154019911559Z",
+  "request_sha256": "e8755221dceaa11b2945a52e1959af95a14977e11d0e52ad3f5e976dd8d48209",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"project_world_exists\", \"message\": \"refused: project_world_exists\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

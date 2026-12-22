@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T154429516646Z",
+  "request_sha256": "afd3eb651b6d5b5babc6f6c36d9d8065b81628e2725731ad596fd3f88aead823",
+  "response": {
+    "content": [
+      {
+        "text": "{\"compiles\": false, \"issues\": [{\"code\": \"format_unsupported\", \"message\": \"legacy 'world' shortcut is unsupported; supply exact 'world_ref' {id, version, world_hash}\", \"path\": \"world\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"report\": null, \"scenario\": null, \"world\": null}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}
