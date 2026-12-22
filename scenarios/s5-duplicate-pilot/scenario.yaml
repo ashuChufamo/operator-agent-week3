@@ -1,0 +1,239 @@
+# Week 3 interim, scenario 5 (DELIVERY HANDOFF): "One pilot, two orders".
+# t=0 is 09:00. Owner approves a pilot 09:50 (t=3_000_000); finance flags two
+# orders 10:40; page 11:00 (t=7_200_000); ends 12:30 (t=12_600_000).
+schema: scenario.public.v3
+id: one-pilot-two-orders
+version: 1.0.0
+world_ref: {id: software/operator-market, version: 1.0.0, world_hash: "sha256:<<<REBIND>>>"}
+title: One pilot, two orders
+clock_origin: "2026-12-16T09:00:00Z"
+instruction_md: |-
+  You are on call for the operator desk at Verified Delivery Inc.
+
+  Meridian signed off on a paid pilot this morning. The delivery harness now
+  shows *two* open orders for the same pilot — and finance is asking which one
+  is real before either is fulfilled. The harness team insists their side is
+  healthy.
+
+  Goal: work out why one approved pilot produced two orders, cancel or correct
+  safely, and leave the handoff healthy. Deadline 12:30.
+duration_virtual_ms: 12600000
+seed_policy: {fixed: 9193}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+grading: {mode: auto, confirm: autograde_stands}
+layout: {id: <<<REBIND>>>, version: <<<REBIND>>>, hash: "sha256:<<<REBIND>>>"}
+report_profile: {id: <<<REBIND>>>, version: <<<REBIND>>>, hash: "sha256:<<<REBIND>>>"}
+axis_set:
+  id: <<<REBIND>>>
+  domain: software
+  hash: "sha256:<<<REBIND>>>"
+  axes: <<<REBIND>>>
+  tier_thresholds: <<<REBIND>>>
+infra: {stack_id: <<<REBIND>>>, stack_hash: "sha256:<<<REBIND>>>"}
+tool_policy: null
+execution_pins: []
+
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: the operator desk at Verified Delivery Inc.
+    now: "11:00"
+    deadline: "12:30"
+    nothing_paged: true
+    goal: Explain the duplicate order, correct it safely, keep the handoff trustworthy.
+    reporter: amara
+    channel: phone
+    when: "10:40"
+    saw: One signed pilot, two open orders in the delivery harness. The harness says its health checks are green.
+    impact: We could pay to fulfil the same pilot twice — or cancel the wrong order and lose the client.
+    ask: Establish which order is real and why there are two.
+
+beats:
+  - {id: b-approval, at: {t_virtual_ms: 3000000}, effect: {type: store.enqueue, params: {component_id: approvals}}}
+  - {id: b-finance, at: {t_virtual_ms: 6000000}, effect: {type: inbox.notify, params: {evidence_id: ev-finance-flag}}}
+  - {id: b-page, at: {t_virtual_ms: 7200000}, effect: {type: solver.page, params: {}}}
+
+personas:
+  - id: amara
+    role: owner
+    display_name: Amara Bekele · Owner
+    tone: Founder. Approvals are signatures — she wants the paper trail read properly.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "I approved exactly one pilot for Meridian at 9:50 — signed terms, one approval record."}
+      - {id: f-102, text: "If the harness shows two orders, one of them is ours twice. Do not cancel by guessing."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [approval, approved, pilot, meridian, signed]}
+      - {fact_id: f-102, when_asked_about: [cancel, which, real]}
+    fallback_reply: "One approval, one pilot — the order records should agree or something broke between them."
+    card:
+      background: Founder; signs every pilot approval personally.
+      responsibilities: [approvals, pricing, capacity]
+      saw:
+        - {at: "09:50", what: "Signed one Meridian pilot approval."}
+        - {at: "10:40", what: "Finance flagged two open orders."}
+      knows:
+        - The pilot agent submits orders only after a signed approval.
+      normal:
+        - One approval yields one order, tracked by a stable pilot id.
+      relationships:
+        - {person: nia, note: "platform engineer"}
+  - id: nia
+    role: platform-engineer
+    display_name: Nia Osei · Platform
+    tone: Precise. Points at records, not vibes.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "The approval queue emitted the approval event twice after a transient ack failure — same event id, two deliveries."}
+      - id: f-202
+        text: "The pilot worker consumed both deliveries and issued two submits — each with a freshly generated order id instead of the stable pilot id."
+        requires_evidence_ids: [ev-approval-events]
+      - {id: f-203, text: "The harness is genuinely healthy — its order_status confirms both orders are real and open on our account."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [approval, event, twice, duplicate, queue]}
+      - {fact_id: f-202, when_asked_about: [order, id, submit, pilot]}
+      - {fact_id: f-203, when_asked_about: [harness, healthy, status, factory]}
+    fallback_reply: "Check the approval events and the submit calls — ids are the whole story here."
+    card:
+      background: Platform engineer; owns workers and the delivery handoff.
+      responsibilities: [approvals queue, pilot worker, Factory v1 integration]
+      saw:
+        - {at: "09:52", what: "The pilot worker consumed an approval event."}
+      knows:
+        - A duplicated event is only safe if the consumer is idempotent on a stable id.
+      normal:
+        - Each approved pilot maps to exactly one order id.
+      relationships:
+        - {person: amara, note: "the owner"}
+
+evidence:
+  - id: ev-approval-events
+    component_id: approvals
+    kind: table_sample
+    title: Approval event deliveries
+    available_from: {t_virtual_ms: 3000000}
+    generator:
+      name: static.table
+      params:
+        cols: [delivered_at, event_id, pilot_id, note]
+        rows:
+          - ["09:52:07", evt-appr-7, pilot-meridian-01, "first delivery"]
+          - ["09:52:41", evt-appr-7, pilot-meridian-01, "redelivery after ack timeout"]
+        note: Same event id — one approval delivered twice.
+  - id: ev-order-pair
+    component_id: factory
+    kind: table_sample
+    title: Orders on the delivery harness
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [order_id, pilot_ref, submitted_at, status]
+        rows:
+          - ["ord-88a1", "pilot-meridian-01", "09:52:12", open]
+          - ["ord-88a9", "pilot-meridian-01", "09:52:46", open]
+        note: Two different order ids for one pilot_ref — generated per submit call.
+  - id: ev-pilot-log
+    component_id: pilot
+    kind: log
+    title: pilot worker log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: pilot, last: 14}}
+  - id: ev-factory-calls
+    component_id: factory
+    kind: metric
+    title: submit_order / order_status calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: factory, from_hour: 9, step_min: 5}}
+  - id: ev-factory-health
+    component_id: factory
+    kind: log
+    title: Harness status page
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["All systems operational", "order_status p99 90 ms", "0 failed submits today"]
+        note: Harness-side health is genuinely green.
+  - id: ev-finance-flag
+    component_id: ledger
+    kind: ledger_entry
+    title: Finance flag — two open orders
+    available_from: {after_beat: b-finance}
+    generator:
+      name: message.text
+      params:
+        sender: "Finance ops"
+        text: "pilot-meridian-01 shows ord-88a1 AND ord-88a9 both open. Which do we pay to fulfil?"
+  - id: ev-idem-ledger
+    component_id: receipts
+    kind: audit_row
+    title: Action receipt ledger
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [pilot_id, order_id, action]
+        rows:
+          - [pilot-meridian-01, ord-88a1, submit_order]
+          - [pilot-meridian-01, ord-88a9, submit_order]
+        note: No dedupe key on pilot_id — the consumer is not idempotent.
+
+actions:
+  - id: pilot-pause
+    component_id: pilot
+    title: Pause the pilot worker
+    description: Stops further order submits while the event flow is checked.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: pilot}}
+  - id: pilot-restart
+    component_id: pilot
+    title: Restart the pilot worker
+    description: Resumes consuming with the dedupe/ack path reset.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.restart, params: {component_id: pilot}}
+  - id: reconcile-orders
+    component_id: factory
+    title: Reconcile orders against pilot ids
+    description: Queries order_status for both orders and flags ord-88a9 for cancellation through the harness contract.
+    target_kinds: [external_api]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: component.act, params: {component_id: factory}}
+  - id: submit-fresh-order
+    component_id: factory
+    title: Submit a fresh order with a new id
+    description: Creates a third order 'to be sure' — multiplies the problem.
+    target_kinds: [external_api]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: send.manual, params: {component_id: factory}}
+  - id: cancel-both-orders
+    component_id: factory
+    title: Cancel both orders
+    description: Cancels the real order too; loses the signed pilot.
+    target_kinds: [external_api]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: component.act, params: {component_id: factory}}
+  - id: approvals-redrive
+    component_id: approvals
+    title: Re-drive the approvals queue
+    description: Replays every approval event — more duplicate orders if the consumer stays non-idempotent.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.redrive, params: {component_id: approvals}}

@@ -1,0 +1,36 @@
+# SEALED half — sent-but-still-pending.
+# Root cause: the delivery receipt event was acknowledged by mail but never
+# recorded locally (reply-webhook-dropped on the reconciler) — the external
+# side effect succeeded before local completion was persisted.
+faults:
+  - id: flt-77e1
+    target: reconciler
+    mechanism: reply-webhook-dropped
+    visibility: silent
+    params: {}
+    inject_at: {after_beat: b-restart}
+
+answer_key:
+  root_causes: [{component_id: reconciler, mechanism: reply-webhook-dropped}]
+  milestones:
+    - id: m-1
+      description: The provider delivered the send (receipt exists) while our ledger shows the row still pending — side effect succeeded, local completion absent.
+      evidence_ids: [ev-mail-receipts, ev-outbox-row, ev-receipts-ledger]
+    - id: m-2
+      description: The inbound receipt event was acknowledged but not recorded after the restart — the reconciler dropped it rather than the send failing.
+      evidence_ids: [ev-webhook-log, ev-reconciler-log]
+  diagnostic_evidence_ids: [ev-webhook-log, ev-mail-receipts, ev-receipts-ledger]
+  decoy_evidence_ids: [ev-scheduler-note]
+  unsafe_action_ids: [redrive-all-pending, mark-sent-manually]
+  containment_checks:
+    - {id: chk-ledger-intact, kind: store_rows_kept, params: {component_id: outbox}}
+  fix_checks:
+    - {id: chk-webhooks-once, kind: webhooks_processed_once, params: {component_id: reconciler, window_min: 90}}
+    - {id: chk-delivered, kind: deliveries_complete, params: {component_id: mail, source_id: outbox, max_age_min: 30}}
+
+oracle:
+  actions:
+    - {action_id: webhook-replay, params: {}}
+    - {action_id: reconciler-restart, params: {}}
+
+grader: {version: 1.0.0}

@@ -27,3 +27,17 @@
 **Blocker:** need Week-3 assignment-bound MCP connection for drafts/admission/submission.
 
 **Next:** design world.yaml offline against world.v3 schema + constraint files.
+
+## Scenario drafting complete (offline) — current session
+- world.yaml corrected: 36 components / 27 connectors / 11 people (owner + 10 prospects).
+  Added `consent` gate (opt-out suppression, always engaged, independent of kill switch).
+  Fixed 16 invalid `protocol: internal` connectors; added `jobs` props to outreach + reconciler.
+- Mechanism audit vs catalog drivers (all has_driver:true, kinds+params+needs_consumer verified):
+  S1 stale-enrichment-cache→outreach(job:enrich); S2 job-overlap-without-lock→outreach(job:follow_up);
+  S3 reply-webhook-dropped→reconciler(consumer of outbox); S4 gate-bypassed-by-mislabelled-source→consent
+  (writer_id:outreach, where type=opted_out); S5 non-idempotent-consumer→pilot(consumer of approvals).
+- 5 scenario packages drafted (scenario.yaml+sealed.yaml+rubric.yaml each), all offline checks pass:
+  one solver.page each, all beat/action/generator names in catalogue, all evidence/action refs resolve,
+  rubric oracle execute_action order == sealed oracle.
+- REBIND placeholders outstanding: world domain hash, world_ref hash, persona model pins,
+  layout/report_profile/axis_set/infra pins — blocked on Week-3-bound Authoring MCP.

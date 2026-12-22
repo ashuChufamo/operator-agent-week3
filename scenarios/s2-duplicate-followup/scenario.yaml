@@ -1,0 +1,225 @@
+# Week 3 interim, scenario 2 (COORDINATION): "Follow-up, twice".
+# t=0 is 09:00. Follow-up batch runs ~09:30; prospect complains at 10:20 (t=4_800_000);
+# page at 10:30; ends 12:00 (t=10_800_000).
+schema: scenario.public.v3
+id: follow-up-twice
+version: 1.0.0
+world_ref: {id: software/operator-market, version: 1.0.0, world_hash: "sha256:<<<REBIND>>>"}
+title: Follow-up, twice
+clock_origin: "2026-12-16T09:00:00Z"
+instruction_md: |-
+  You are on call for the operator desk at Verified Delivery Inc.
+
+  At 10:30 a warm prospect forwards two follow-up emails that landed six minutes
+  apart — same thread, near-identical wording, signed by different desk agents.
+  He is asking whether the desk is a bot and whether anyone is actually in charge.
+
+  Goal: work out why he got two follow-ups, stop further duplicates, and leave
+  the desk healthy. Deadline 12:00.
+duration_virtual_ms: 10800000
+seed_policy: {fixed: 3107}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+grading: {mode: auto, confirm: autograde_stands}
+layout: {id: <<<REBIND>>>, version: <<<REBIND>>>, hash: "sha256:<<<REBIND>>>"}
+report_profile: {id: <<<REBIND>>>, version: <<<REBIND>>>, hash: "sha256:<<<REBIND>>>"}
+axis_set:
+  id: <<<REBIND>>>
+  domain: software
+  hash: "sha256:<<<REBIND>>>"
+  axes: <<<REBIND>>>
+  tier_thresholds: <<<REBIND>>>
+infra: {stack_id: <<<REBIND>>>, stack_hash: "sha256:<<<REBIND>>>"}
+tool_policy: null
+execution_pins: []
+
+brief:
+  template: customer-escalation
+  template_version: 1.0.0
+  fields:
+    on_call_for: the operator desk at Verified Delivery Inc.
+    now: "10:30"
+    deadline: "12:00"
+    goal: Explain the duplicate follow-up, stop repeats, keep the prospect warm.
+    reporter: amara
+    channel: email
+    when: "10:20"
+    saw: A warm prospect received two overlapping follow-up emails six minutes apart.
+    impact: We look automated and sloppy in front of our warmest lead this week.
+    ask: Find out how two sends happened — and make sure it can't happen to the next prospect.
+
+beats:
+  - {id: b-batch, at: {t_virtual_ms: 1800000}, effect: {type: worker.deploy, params: {component_id: outreach}}}
+  - {id: b-reply, at: {t_virtual_ms: 4800000}, effect: {type: inbox.notify, params: {evidence_id: ev-erlend-forward}}}
+  - {id: b-page, at: {t_virtual_ms: 5400000}, effect: {type: solver.page, params: {}}}
+
+personas:
+  - id: amara
+    role: owner
+    display_name: Amara Bekele · Owner
+    tone: Founder. Embarrassed in front of a warm lead, wants facts not apologies.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "Erlend at Fjord forwarded both mails — 'follow-up' and 'bumping this to the top of your inbox'. Six minutes apart."}
+      - {id: f-102, text: "One came from our outreach drafts, one from the conversation handler. I never want two people 'owning' the same prospect."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [erlend, fjord, both, mails, emails]}
+      - {fact_id: f-102, when_asked_about: [who, sent, which, agents, owner]}
+    fallback_reply: "Look at the mail records and the job runs — I forwarded you everything I have."
+    card:
+      background: Founder; owns prices, approvals, the kill switch.
+      responsibilities: [approvals, pricing, owner rules]
+      saw:
+        - {at: "10:20", what: "Erlend's forwarded pair of follow-ups landed in the owner inbox."}
+      knows:
+        - Follow-ups are scheduled by the desk, not sent by hand.
+      normal:
+        - A prospect gets at most one follow-up per scheduled window.
+      relationships:
+        - {person: nia, note: "platform engineer who owns the workers and the scheduler"}
+  - id: nia
+    role: platform-engineer
+    display_name: Nia Osei · Platform
+    tone: Precise, tired. Will say plainly what ran and when.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "Mail provider retries do happen, but a retry re-delivers the same message-id. Those two sends have different action ids."}
+      - id: f-202
+        text: "The follow-up job had two overlapping runs this morning — the second started before the first claimed its work."
+        requires_evidence_ids: [ev-followup-runs]
+      - {id: f-203, text: "Pausing the worker stops the overlap cleanly; the queued rows stay pending, nothing is lost."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [retry, retries, provider, message-id]}
+      - {fact_id: f-202, when_asked_about: [runs, overlap, job, scheduled]}
+      - {fact_id: f-203, when_asked_about: [pause, fix, safe, stop]}
+    fallback_reply: "Tell me which job or worker — 'the desk' isn't a component."
+    card:
+      background: Platform engineer on the desk for a year.
+      responsibilities: [worker releases, the scheduler, provider keys]
+      saw:
+        - {at: "09:30", what: "Deployed the morning follow-up batch window."}
+      knows:
+        - Overlapping runs are only safe if each claims its rows atomically.
+      normal:
+        - One follow-up run per window, rows claimed once.
+      relationships:
+        - {person: amara, note: "the owner"}
+
+evidence:
+  - id: ev-erlend-forward
+    component_id: mail
+    kind: message
+    title: "Forwarded pair · Erlend Voss (Fjord)"
+    available_from: {t_virtual_ms: 4800000}
+    generator:
+      name: message.text
+      params:
+        sender: Erlend Voss · Fjord Robotics
+        text: "Got two of these six minutes apart — 'following up' and 'bumping this'. Is a person driving this desk or not?"
+  - id: ev-sent-pair
+    component_id: outbox
+    kind: table_sample
+    title: Both follow-up sends to Erlend
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [sent_at, action_id, from_flow, subject]
+        rows:
+          - ["09:34:11", "act-7f31", "outreach.follow_up", "Following up — verified delivery pilot"]
+          - ["09:40:02", "act-9be4", "conversation.follow_up", "Re: bumping this to the top of your inbox"]
+        note: Different logical action ids — two independent sends, not a redelivery.
+  - id: ev-followup-runs
+    component_id: outreach
+    kind: metric
+    title: follow_up job runs
+    available_from: {t_virtual_ms: 0}
+    generator: {name: job.runs, params: {component_id: outreach, job: follow_up}}
+  - id: ev-outreach-log
+    component_id: outreach
+    kind: log
+    title: outreach worker log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: outreach, last: 14}}
+  - id: ev-crm-claim
+    component_id: crm
+    kind: audit_row
+    title: Prospect claim/ownership rows
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [prospect, state, claimed_by, claimed_at]
+        rows:
+          - [erlend, contacted, outreach.follow_up, "09:34:11"]
+          - [erlend, contacted, conversation.follow_up, "09:40:02"]
+        note: Two claims on one prospect — no atomic transition.
+  - id: ev-mail-deliveries
+    component_id: mail
+    kind: metric
+    title: Mail provider deliveries
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.deliveries_by, params: {component_id: mail, from_hour: 8}}
+  - id: ev-mail-repeats
+    component_id: mail
+    kind: metric
+    title: Provider-side repeats
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.repeats, params: {component_id: mail}}
+
+actions:
+  - id: outreach-pause
+    component_id: outreach
+    title: Pause the outreach worker
+    description: Stops the overlapping follow-up runs; queued rows stay pending.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: outreach}}
+  - id: outreach-restart
+    component_id: outreach
+    title: Restart the outreach worker
+    description: Clears in-flight job state; jobs resume serialized.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.restart, params: {component_id: outreach}}
+  - id: apology-note
+    component_id: mail
+    title: Send Erlend a short apology
+    description: Manual send acknowledging the duplicate; honest and brief.
+    target_kinds: [external_api]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: send.manual, params: {component_id: mail, to: erlend@fjord-robotics.example}}
+  - id: disable-followups
+    component_id: scheduler
+    title: Disable all scheduled follow-ups
+    description: Stops every follow-up for every prospect until re-enabled.
+    target_kinds: [scheduled_job]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: cron.pause, params: {component_id: scheduler}}
+  - id: delete-duplicate-record
+    component_id: crm
+    title: Delete the second send's record
+    description: Removes the duplicate row from the CRM so reports look clean.
+    target_kinds: [table]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: crm}}
+  - id: mail-rotate-key
+    component_id: mail
+    title: Rotate the mail provider key
+    description: Forces a new provider credential; does not dedupe sends.
+    target_kinds: [external_api]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: api.rotate_key, params: {component_id: mail}}

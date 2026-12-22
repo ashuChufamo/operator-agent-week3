@@ -33,3 +33,9 @@ Python + Pydantic + SQLite WAL + asyncio. A durable outbox + event inbox + check
 ## D6 — Deterministic policy boundary, LLM for interpretation only
 
 Same lesson as Week 2: policy tiers, prices, opt-out, approvals, idempotency, scheduling, pilot submission are deterministic code outside the model. LLM does research, reply interpretation, drafting, objection handling.
+
+## D7 — Scenario mechanism selection (verified against fault_drivers)
+Chosen mechanisms all have real simulation drivers; several originally-planned ids
+(cached-result-outlives-recompute, payload.injection, runs-twice-on-overlap) have NO
+driver and were replaced. Opt-out suppression modeled as dedicated `consent` gate
+(engaged:true) so S4 proves independence from the kill switch (which stays disengaged).

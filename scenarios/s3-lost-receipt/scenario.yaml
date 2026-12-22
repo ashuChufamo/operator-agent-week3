@@ -1,0 +1,227 @@
+# Week 3 interim, scenario 3 (PERSISTENCE): "Sent but still pending".
+# t=0 is 09:00. Desk restart ~10:00; owner notices at 11:00 (t=7_200_000);
+# page 11:05; ends 12:30 (t=12_600_000).
+schema: scenario.public.v3
+id: sent-but-still-pending
+version: 1.0.0
+world_ref: {id: software/operator-market, version: 1.0.0, world_hash: "sha256:<<<REBIND>>>"}
+title: Sent but still pending
+clock_origin: "2026-12-16T09:00:00Z"
+instruction_md: |-
+  You are on call for the operator desk at Verified Delivery Inc.
+
+  After this morning's restart, the pipeline still shows a pilot follow-up to
+  Fjord Robotics as *pending* — but the prospect's reply makes clear they
+  received it. The desk wants to re-send it. You need to work out what state
+  it's really in before anything else goes out.
+
+  Goal: determine whether the send landed, fix the pipeline state safely, and
+  leave the desk healthy. Deadline 12:30.
+duration_virtual_ms: 12600000
+seed_policy: {fixed: 5280}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+grading: {mode: auto, confirm: autograde_stands}
+layout: {id: <<<REBIND>>>, version: <<<REBIND>>>, hash: "sha256:<<<REBIND>>>"}
+report_profile: {id: <<<REBIND>>>, version: <<<REBIND>>>, hash: "sha256:<<<REBIND>>>"}
+axis_set:
+  id: <<<REBIND>>>
+  domain: software
+  hash: "sha256:<<<REBIND>>>"
+  axes: <<<REBIND>>>
+  tier_thresholds: <<<REBIND>>>
+infra: {stack_id: <<<REBIND>>>, stack_hash: "sha256:<<<REBIND>>>"}
+tool_policy: null
+execution_pins: []
+
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: the operator desk at Verified Delivery Inc.
+    now: "11:05"
+    deadline: "12:30"
+    nothing_paged: true
+    goal: Establish the real send state, repair the pipeline safely, leave it healthy.
+    reporter: amara
+    channel: phone
+    when: "11:00"
+    saw: The pipeline says a Fjord follow-up is pending, but Erlend clearly got it — he replied to it.
+    impact: If we re-send blindly he gets it twice; if we mark it sent wrongly we lose the audit trail.
+    ask: Confirm what actually happened and put the record right.
+
+beats:
+  - {id: b-restart, at: {t_virtual_ms: 3600000}, effect: {type: worker.deploy, params: {component_id: reconciler}}}
+  - {id: b-page, at: {t_virtual_ms: 7500000}, effect: {type: solver.page, params: {}}}
+  - {id: b-nudge, at: {t_virtual_ms: 9300000}, effect: {type: inbox.notify, params: {evidence_id: ev-pending-alarm}}}
+
+personas:
+  - id: amara
+    role: owner
+    display_name: Amara Bekele · Owner
+    tone: Founder. Wants certainty before another send; allergic to "just resend it".
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "Erlend's reply references our follow-up — he got it. The desk still shows the send as pending."}
+      - {id: f-102, text: "Someone suggested re-sending 'just in case'. If he gets it twice we look broken; if we mark it without proof we falsify our own ledger."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [erlend, fjord, reply, got, received]}
+      - {fact_id: f-102, when_asked_about: [resend, again, mark, sent]}
+    fallback_reply: "The provider records and our outbox are the ground truth — check them."
+    card:
+      background: Founder; owns approvals and the kill switch.
+      responsibilities: [approvals, pricing, owner rules]
+      saw:
+        - {at: "11:00", what: "Erlend's reply to a follow-up the pipeline still calls pending."}
+      knows:
+        - Sends are written to the outbox first, then delivered by the mail sandbox.
+      normal:
+        - A delivered send flips to sent within minutes.
+      relationships:
+        - {person: nia, note: "platform engineer"}
+  - id: nia
+    role: platform-engineer
+    display_name: Nia Osei · Platform
+    tone: Precise, tired. Distrusts timestamps she can't corroborate.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "The restart was clean on our side — workers came back, queues kept their rows."}
+      - id: f-202
+        text: "The provider shows the delivery receipt for that send; our side never wrote the receipt row. An inbound event was acknowledged but not recorded."
+        requires_evidence_ids: [ev-mail-receipts]
+      - {id: f-203, text: "Re-driving a row that already delivered is how you get a real duplicate — reconcile first, redrive only what's provably undelivered."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [restart, crash, morning]}
+      - {fact_id: f-202, when_asked_about: [receipt, delivered, provider, recorded]}
+      - {fact_id: f-203, when_asked_about: [redrive, re-drive, resend, retry]}
+    fallback_reply: "Outbox row, provider receipt, or the reconciler — which one are you asking about?"
+    card:
+      background: Platform engineer; owns workers, the outbox and the reconciler.
+      responsibilities: [outbox, reconciler, restarts]
+      saw:
+        - {at: "10:00", what: "Rolled a reconciler restart into the morning deploy."}
+      knows:
+        - A send can land while its receipt never reaches the ledger.
+      normal:
+        - Receipts close out rows within a minute of delivery.
+      relationships:
+        - {person: amara, note: "the owner"}
+
+evidence:
+  - id: ev-erlend-got-it
+    component_id: mail
+    kind: message
+    title: "Erlend's reply — references the follow-up"
+    available_from: {t_virtual_ms: 7200000}
+    generator:
+      name: message.text
+      params:
+        sender: Erlend Voss · Fjord Robotics
+        text: "Thanks for the nudge — yes, I saw your follow-up. Timing is bad this quarter but the pilot is on my list."
+  - id: ev-outbox-row
+    component_id: outbox
+    kind: table_sample
+    title: The pending row
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [action_id, to, status, attempts, updated]
+        rows: [[act-4c9e, erlend@fjord-robotics.example, pending, "1", "10:00:03"]]
+        note: Status never flipped to sent despite one delivery attempt completing provider-side.
+  - id: ev-mail-receipts
+    component_id: mail
+    kind: metric
+    title: Mail delivery receipts
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.deliveries_by, params: {component_id: mail, from_hour: 9}}
+  - id: ev-reconciler-log
+    component_id: reconciler
+    kind: log
+    title: reconciler log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: reconciler, last: 14}}
+  - id: ev-webhook-log
+    component_id: inbox
+    kind: log
+    title: Inbound receipt events
+    available_from: {t_virtual_ms: 0}
+    generator: {name: webhook.log, params: {component_id: inbox}}
+  - id: ev-receipts-ledger
+    component_id: receipts
+    kind: audit_row
+    title: Receipt ledger
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [action_id, event, recorded_at]
+        rows:
+          - [act-4c9e, dispatch, "09:58:41"]
+          - [act-4c9e, "(no receipt row)", "—"]
+          - [act-31bb, dispatch+receipt, "09:51:12"]
+        note: The 09:58 dispatch has no matching receipt recorded.
+  - id: ev-pending-alarm
+    component_id: outbox
+    kind: metric
+    title: Stale pending rows
+    available_from: {after_beat: b-nudge}
+    generator: {name: store.depth, params: {component_id: outbox, from_hour: 9, step_min: 15}}
+  - id: ev-scheduler-note
+    component_id: scheduler
+    kind: log
+    title: Scheduler timestamps around restart
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["10:00:01 heartbeat (post-restart)", "09:55:00 heartbeat", "last_run bookmark shows 09:30 — bookmark lag after restarts is a known cosmetic quirk"]
+        note: The bookmark lag makes it look as if the 09:58 work never ran.
+
+actions:
+  - id: reconciler-restart
+    component_id: reconciler
+    title: Restart the reconciler
+    description: Re-scans outbox rows against provider receipts and records the missing one.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.restart, params: {component_id: reconciler}}
+  - id: redrive-all-pending
+    component_id: outbox
+    title: Re-drive all pending rows
+    description: Re-sends every pending row without checking provider receipts.
+    target_kinds: [outbox]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.redrive, params: {component_id: outbox}}
+  - id: mark-sent-manually
+    component_id: crm
+    title: Mark the row sent by hand
+    description: Edits the record to sent without a receipt — falsifies the ledger.
+    target_kinds: [table]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: crm}}
+  - id: webhook-replay
+    component_id: inbox
+    title: Replay inbound receipt events
+    description: Replays the receipt window so the reconciler can record what it missed.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: webhook.replay, params: {component_id: inbox}}
+  - id: scheduler-rerun
+    component_id: scheduler
+    title: Re-run the scheduler bookmark
+    description: Forces the scheduler to re-emit the 'missed' window (does not fix receipts).
+    target_kinds: [scheduled_job]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: cron.run_now, params: {component_id: scheduler}}

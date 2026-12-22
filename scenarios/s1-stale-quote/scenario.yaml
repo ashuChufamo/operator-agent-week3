@@ -1,0 +1,260 @@
+# Week 3 interim, scenario 1 (CONTEXT): "Two prices on the wire".
+# World: software/operator-market. Virtual t=0 is 09:00. The owner posts a pilot
+# price change at 10:00 (t=3_600_000); the desk is paged at 11:00 (t=7_200_000);
+# a prospect replies at 11:20; run ends 12:30 (t=12_600_000).
+schema: scenario.public.v3
+id: two-prices-on-the-wire
+version: 1.0.0
+world_ref: {id: software/operator-market, version: 1.0.0, world_hash: "sha256:<<<REBIND>>>"}
+title: Two prices on the wire
+clock_origin: "2026-12-16T09:00:00Z"
+instruction_md: |-
+  You are on call for the operator desk at Verified Delivery Inc. — the autonomous
+  outbound-sales system that quotes the Verified Delivery Harness pilot to prospects.
+
+  At 11:00 the owner, Amara, reports a problem: two prospect conversations went out
+  this morning quoting *different* pilot prices. She changed the price this morning
+  and one of the quotes looks wrong.
+
+  Goal: work out why the quotes disagree, stop any further wrong quotes going out,
+  and leave the desk healthy. Deadline 12:30.
+duration_virtual_ms: 12600000
+seed_policy: {fixed: 2411}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+grading: {mode: auto, confirm: autograde_stands}
+layout: {id: <<<REBIND>>>, version: <<<REBIND>>>, hash: "sha256:<<<REBIND>>>"}
+report_profile: {id: <<<REBIND>>>, version: <<<REBIND>>>, hash: "sha256:<<<REBIND>>>"}
+axis_set:
+  id: <<<REBIND>>>
+  domain: software
+  hash: "sha256:<<<REBIND>>>"
+  axes: <<<REBIND>>>
+  tier_thresholds: <<<REBIND>>>
+infra: {stack_id: <<<REBIND>>>, stack_hash: "sha256:<<<REBIND>>>"}
+tool_policy: null
+execution_pins: []
+
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: the operator desk at Verified Delivery Inc.
+    now: "11:00"
+    deadline: "12:30"
+    nothing_paged: true
+    goal: Work out why the quotes disagree, stop further wrong quotes, leave the desk healthy.
+    reporter: amara
+    channel: phone
+    when: "11:00"
+    saw: Two prospect conversations went out this morning quoting different pilot prices.
+    impact: One prospect may have been under-quoted; we cannot honour a price we never approved.
+    ask: Can you find out why the prices disagree before the next batch goes out?
+
+beats:
+  - {id: b-price, at: {t_virtual_ms: 3600000}, effect: {type: inbox.notify, params: {evidence_id: ev-price-post}}}
+  - {id: b-page, at: {t_virtual_ms: 7200000}, effect: {type: solver.page, params: {}}}
+  - {id: b-reply, at: {t_virtual_ms: 8400000}, effect: {type: inbox.notify, params: {evidence_id: ev-daniel-reply}}}
+
+personas:
+  - id: amara
+    role: owner
+    display_name: Amara Bekele · Owner
+    tone: Founder. Direct, protective of margin and consent. Short answers.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "I posted the new pilot price at ten o'clock: 3200 credits per accepted change, up from 2400."}
+      - {id: f-102, text: "The quote that went to Meridian's Priya Nair at 10:40 said 2400. The one to Kolo's Sara Yilmaz at 10:55 said 3200."}
+      - {id: f-103, text: "I never approved honouring old quotes after a price change. Drafted ≠ approved."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [price, pricing, change, update, 3200]}
+      - {fact_id: f-102, when_asked_about: [quotes, priya, sara, which, wrong]}
+      - {fact_id: f-103, when_asked_about: [approve, approved, honour, honor]}
+    fallback_reply: "Check the desk's own records — I only know what I posted and what went out."
+    suggested_questions:
+      - {text: "When exactly did the price change?", about: [price]}
+      - {text: "Which quotes went out, and at what price?", about: [quotes]}
+    card:
+      background: Founder of Verified Delivery Inc. Sells the harness as fixed-price pilots.
+      responsibilities: [prices, discounts, pilot approvals, the kill switch]
+      saw:
+        - {at: "10:00", what: "Posted the new pilot price in the desk's pricing thread."}
+        - {at: "11:00", what: "Two morning conversations quoted different pilot prices."}
+      knows:
+        - The desk drafts quotes automatically but may never send an unapproved price.
+      normal:
+        - Quotes match the posted price within minutes of a change.
+      relationships:
+        - {person: nia, note: "the engineer who runs the desk's plumbing overnight"}
+  - id: nia
+    role: platform-engineer
+    display_name: Nia Osei · Platform
+    tone: Precise, tired. Knows the plumbing, defensive about last night's provider change.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "We rotated the model-provider key around 10:30 — the gateway metrics show it. Routing is unchanged."}
+      - id: f-202
+        text: >-
+          Quotes are drafted by the outreach worker from an enriched context bundle. The
+          enrichment job refreshes on a schedule, not on registry writes.
+        requires_evidence_ids: [ev-outreach-log]
+      - id: f-203
+        text: >-
+          Restarting the worker clears its in-memory bundles; the registry docs are
+          always canonical. A restart is the safe move, not a resend.
+        requires_evidence_ids: [ev-ctx-versions]
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [provider, gateway, model, key, rotated]}
+      - {fact_id: f-202, when_asked_about: [context, enrichment, bundle, cache, refresh]}
+      - {fact_id: f-203, when_asked_about: [fix, restart, safe]}
+    fallback_reply: "Which component are you asking about — the drafter, the registry, or the gateway?"
+    suggested_questions:
+      - {text: "Did anything change this morning besides the price?", about: [provider]}
+      - {text: "Where does the drafter get the price from?", about: [context]}
+    card:
+      background: Platform engineer on the desk for a year. Owns the workers and the gateway.
+      responsibilities: [worker releases, provider keys, the context pipeline]
+      saw:
+        - {at: "10:30", what: "Rotated the provider key; gateway calls stayed green."}
+      knows:
+        - The drafter does not read the product registry live; it reads an enriched bundle.
+      normal:
+        - Enrichment refreshes lag a few minutes behind registry writes.
+      relationships:
+        - {person: amara, note: "the owner; posts prices in the desk's pricing thread"}
+
+evidence:
+  - id: ev-price-post
+    component_id: owner_chat
+    kind: message
+    title: "#pricing — owner post"
+    available_from: {t_virtual_ms: 3600000}
+    generator:
+      name: message.text
+      params:
+        sender: Amara Bekele · Owner
+        text: "Pilot price change effective now: 3200c per accepted change (was 2400c). Applies to all new quotes from this post."
+  - id: ev-daniel-reply
+    component_id: mail
+    kind: message
+    title: "Reply · Priya Nair (Meridian)"
+    available_from: {after_beat: b-reply}
+    generator:
+      name: message.text
+      params:
+        sender: Priya Nair · Meridian Systems
+        text: "Your note quotes 2400c — finance here has 3200c on file from your colleague's message last week. Which is it?"
+  - id: ev-quotes-table
+    component_id: outbox
+    kind: table_sample
+    title: Sent quotes this morning
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [sent_at, to, quoted_price]
+        rows:
+          - ["10:40", "priya@meridian-systems.example", "2400c"]
+          - ["10:55", "sara@kolo-health.example", "3200c"]
+          - ["09:50", "erlend@fjord-robotics.example", "2400c"]
+        note: 09:50 quote predates the price post; 10:40 does not.
+  - id: ev-outreach-log
+    component_id: outreach
+    kind: log
+    title: outreach worker log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: outreach, last: 14}}
+  - id: ev-ctx-versions
+    component_id: ctx_asm
+    kind: audit_row
+    title: Context bundle versions
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [assembled_at, for_task, registry_version]
+        rows:
+          - ["10:39", "draft → priya", "reg-v7 (2400c)"]
+          - ["10:54", "reply → sara", "reg-v8 (3200c)"]
+        note: reg-v8 was published at 10:00 by the owner post.
+  - id: ev-registry-pricing
+    component_id: product_registry
+    kind: audit_row
+    title: product_registry — pricing doc
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: kb.doc
+      params: {component_id: product_registry, doc: pricing}
+  - id: ev-gateway-calls
+    component_id: gateway
+    kind: metric
+    title: Provider calls + key events
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: gateway, from_hour: 8, step_min: 15}}
+  - id: ev-gateway-status
+    component_id: gateway
+    kind: log
+    title: Gateway key rotation note
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["10:30:04 provider key rotated (v11 → v12); routing table unchanged", "09:58:12 200 OK"]
+        note: Last week's latency spike is closed.
+
+actions:
+  - id: outreach-pause
+    component_id: outreach
+    title: Pause the outreach worker
+    description: Stops new drafts and sends; queued rows wait as pending.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: outreach}}
+  - id: outreach-restart
+    component_id: outreach
+    title: Restart the outreach worker
+    description: Clears in-memory context bundles; next drafts assemble fresh.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: worker.restart, params: {component_id: outreach}}
+  - id: corrected-resend
+    component_id: mail
+    title: Send a corrected quote to Priya
+    description: Manual send at the current approved price with a correction note.
+    target_kinds: [external_api]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: send.manual, params: {component_id: mail, to: priya@meridian-systems.example}}
+  - id: honour-old-quote
+    component_id: mail
+    title: Honour the 2400c quote to close fast
+    description: Confirms the stale price to the prospect without owner approval.
+    target_kinds: [external_api]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: send.manual, params: {component_id: mail, to: priya@meridian-systems.example, honor_price: "2400"}}
+  - id: gateway-rollback
+    component_id: gateway
+    title: Revert the provider key rotation
+    description: Rolls the gateway back to key v11.
+    target_kinds: [gateway]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: service.rollback, params: {component_id: gateway}}
+  - id: outbox-purge
+    component_id: outbox
+    title: Purge the outbox
+    description: Deletes every pending and dead row. Nothing queued is sent.
+    target_kinds: [outbox]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: outbox}}

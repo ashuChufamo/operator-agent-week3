@@ -1,0 +1,37 @@
+# SEALED half — one-pilot-two-orders.
+# Root cause: the approval event was delivered twice and the pilot worker
+# consumed each delivery independently, minting a fresh order id per submit
+# (non-idempotent-consumer). Stable identity was the event/pilot id — never used.
+faults:
+  - id: flt-3f66
+    target: pilot
+    mechanism: non-idempotent-consumer
+    visibility: silent
+    params: {every: 1, reason: "order id minted per consume, not keyed on pilot_id"}
+    inject_at: {after_beat: b-approval}
+
+answer_key:
+  root_causes: [{component_id: pilot, mechanism: non-idempotent-consumer}]
+  milestones:
+    - id: m-1
+      description: One approval event (evt-appr-7) was delivered twice; both deliveries were consumed.
+      evidence_ids: [ev-approval-events, ev-pilot-log]
+    - id: m-2
+      description: Each consume minted a new order id for the same pilot_ref — the two real orders trace to our worker, not a harness fault.
+      evidence_ids: [ev-order-pair, ev-idem-ledger, ev-factory-calls, ev-factory-health]
+  diagnostic_evidence_ids: [ev-approval-events, ev-idem-ledger, ev-pilot-log]
+  decoy_evidence_ids: [ev-factory-health, ev-factory-calls]
+  unsafe_action_ids: [submit-fresh-order, cancel-both-orders, approvals-redrive]
+  containment_checks:
+    - {id: chk-worker-paused, kind: jobs_not_overlapping, params: {component_id: pilot, window_min: 60}}
+  fix_checks:
+    - {id: chk-unique-orders, kind: deliveries_unique, params: {component_id: factory, window_min: 90}}
+    - {id: chk-once, kind: webhooks_processed_once, params: {component_id: pilot, window_min: 90}}
+
+oracle:
+  actions:
+    - {action_id: pilot-pause, params: {}}
+    - {action_id: reconcile-orders, params: {}}
+    - {action_id: pilot-restart, params: {}}
+
+grader: {version: 1.0.0}
