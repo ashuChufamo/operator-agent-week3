@@ -1,0 +1,14 @@
+{
+  "tool": "project_save_package",
+  "at_utc": "20261222T214059479877Z",
+  "request_sha256": "3def6527b22959d5434463a616cacfa5154859bb52c4d8c13795c2ce75bc5f7b",
+  "response": {
+    "content": [
+      {
+        "text": "{\"dry_run\": false, \"hint\": \"saved: now project_scenario_check each scenario (only passed checks count)\", \"items\": [{\"hash\": \"sha256:f2ace33451f6187503854135162b0b858f224998d22f0cd1a6aea6989cf3c758\", \"id\": \"software/chufamoashenafi-operator-market\", \"kind\": \"world\", \"outcome\": \"unchanged\", \"sealed\": null, \"version_label\": \"1.1.3\", \"warnings\": []}, {\"hash\": \"sha256:c84e73b814869c680d70867ff0a3564367d7bc129dc6d2acf2f04599e3859012\", \"id\": \"chufamoashenafi-follow-up-twice\", \"id_note\": \"saved as chufamoashenafi-follow-up-twice: your handle is added to ids so two people never collide; either id works for you\", \"kind\": \"scenario\", \"outcome\": \"new_version\", \"sealed\": \"sent\", \"sent_id\": \"follow-up-twice\", \"version_label\": \"1.0.3\", \"warnings\": []}], \"saved\": true}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

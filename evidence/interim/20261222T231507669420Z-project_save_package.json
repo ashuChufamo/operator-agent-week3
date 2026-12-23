@@ -1,0 +1,14 @@
+{
+  "tool": "project_save_package",
+  "at_utc": "20261222T231507669420Z",
+  "request_sha256": "1da72121ea4d99f43a8f6c7cde201015c7eef2c72452db5539577c35fd821aff",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"bundle_world_invalid\", \"message\": \"world.yaml is not strict YAML with an id: check it first\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

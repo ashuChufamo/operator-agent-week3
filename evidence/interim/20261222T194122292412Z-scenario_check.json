@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T194122292412Z",
+  "request_sha256": "8ba064582e2e565473c9a0787f32d2025e2b2669fd46d03c130c087e1a279504",
+  "response": {
+    "content": [
+      {
+        "text": "{\"accepted\": true, \"compiles\": true, \"eta_s\": 8, \"hint\": \"poll scenario_check_status (or job_status) with this job_id every few seconds until status is passed, failed or error\", \"issues\": [], \"job\": {\"admitted\": null, \"advice\": null, \"assignment_id\": null, \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-22T19:41:23.353151+00:00\", \"error_code\": null, \"eta_s\": 8, \"failed_checks\": [], \"final\": false, \"finished_at\": null, \"job_id\": \"c1ae80df-1ecd-46cf-9caa-304f9929610b\", \"kind\": \"draft\", \"message\": null, \"passed\": null, \"position\": 2, \"reasons\": [], \"report_id\": null, \"scenario_hash\": \"sha256:91fddef9cc7b21bb57c01f1993de0ebcca9837aa9a547dee6063a36acf4736b1\", \"scenario_id\": \"cycle-cleanup-faulted\", \"started_at\": null, \"status\": \"queued\"}, \"job_id\": \"c1ae80df-1ecd-46cf-9caa-304f9929610b\", \"kind\": \"scenario\", \"position\": 2, \"report\": null, \"scenario\": {\"grading\": {\"human_graded\": false, \"mode\": \"auto\"}, \"id\": \"cycle-cleanup-faulted\", \"scenario_hash\": \"sha256:91fddef9cc7b21bb57c01f1993de0ebcca9837aa9a547dee6063a36acf4736b1\", \"title\": \"Pending obligations disappear during a maintenance window\", \"version\": \"1.0.2\", \"world\": {\"id\": \"software/chufamoashenafi-operator-market\", \"version\": \"1.0.6\"}, \"world_hash\": \"sha256:82ffc8041ce3b1a40fb71f5a562f52adba391d45ab849b5a8b038e8bd4abcfac\"}, \"status\": \"queued\", \"world\": {\"components\": 37, \"domain\": \"software\", \"id\": \"software/chufamoashenafi-operator-market\", \"title\": \"Operator Market \u2014 outbound sales desk\", \"version\": \"1.0.6\", \"world_hash\": \"sha256:82ffc8041ce3b1a40fb71f5a562f52adba391d45ab849b5a8b038e8bd4abcfac\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

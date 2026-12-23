@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261223T014251100163Z",
+  "request_sha256": "a2ca4ef22993480fb523eeb8221be3b9c2613eb177cfe5750e269b915eefacd3",
+  "response": {
+    "content": [
+      {
+        "text": "{\"accepted\": true, \"compiles\": true, \"eta_s\": 12, \"hint\": \"poll scenario_check_status (or job_status) with this job_id every few seconds until status is passed, failed or error\", \"issues\": [], \"job\": {\"admitted\": null, \"advice\": null, \"assignment_id\": null, \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-23T01:42:52.105806+00:00\", \"error_code\": null, \"eta_s\": 12, \"failed_checks\": [], \"final\": false, \"finished_at\": null, \"job_id\": \"b74a586c-f1c8-44a2-ba54-27931c3516ea\", \"kind\": \"draft\", \"message\": null, \"passed\": null, \"position\": 2, \"reasons\": [], \"report_id\": null, \"scenario_hash\": \"sha256:cf828cfa06800b95edec1478bcb51f10b7a732d41305847f84ad1ec58f1fe1ea\", \"scenario_id\": \"one-pilot-two-orders\", \"started_at\": null, \"status\": \"queued\"}, \"job_id\": \"b74a586c-f1c8-44a2-ba54-27931c3516ea\", \"kind\": \"scenario\", \"position\": 2, \"report\": null, \"scenario\": {\"grading\": {\"human_graded\": false, \"mode\": \"auto\"}, \"id\": \"one-pilot-two-orders\", \"scenario_hash\": \"sha256:cf828cfa06800b95edec1478bcb51f10b7a732d41305847f84ad1ec58f1fe1ea\", \"title\": \"One pilot, two orders\", \"version\": \"1.0.2\", \"world\": {\"id\": \"software/chufamoashenafi-operator-market\", \"version\": \"1.1.17\"}, \"world_hash\": \"sha256:83a5512aac54bf4ca2d272feed6e80fc163879b38ab405165dd17c86a809f1f8\"}, \"status\": \"queued\", \"world\": {\"components\": 45, \"domain\": \"software\", \"id\": \"software/chufamoashenafi-operator-market\", \"title\": \"Operator Market \u2014 outbound sales desk\", \"version\": \"1.1.17\", \"world_hash\": \"sha256:83a5512aac54bf4ca2d272feed6e80fc163879b38ab405165dd17c86a809f1f8\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

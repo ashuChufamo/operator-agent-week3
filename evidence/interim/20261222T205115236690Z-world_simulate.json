@@ -1,0 +1,14 @@
+{
+  "tool": "world_simulate",
+  "at_utc": "20261222T205115236690Z",
+  "request_sha256": "1f5a4a445409b4b75507a3e0206b6f863c5612e97d029aff5d0804ba9150c0c3",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"invalid_args\", \"message\": \"world_simulate: check faults.0.fault\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

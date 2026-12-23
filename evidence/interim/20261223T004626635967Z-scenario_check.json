@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261223T004626635967Z",
+  "request_sha256": "845f75ad1478b08d4d8b2bd33edd3f949fce1312c9afe9c594a12bd6014fc7c0",
+  "response": {
+    "content": [
+      {
+        "text": "{\"compiles\": false, \"issues\": [{\"code\": \"yaml\", \"message\": \"line 427, column 11: sexagesimal (e.g. an unquoted time) is not allowed; quote it if it is text\", \"path\": \"scenario.yaml\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"report\": null, \"scenario\": null, \"world\": null}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

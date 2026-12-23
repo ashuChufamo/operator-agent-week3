@@ -1,0 +1,14 @@
+{
+  "tool": "project_save_package",
+  "at_utc": "20261222T224310833113Z",
+  "request_sha256": "b371e5776eecc1e2da128311286aa64f76328fc0a564e6f49a68acd046999738",
+  "response": {
+    "content": [
+      {
+        "text": "{\"dry_run\": false, \"items\": [{\"hash\": \"sha256:1f0ba6e89ef37694e8264eb9b0b779e9c11039219a3ba674957411e1d322da5a\", \"id\": \"software/chufamoashenafi-operator-market\", \"kind\": \"world\", \"outcome\": \"unchanged\", \"sealed\": null, \"version_label\": \"1.1.8\", \"warnings\": []}, {\"id\": \"chufamoashenafi-he-said-stop\", \"issues\": [{\"code\": \"ref_kind\", \"message\": \"b-optout: outreach has the wrong kind\", \"path\": \"beats[0].effect.params.writer_id\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"outcome\": \"does_not_compile\"}], \"saved\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

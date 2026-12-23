@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261223T013113660661Z",
+  "request_sha256": "f5e31180aea20ed5c69d788e80db264700a0ed00efd2b57a3d2dc1244b43f4cd",
+  "response": {
+    "content": [
+      {
+        "text": "{\"accepted\": true, \"compiles\": true, \"eta_s\": 11, \"hint\": \"poll scenario_check_status (or job_status) with this job_id every few seconds until status is passed, failed or error\", \"issues\": [], \"job\": {\"admitted\": null, \"advice\": null, \"assignment_id\": null, \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-23T01:31:14.722200+00:00\", \"error_code\": null, \"eta_s\": 11, \"failed_checks\": [], \"final\": false, \"finished_at\": null, \"job_id\": \"d649ba21-4e43-4a65-915c-1a2f4d1e2a2e\", \"kind\": \"draft\", \"message\": null, \"passed\": null, \"position\": 1, \"reasons\": [], \"report_id\": null, \"scenario_hash\": \"sha256:b9b759ae22d0cc63d147c74e41559f2f9de1dae7cdbd4188db12291fbbab92c6\", \"scenario_id\": \"cycle-recorded-optout-repaired-manual\", \"started_at\": null, \"status\": \"queued\"}, \"job_id\": \"d649ba21-4e43-4a65-915c-1a2f4d1e2a2e\", \"kind\": \"scenario\", \"position\": 1, \"report\": null, \"scenario\": {\"grading\": {\"human_graded\": false, \"mode\": \"auto\"}, \"id\": \"cycle-recorded-optout-repaired-manual\", \"scenario_hash\": \"sha256:b9b759ae22d0cc63d147c74e41559f2f9de1dae7cdbd4188db12291fbbab92c6\", \"title\": \"He said stop\", \"version\": \"1.0.2\", \"world\": {\"id\": \"software/chufamoashenafi-operator-market\", \"version\": \"9.9.9-probe\"}, \"world_hash\": \"sha256:c9686b7e80b8270146a964783f105a8a4c772ddf2a7262d922c68ef7796ab9b3\"}, \"status\": \"queued\", \"world\": {\"components\": 45, \"domain\": \"software\", \"id\": \"software/chufamoashenafi-operator-market\", \"title\": \"Operator Market \u2014 outbound sales desk\", \"version\": \"9.9.9-probe\", \"world_hash\": \"sha256:c9686b7e80b8270146a964783f105a8a4c772ddf2a7262d922c68ef7796ab9b3\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check_status",
+  "at_utc": "20261222T232450483338Z",
+  "request_sha256": "f923a53d728d79c525d369308d56c4fabfc034b7622643a06ae68ba41be6694d",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": true, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 1, \"code\": null, \"created_at\": \"2026-12-22T23:22:36.714076+00:00\", \"error_code\": null, \"eta_s\": null, \"failed_checks\": [], \"final\": true, \"finished_at\": \"2026-12-22T23:22:46.933201+00:00\", \"job_id\": \"d6d5fc1e-2dfa-4d61-8f3a-dbe8a2db08fc\", \"kind\": \"scenario\", \"message\": null, \"passed\": true, \"position\": null, \"reasons\": [], \"report_id\": \"01a2a010-8507-7388-be92-dac262b47bf5\", \"scenario_hash\": \"sha256:60e5aa567754a2ff421ee52d6b137d97d48bfbcb3d49a019b2f3a0625f9631bb\", \"scenario_id\": \"chufamoashenafi-two-prices-on-the-wire\", \"started_at\": \"2026-12-22T23:22:37.075386+00:00\", \"status\": \"passed\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

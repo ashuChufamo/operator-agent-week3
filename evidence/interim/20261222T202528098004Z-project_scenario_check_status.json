@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check_status",
+  "at_utc": "20261222T202528098004Z",
+  "request_sha256": "8faecc031e93c7b0e7b19fbbea720617a068dd5169461c25134aef0e3e4c8572",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": false, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 1, \"code\": null, \"created_at\": \"2026-12-22T20:25:18.532608+00:00\", \"error_code\": null, \"eta_s\": null, \"failed_checks\": [\"noop_no_drift\", \"baselines_fail\", \"browser_headless_match\", \"reference_endpoint\", \"noop_endpoint\", \"baseline_gap\", \"leakage\"], \"final\": true, \"finished_at\": \"2026-12-22T20:25:26.315785+00:00\", \"job_id\": \"541fe539-9aa6-4949-b929-9042bb81c8f9\", \"kind\": \"scenario\", \"message\": null, \"passed\": false, \"position\": null, \"reasons\": [{\"advice\": {\"checks\": [\"noop_no_drift\"], \"code\": \"clean_world_shows_symptom\", \"docs\": {\"anchor\": \"clean_world_shows_symptom-noop_no_drift\", \"path\": \"guides/check-failures.md\"}, \"example\": \"# wrong: only the fix action ever sets this, so the healthy world fails it\\n- {id: chk-0001, kind: component_state, params: {component_id: <component>, field: state.patched, op: eq, value: true}}\\n# right: the healthy value, which the fault breaks and the fix restores\\n- {id: chk-0001, kind: component_state, params: {component_id: <component>, field: state.<var>, op: eq, value: <healthy value>}}\\n\", \"fix\": [\"Apply the rule. A fix check must be TRUE in the healthy world, FALSE while the fault is active, and TRUE again after a correct fix.\", \"Read a property of health (rows complete, nothing dead, field read correctly), not a trace of your fix (a flag, a mode the action sets).\", \"If a beat breaks the world on purpose, it is part of the healthy baseline: move the damage into the fault instead.\"], \"means\": \"With the faults removed, a fix check already fails at the page. It does not measure health: it measures something the healthy world shows too, often a state that only the oracle's fix action sets (for example a component_state check requiring a flag the healthy component never has). The message names the check by position and kind.\", \"title\": \"A fix check fails even with no fault planted\"}, \"check\": \"noop_no_drift\", \"code\": \"clean_world_shows_symptom\", \"codes\": [], \"summary\": \"without its faults the world is already broken (fix check 1 (deliveries_unique) fails with no fault planted): the check reads something the healthy world does too\"}], \"report_id\": \"01a29f6e-2828-71ae-b473-244487a25aca\", \"scenario_hash\": \"sha256:27e8f29918d62475114bb40d11cd62373c66a8b56113225d980583a34285f68e\", \"scenario_id\": \"chufamoashenafi-one-pilot-two-orders\", \"started_at\": \"2026-12-22T20:25:21.428978+00:00\", \"status\": \"failed\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

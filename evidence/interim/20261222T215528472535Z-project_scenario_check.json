@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check",
+  "at_utc": "20261222T215528472535Z",
+  "request_sha256": "6c858ab178df69029d58f7e4091aca9dcd016026d2a50c7fc298852bbe17dd07",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": null, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-22T21:55:29.490847+00:00\", \"error_code\": null, \"eta_s\": 14, \"failed_checks\": [], \"final\": false, \"finished_at\": null, \"hint\": \"poll project_scenario_check_status (or scenario_check_status with job_id) every few seconds\", \"job_id\": \"89eb2241-ed36-4aab-a2b5-d74551e82fcc\", \"kind\": \"scenario\", \"message\": null, \"passed\": null, \"position\": 1, \"reasons\": [], \"report_id\": null, \"scenario_hash\": \"sha256:1e68706dcb01d3d883b94c18592e9bf3b365e57fa4c90648c6d7efe12714aa29\", \"scenario_id\": \"chufamoashenafi-two-prices-on-the-wire\", \"started_at\": null, \"status\": \"queued\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

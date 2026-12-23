@@ -1,0 +1,14 @@
+{
+  "tool": "world_prepare_pins",
+  "at_utc": "20261222T193219371490Z",
+  "request_sha256": "70bf492bc3acfe726153a933c4c0670e5f323a539f7b72eec04d2b091fe830bd",
+  "response": {
+    "content": [
+      {
+        "text": "{\"issues\": [{\"code\": \"ref_kind\", \"message\": \"kill: executor must be a consumer worker (with source and target)\", \"path\": \"components[14].props.target\"}], \"ok\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

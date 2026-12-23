@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261223T004637743037Z",
+  "request_sha256": "83bd59d2712592069934812debb7cc28f9b5522cbea2614560764c39e2cad10c",
+  "response": {
+    "content": [
+      {
+        "text": "{\"compiles\": false, \"issues\": [{\"code\": \"world_pin_mismatch\", \"message\": \"world_ref (software/chufamoashenafi-operator-market@1.1.17 sha256:59c23346684e12466d65e2f2f8ff0c148b0afa84d583b534c2ac185997f18719) does not match resolved world (software/chufamoashenafi-operator-market@1.1.17 sha256:36a6da6754495da81589b3d6c862cf1f05d858deec5a82b3c3027a662ffda35b)\", \"path\": \"world_ref\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"report\": null, \"scenario\": null, \"world\": null}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

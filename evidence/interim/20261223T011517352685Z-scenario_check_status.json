@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check_status",
+  "at_utc": "20261223T011517352685Z",
+  "request_sha256": "254ccb3cf2bf55decbe35c6a256d4f51fd8dd8c16d697c93e1a28de6e6a8c041",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": null, \"advice\": {\"checks\": [\"queue\"], \"code\": \"superseded\", \"docs\": {\"anchor\": \"superseded-the-check-queue\", \"path\": \"guides/check-failures.md\"}, \"example\": null, \"fix\": [\"Nothing to do: follow the newer check.\"], \"means\": \"A check of a newer version of this scenario replaced this one.\", \"title\": \"Replaced by a newer version\"}, \"assignment_id\": null, \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-23T01:10:17.776395+00:00\", \"error_code\": \"superseded\", \"eta_s\": null, \"failed_checks\": [], \"final\": true, \"finished_at\": \"2026-12-23T01:10:20.915532+00:00\", \"job_id\": \"62f60395-d78e-4c82-8284-2b959a68b959\", \"kind\": \"draft\", \"message\": \"replaced by a check of a newer version\", \"passed\": null, \"position\": null, \"reasons\": [], \"report_id\": null, \"result\": null, \"scenario_hash\": \"sha256:06c92b29fc7c9b434d21373404e83a342b94edc18fc754237499104a282531b1\", \"scenario_id\": \"cycle-recorded-optout-repaired-manual\", \"started_at\": null, \"status\": \"error\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check_status",
+  "at_utc": "20261222T214314393082Z",
+  "request_sha256": "03f87cb6b0fd30e8b69db9798f591a1df538ed0679fa3baae1f1ef643c9082dc",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": false, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 1, \"code\": null, \"created_at\": \"2026-12-22T21:41:37.186110+00:00\", \"error_code\": null, \"eta_s\": null, \"failed_checks\": [\"oracle_5x\", \"noop_no_drift\", \"baselines_fail\", \"browser_headless_match\", \"reference_endpoint\", \"noop_endpoint\", \"baseline_gap\", \"leakage\"], \"final\": true, \"finished_at\": \"2026-12-22T21:41:51.341213+00:00\", \"job_id\": \"286d1e03-c102-43da-a251-49b540497c91\", \"kind\": \"scenario\", \"message\": null, \"passed\": false, \"position\": null, \"reasons\": [{\"advice\": {\"checks\": [\"oracle_5x\"], \"code\": \"symptom_not_observed\", \"docs\": {\"anchor\": \"symptom_not_observed-oracle_5x\", \"path\": \"guides/check-failures.md\"}, \"example\": \"# sealed.yaml\\nfaults:\\n  - {id: flt-0001, target: <component>, mechanism: <mechanism>, inject_at: {after_beat: b-<before-page>}}\\nanswer_key:\\n  fix_checks:\\n    - {id: chk-0001, kind: <kind>, params: {component_id: <component the fault breaks>}}\\n\", \"fix\": [\"Inject the fault before the page (`inject_at` before the `solver.page` beat), and give it time to do damage.\", \"Make the named check read exactly what the fault breaks (the faulted component, its sink or store), not a neighbour.\", \"Check that the fault's mechanism actually affects the thing the check measures.\"], \"means\": \"At the page the fault has not broken anything the fix checks read, so there is no symptom to investigate. The message names the passing check by position and kind (e.g. \\\"fix check 2 (table_rows_complete)\\\").\", \"title\": \"The fix checks already pass when the solver is paged\"}, \"check\": \"oracle_5x\", \"code\": \"symptom_not_observed\", \"codes\": [], \"summary\": \"the fix checks already pass when the solver is paged (fix check 1 (gate_holds), fix check 2 (suppression_current) passes): inject the fault before the page, or make the check read what the fault breaks\"}], \"report_id\": \"01a29fb4-1e69-7003-a7de-69e9da174221\", \"scenario_hash\": \"sha256:996bc37c237cfaadb3aa406754586ab721de69fa53daabfffd21e1f1083fe7e2\", \"scenario_id\": \"chufamoashenafi-he-said-stop\", \"started_at\": \"2026-12-22T21:41:45.501922+00:00\", \"status\": \"failed\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

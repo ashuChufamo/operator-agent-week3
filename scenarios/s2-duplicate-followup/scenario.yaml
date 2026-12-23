@@ -1259,9 +1259,9 @@ submission: null
 summary: null
 title: Follow-up, twice
 tool_policy: null
-version: 1.0.2
+version: 1.0.3
 workspace: null
 world_ref:
   id: software/chufamoashenafi-operator-market
-  version: 1.0.5
-  world_hash: sha256:fa5624a8ae359806156dfa8d64a680fec4a413a0e77a69cc08fd29011f0f3640
+  version: 1.1.18
+  world_hash: sha256:ef2ac98e72f54268e64deeb76aed63b858c089804386f7890fc197f45db220db

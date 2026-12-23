@@ -1,0 +1,14 @@
+{
+  "tool": "world_prepare_pins",
+  "at_utc": "20261222T203428513268Z",
+  "request_sha256": "7f5d34fce5ee1f35eb0e8dc5a02dc4a0e9e0c932e3598ee91916b00e059507e3",
+  "response": {
+    "content": [
+      {
+        "text": "{\"issues\": [{\"code\": \"ref_kind\", \"message\": \"obligation_dispatch: 'owner_ui' must be one of ['external_api', 'outbox', 'queue']\", \"path\": \"components[25].props.target\"}], \"ok\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

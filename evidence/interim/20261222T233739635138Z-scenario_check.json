@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T233739635138Z",
+  "request_sha256": "342faedff22615f9ce62808ad1498839dc93933cb69493d00ba2ccc3ef18fcad",
+  "response": {
+    "content": [
+      {
+        "text": "{\"compiles\": false, \"issues\": [{\"code\": \"yaml\", \"message\": \"line 798, column 12: anchors are not allowed\", \"path\": \"world.yaml:world.yaml\", \"severity\": \"error\"}, {\"code\": \"yaml\", \"message\": \"line 496, column 11: sexagesimal (e.g. an unquoted time) is not allowed; quote it if it is text\", \"path\": \"scenario.yaml\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"report\": null, \"scenario\": null, \"world\": null}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

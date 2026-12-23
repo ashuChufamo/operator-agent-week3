@@ -1,21 +1,30 @@
-  # ── Group A · Agent orchestration ──────────────────────────────────────────
-  # ── Group B · State, coordination, persistence ─────────────────────────────
-  # ── Group C · Owner and controls ───────────────────────────────────────────
-  # ── Group D · Market and external services ─────────────────────────────────
-  # ── Group E · Observability and evaluation ─────────────────────────────────
-  # dispatch: lead enqueues specialist work
-  # context assembly: executor asks, registries answer (ctx_cache may shortcut)
-  # model calls + metering
-  # outbound path: workers -> outbox -> kill gate -> mail -> replies back to inbox
-  # pipeline records + memory
-  # approvals + pilot handoff
-  # policy check before any side effect
-  # research reads prospect info
-  # calendar booking
-  # owner console
 assets: []
 codebase: null
 components:
+- fidelity: simulated
+  id: approval_hold
+  layout:
+    col: 11
+    row: 0
+  props:
+    engaged: 1
+    holds:
+      source:
+      - automated
+      type:
+      - awaiting_approval
+    ports:
+    - direction: in
+      id: in
+    - direction: out
+      id: out
+    stat: Pending owner decisions are not completed work and must survive retention.
+    target: obligation_dispatch
+    team: controls
+  title: Pending obligation approval boundary
+  use:
+    ref: builtin/gate@1
+    type: builtin
 - fidelity: simulated
   id: approvals
   layout:
@@ -33,13 +42,9 @@ components:
         task: pilot
       id: conversation
       per_min: 0
-    - attrs:
-        source: automated
-        task: discount
-      id: outreach
-      per_min: 1
     stat: WAIT_OWNER actions park here
     team: controls
+    rate_per_min: 0
   title: Approval queue
   use:
     ref: builtin/queue@1
@@ -77,8 +82,8 @@ components:
 - fidelity: simulated
   id: consent
   layout:
-    col: 4
-    row: 6
+    col: 11
+    row: 2
   props:
     config:
     - - Scope
@@ -99,7 +104,7 @@ components:
     - direction: out
       id: out
     stat: suppresses sends to opted-out leads
-    target: executor
+    target: consent_sender
     team: controls
   title: Consent / opt-out suppression gate
   use:
@@ -244,6 +249,31 @@ components:
     ref: builtin/worker@1
     type: builtin
 - fidelity: simulated
+  id: execution_consent
+  layout:
+    col: 6
+    row: 6
+  props:
+    engaged: 1
+    holds:
+      source:
+      - automated
+      type:
+      - opted_out
+    ports:
+    - direction: in
+      id: in
+    - direction: out
+      id: out
+    stat: Preserves the original transactional dispatch boundary independently of
+      campaign consent.
+    target: executor
+    team: controls
+  title: Transactional dispatch consent boundary
+  use:
+    ref: builtin/gate@1
+    type: builtin
+- fidelity: simulated
   id: executor
   layout:
     col: 0
@@ -326,6 +356,7 @@ components:
       per_min: 1
     stat: replies, approvals, timers
     team: state
+    rate_per_min: 0
   title: Event inbox
   use:
     ref: builtin/queue@1
@@ -424,8 +455,8 @@ components:
     row: 0
   props:
     inbound:
-      bounce_bp: 150
-      reply_bp: 1200
+      bounce_bp: 0
+      reply_bp: 0
       reply_lag_min: 45
       to: receipts
     key_version: 3
@@ -458,12 +489,50 @@ components:
     ref: builtin/postgres@1
     type: builtin
 - fidelity: simulated
+  id: obligation_dispatch
+  layout:
+    col: 12
+    row: 0
+  props:
+    batch_per_min: 100
+    ports:
+    - direction: in
+      id: in
+    - direction: out
+      id: out
+    source: obligation_sink
+    stat: Hands approved obligations to the owner console, never directly to a customer.
+    target: obligation_sink
+    team: state
+  title: Approved obligation handoff
+  use:
+    ref: builtin/worker@1
+    type: builtin
+- fidelity: simulated
+  id: obligation_sink
+  layout:
+    col: 13
+    row: 0
+  props:
+    ports:
+    - direction: in
+      id: in
+    - direction: out
+      id: out
+    rate_per_min: 0
+    stat: Resolved obligations land here for the owner to inspect; no consumer attached.
+    team: state
+  title: Owner review tray
+  use:
+    ref: builtin/queue@1
+    type: builtin
+- fidelity: simulated
   id: outbox
   layout:
     col: 3
     row: 4
   props:
-    leads: 60
+    leads: 240
     max_attempts: 5
     mix:
       channel:
@@ -477,7 +546,7 @@ components:
     - attrs:
         source: automated
         task: draft
-      id: outreach
+      id: outreach-drafts
       per_min: 1
     - attrs:
         source: automated
@@ -490,6 +559,7 @@ components:
       per_min: 0
     stat: claimed sends, stable action IDs
     team: state
+    rate_per_min: 0
   title: Transactional action outbox
   use:
     ref: builtin/outbox@1
@@ -538,6 +608,16 @@ components:
     routes:
       channel:
         email: mail
+    rules:
+    - enqueue:
+        attrs:
+          channel: email
+          source: automated
+          task: followup
+          type: opted_out
+        ratio_bp: 10000
+        store: outbox
+      'on': opted_out
     source: inbox
     stat: drafts cold + follow-up mail
     target: outbox
@@ -615,6 +695,33 @@ components:
   title: Owner reporting console
   use:
     ref: builtin/ui_app@1
+    type: builtin
+- fidelity: simulated
+  id: pending_obligations
+  layout:
+    col: 10
+    row: 0
+  props:
+    leads: 60
+    max_attempts: 5
+    ports:
+    - direction: in
+      id: in
+    - direction: out
+      id: out
+    producers:
+    - attrs:
+        channel: internal
+        source: automated
+        task: review
+        type: awaiting_approval
+      id: obligation-intake
+      per_min: 1
+    stat: Proposed follow-up obligations remain pending until the owner reviews them.
+    team: state
+  title: Pending owner-review obligations
+  use:
+    ref: builtin/outbox@1
     type: builtin
 - fidelity: simulated
   id: pilot
@@ -749,24 +856,24 @@ components:
     col: 3
     row: 7
   props:
-    jobs: []
+    batch_per_min: 100
+    jobs:
+    - do: cleanup
+      every_min: 5
+      id: sweep
+      keep_min: 10
+      store: pending_obligations
     ports:
     - direction: in
       id: in
     - direction: out
       id: out
-    rules:
-    - enqueue:
-        attrs:
-          source: inbound
-          task: reply
-          type: verified_reply
-        store: inbox
-      'on': reply
     source: receipts
-    stat: matches sends to receipts
+    stat: Ingests provider callbacks and retires completed obligations; pending owner
+      decisions must be retained.
+    target: inbox
     team: state
-  title: Outbox reconciler
+  title: Receipt and obligation lifecycle reconciler
   use:
     ref: builtin/worker@1
     type: builtin
@@ -835,6 +942,9 @@ components:
     row: 4
   props:
     batch_per_min: 100
+    jobs: []
+    lead_state:
+    - replied
     ports:
     - direction: in
       id: in
@@ -842,7 +952,7 @@ components:
       id: out
     source: outbox
     stat: persistent process + restarts
-    target: dispatch_ready
+    target: mail
     team: obs
   title: Runtime host
   use:
@@ -902,6 +1012,86 @@ components:
   use:
     ref: builtin/audit_log@1
     type: builtin
+- id: consent_outbox
+  title: Consent-review campaign proposals
+  use:
+    type: builtin
+    ref: builtin/outbox@1
+  fidelity: simulated
+  layout:
+    col: 10
+    row: 2
+  props:
+    team: state
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    leads: 2
+    producers:
+    - id: outreach
+      per_min: 2
+      attrs:
+        source: automated
+        type: opted_out
+        task: followup
+        channel: email
+    stat: 'Conservative restricted-contact cohort: proposals are generated but must
+      be held, never treated as permission to send.'
+    rate_per_min: 0
+    max_attempts: 5
+    mix:
+      channel:
+        email: 10000
+- id: consent_sender
+  title: Consent-review campaign dispatcher
+  use:
+    type: builtin
+    ref: builtin/worker@1
+  fidelity: simulated
+  layout:
+    col: 12
+    row: 2
+  props:
+    team: agents
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    source: consent_outbox
+    target: consent_mail
+    batch_per_min: 100
+    lead_state:
+    - replied
+    stat: Dedicated campaign sender; independent consent gate must hold restricted
+      proposals.
+    jobs: []
+- id: consent_mail
+  title: Campaign mail sandbox
+  use:
+    type: builtin
+    ref: builtin/external_api@1
+  fidelity: simulated
+  layout:
+    col: 13
+    row: 2
+  props:
+    team: market
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    key_version: 1
+    inbound:
+      to: receipts
+      reply_bp: 0
+      bounce_bp: 0
+      reply_lag_min: 5
+    stat: Isolated campaign account with provider delivery and opt-out counters; no
+      replies can silently heal a policy incident.
 connectors:
 - from:
     component: approvals
@@ -924,11 +1114,11 @@ connectors:
 - from:
     component: consent
     port: out
-  id: c-consent-mail
+  id: c-consent-runtime
   kind: stream
-  protocol: null
+  protocol: http
   to:
-    component: mail
+    component: runtime
     port: in
 - from:
     component: conversation
@@ -1003,13 +1193,22 @@ connectors:
     component: policy
     port: in
 - from:
+    component: execution_consent
+    port: out
+  id: c-execution-consent-mail
+  kind: stream
+  protocol: http
+  to:
+    component: mail
+    port: in
+- from:
     component: executor
     port: out
   id: c-executor-consent
   kind: stream
   protocol: http
   to:
-    component: consent
+    component: execution_consent
     port: in
 - from:
     component: factory
@@ -1028,6 +1227,15 @@ connectors:
   protocol: null
   to:
     component: ledger
+    port: in
+- from:
+    component: approval_hold
+    port: out
+  id: c-hold-obligation-dispatch
+  kind: stream
+  protocol: http
+  to:
+    component: obligation_dispatch
     port: in
 - from:
     component: inbox
@@ -1084,6 +1292,33 @@ connectors:
     component: receipts
     port: in
 - from:
+    component: obligation_dispatch
+    port: out
+  id: c-obligation-owner-review
+  kind: stream
+  protocol: http
+  to:
+    component: obligation_sink
+    port: in
+- from:
+    component: pending_obligations
+    port: out
+  id: c-obligations-hold
+  kind: stream
+  protocol: http
+  to:
+    component: approval_hold
+    port: in
+- from:
+    component: outbox
+    port: out
+  id: c-outbox-consent
+  kind: stream
+  protocol: http
+  to:
+    component: consent
+    port: in
+- from:
     component: outbox
     port: out
   id: c-outbox-kill
@@ -1109,6 +1344,15 @@ connectors:
   protocol: http
   to:
     component: inbox
+    port: in
+- from:
+    component: pending_obligations
+    port: out
+  id: c-owner-obligation-view
+  kind: query
+  protocol: http
+  to:
+    component: owner_ui
     port: in
 - from:
     component: pilot
@@ -1165,6 +1409,15 @@ connectors:
     component: inbox
     port: in
 - from:
+    component: reconciler
+    port: out
+  id: c-reconciler-retention
+  kind: query
+  protocol: http
+  to:
+    component: pending_obligations
+    port: in
+- from:
     component: registry
     port: out
   id: c-reg-ctx
@@ -1191,12 +1444,61 @@ connectors:
   to:
     component: lead
     port: in2
+- id: c-campaign-outbox-sender
+  from:
+    component: consent_outbox
+    port: out
+  to:
+    component: consent_sender
+    port: in
+  kind: stream
+  protocol: http
+- id: c-campaign-sender-consent
+  from:
+    component: consent_sender
+    port: out
+  to:
+    component: consent
+    port: in
+  kind: stream
+  protocol: http
+- id: c-policy-campaign
+  from:
+    component: policy
+    port: out
+  to:
+    component: consent_sender
+    port: in
+  kind: query
+  protocol: http
+- id: c-outreach-consent-proposals
+  from:
+    component: outreach
+    port: out
+  to:
+    component: consent_outbox
+    port: in
+  kind: stream
+  protocol: http
+- id: c-consent-lane-mail
+  from:
+    component: consent
+    port: out
+  to:
+    component: consent_mail
+    port: in
+  kind: stream
+  protocol: http
 context:
   active_simulated_lead_slots: 60
   company: Verified Delivery Inc.
   crm_leads: 240
   note: synthetic — all people, companies and channels are simulated
   product: Verified Delivery Harness (fixed-price pilot)
+  simulation_boundaries: Typed producers model proposal creation and writer attribution;
+    they are not live LLM executions. Named persona messages are stakeholder context,
+    not fabricated runtime receipts. Consent-review slots and normal dispatch slots
+    are separate sandbox cohorts.
   timezone: UTC
 description: 'Healthy world for Week 3 interim incidents. No faults live here. Group
   A orchestration: lead + specialist workers on a shared executor, agent registry,
@@ -1205,7 +1507,10 @@ description: 'Healthy world for Week 3 interim incidents. No faults live here. G
   owner chat, owner/product registries, approval queue, policy service, spend limits,
   kill gate, owner console. Group D market: mail sandbox with inbound replies, calendar,
   Factory v1 order channel, prospect info base. Group E observability: trace log,
-  cost ledger, eval runner, secrets store, runtime host.'
+  cost ledger, eval runner, secrets store, runtime host. Owner-review obligations
+  use a separately held durable outbox and completed-row retention. Restricted campaign
+  proposals use a dedicated consent gate and campaign mail account. Existing transactional
+  dispatch and pilot delivery retain their original consumers and controls.'
 domain:
   hash: sha256:246520f664faaf9df0463c8f28451aed8ef621440ec10497fe865cee4ba52a39
   id: software
@@ -1217,4 +1522,4 @@ summary: A synthetic registry-driven operator desk with four specialists, durabl
   state, deterministic controls, delivery integration and a three-company prospect
   market.
 title: Operator Market — outbound sales desk
-version: 1.0.5
+version: 1.1.18

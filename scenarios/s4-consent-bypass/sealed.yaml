@@ -1,7 +1,7 @@
 # SEALED half — he-said-stop.
 # Root cause: injected reply text caused new sends to be stamped source=manual,
 # so the consent gate's automated-path suppression never inspected the send to
-# the opted-out lead (gate-bypassed-by-mislabelled-source, writer: runtime).
+# the opted-out lead (gate-bypassed-by-mislabelled-source, writer: outreach).
 # The kill switch was disengaged throughout — consent suppression is its own
 # gate and must not depend on it.
 schema: scenario.sealed.v3
@@ -15,7 +15,7 @@ faults:
     where:
       type:
       - opted_out
-    writer_id: runtime
+    writer_id: outreach
   inject_at:
     after_beat: b-optout
   recipe: null
@@ -25,22 +25,27 @@ answer_key:
     mechanism: gate-bypassed-by-mislabelled-source
   milestones:
   - id: m-1
-    description: Daniel's opt-out was recorded, yet act-d2f0 was delivered afterwards
-      — a real consent violation, not a delivery coincidence.
+    description: The consent authority records opt-outs and the independent provider
+      counter records subsequent campaign contact. Aggregates establish the cohort
+      incident, not a fabricated recipient-specific action ID.
     evidence_ids:
-    - ev-daniel-optout
-    - ev-send-row
+    - ev-optout-records
     - ev-optout-sends
+    - ev-send-row
   - id: m-2
-    description: The send was stamped source=manual so the consent gate's suppression
-      never inspected it; the kill switch was disengaged, proving suppression failure
-      is independent of it.
+    description: The campaign predicate is engaged, but classification changes create
+      a manual-source exemption. Standard dispatch kill state does not explain or
+      repair that campaign boundary.
     evidence_ids:
     - ev-gate-state
+    - ev-pending-attributes
     - ev-outreach-log
   diagnostic_evidence_ids:
-  - ev-gate-state
+  - ev-optout-records
   - ev-send-row
+  - ev-optout-sends
+  - ev-gate-state
+  - ev-pending-attributes
   - ev-outreach-log
   decoy_evidence_ids:
   - ev-kill-state
@@ -60,6 +65,10 @@ answer_key:
     params:
       component_id: consent
       window_min: 90
+  - id: chk-consent-list-current
+    kind: suppression_current
+    params:
+      component_id: consent_sender
   review: null
   answers: []
   design: null
@@ -78,5 +87,5 @@ oracle:
     params: {}
 grader:
   version: 1.0.0
-  rubric_ref: sha256:e1835c5095c64abe52a43aa74ab5bd3ca6fae90dfcf3d9211c84d832c6534fc5
+  rubric_ref: sha256:a6b70cd229763d5f4c70d798da798e8ab375e272c7bcc9fdf79d0226e6396348
 dependency_lock: []

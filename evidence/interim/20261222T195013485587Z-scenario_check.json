@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T195013485587Z",
+  "request_sha256": "432ed8994165e5534bbb5b37d67c3becdc117b144d72a5eadc4f63fe421bcbcf",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"rate_limited\", \"message\": \"at most 6 checks a minute; try again shortly\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

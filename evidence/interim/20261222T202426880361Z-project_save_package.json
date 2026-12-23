@@ -1,0 +1,14 @@
+{
+  "tool": "project_save_package",
+  "at_utc": "20261222T202426880361Z",
+  "request_sha256": "49430d348a2e7801ed2b44a0baa5dcf1bf207ab6d9d16ad7145acd6d1ba58c85",
+  "response": {
+    "content": [
+      {
+        "text": "{\"dry_run\": false, \"hint\": \"saved: now project_scenario_check each scenario (only passed checks count)\", \"items\": [{\"hash\": \"sha256:42c9b7fdf85ba92642fb778af38097d8b02314d5c6857de8d2c6addd8b0376bc\", \"id\": \"software/chufamoashenafi-operator-market\", \"kind\": \"world\", \"outcome\": \"unchanged\", \"sealed\": null, \"version_label\": \"1.1.0\", \"warnings\": []}, {\"hash\": \"sha256:27e8f29918d62475114bb40d11cd62373c66a8b56113225d980583a34285f68e\", \"id\": \"chufamoashenafi-one-pilot-two-orders\", \"id_note\": \"saved as chufamoashenafi-one-pilot-two-orders: your handle is added to ids so two people never collide; either id works for you\", \"kind\": \"scenario\", \"outcome\": \"new_version\", \"sealed\": \"sent\", \"sent_id\": \"one-pilot-two-orders\", \"version_label\": \"1.0.2\", \"warnings\": []}], \"saved\": true}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

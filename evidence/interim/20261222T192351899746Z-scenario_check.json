@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T192351899746Z",
+  "request_sha256": "108a971a4d2600e7b1951303cf35f73ab1974717aaae13d472410c5214ca8f56",
+  "response": {
+    "content": [
+      {
+        "text": "{\"accepted\": true, \"compiles\": true, \"eta_s\": 8, \"hint\": \"poll scenario_check_status (or job_status) with this job_id every few seconds until status is passed, failed or error\", \"issues\": [], \"job\": {\"admitted\": null, \"advice\": null, \"assignment_id\": null, \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-22T19:23:52.923840+00:00\", \"error_code\": null, \"eta_s\": 8, \"failed_checks\": [], \"final\": false, \"finished_at\": null, \"job_id\": \"51252c5e-6ed5-4faf-83db-c99e1769bf73\", \"kind\": \"draft\", \"message\": null, \"passed\": null, \"position\": 1, \"reasons\": [], \"report_id\": null, \"scenario_hash\": \"sha256:5d8797d3658c3bc60115a95f6de81717f49a4d235d09418d98a1903cdcde665d\", \"scenario_id\": \"cycle-one-lead-healthy\", \"started_at\": null, \"status\": \"queued\"}, \"job_id\": \"51252c5e-6ed5-4faf-83db-c99e1769bf73\", \"kind\": \"scenario\", \"position\": 1, \"report\": null, \"scenario\": {\"grading\": {\"human_graded\": false, \"mode\": \"auto\"}, \"id\": \"cycle-one-lead-healthy\", \"scenario_hash\": \"sha256:5d8797d3658c3bc60115a95f6de81717f49a4d235d09418d98a1903cdcde665d\", \"title\": \"Sent but still pending\", \"version\": \"1.0.2\", \"world\": {\"id\": \"software/chufamoashenafi-operator-market\", \"version\": \"1.0.6\"}, \"world_hash\": \"sha256:628fa12b492626c1c623b8203e85802c1ba856fc4ec86a5b6fe5082abe12b5ca\"}, \"status\": \"queued\", \"world\": {\"components\": 37, \"domain\": \"software\", \"id\": \"software/chufamoashenafi-operator-market\", \"title\": \"Operator Market \u2014 outbound sales desk\", \"version\": \"1.0.6\", \"world_hash\": \"sha256:628fa12b492626c1c623b8203e85802c1ba856fc4ec86a5b6fe5082abe12b5ca\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

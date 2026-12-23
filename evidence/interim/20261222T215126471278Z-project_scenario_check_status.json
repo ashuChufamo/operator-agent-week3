@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check_status",
+  "at_utc": "20261222T215126471278Z",
+  "request_sha256": "58bc1189a67a649be42f53ae2091b99b266fa8ccaa9fa87b4470b3d0dbdb652f",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": false, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 1, \"code\": null, \"created_at\": \"2026-12-22T21:49:19.203003+00:00\", \"error_code\": null, \"eta_s\": null, \"failed_checks\": [\"browser_headless_match\", \"reference_endpoint\", \"noop_endpoint\", \"baseline_gap\", \"leakage\"], \"final\": true, \"finished_at\": \"2026-12-22T21:49:30.183928+00:00\", \"job_id\": \"3d83bb8f-cbeb-4c7a-a228-059d1157fdec\", \"kind\": \"scenario\", \"message\": null, \"passed\": false, \"position\": null, \"reasons\": [{\"advice\": {\"checks\": [\"browser_headless_match\"], \"code\": \"unit_impl_differs\", \"docs\": {\"anchor\": \"unit_impl_differs-browser_headless_match\", \"path\": \"guides/check-failures.md\"}, \"example\": null, \"fix\": [\"Usually an engine problem: report it with the scenario id and the model named in the evidence.\", \"Until it is fixed, a component of another kind (or different params) can avoid the model that diverges.\"], \"means\": \"A unit model your world uses has a SwanScript and a Python implementation, and they behave differently on this scenario. The divergence names the model, never a value.\", \"title\": \"The two implementations of a unit model disagree\"}, \"check\": \"browser_headless_match\", \"code\": \"unit_impl_differs\", \"codes\": [], \"summary\": \"the SwanScript and Python unit models disagree\"}], \"report_id\": \"01a29fbb-1ec4-7373-b979-54ccbe0be527\", \"scenario_hash\": \"sha256:309337a052bb8ffe09ddf42d909be2ba08ebb9d4aab24a861097f04bdd6e34f3\", \"scenario_id\": \"chufamoashenafi-follow-up-twice\", \"started_at\": \"2026-12-22T21:49:20.579453+00:00\", \"status\": \"failed\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

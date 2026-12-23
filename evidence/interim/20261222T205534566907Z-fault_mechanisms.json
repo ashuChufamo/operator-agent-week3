@@ -1,0 +1,14 @@
+{
+  "tool": "fault_mechanisms",
+  "at_utc": "20261222T205534566907Z",
+  "request_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"forbidden\", \"message\": \"content tools need a content capability\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

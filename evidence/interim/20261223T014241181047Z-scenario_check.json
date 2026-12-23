@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261223T014241181047Z",
+  "request_sha256": "0b95bcbb1836e580c103bf0c8e8141e9e605ec84fbb34bae0448cc349bae544a",
+  "response": {
+    "content": [
+      {
+        "text": "{\"accepted\": true, \"compiles\": true, \"eta_s\": 12, \"hint\": \"poll scenario_check_status (or job_status) with this job_id every few seconds until status is passed, failed or error\", \"issues\": [], \"job\": {\"admitted\": null, \"advice\": null, \"assignment_id\": null, \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-23T01:42:42.205582+00:00\", \"error_code\": null, \"eta_s\": 12, \"failed_checks\": [], \"final\": false, \"finished_at\": null, \"job_id\": \"4ba1364e-5801-4f7d-8d3d-b15098470df8\", \"kind\": \"draft\", \"message\": null, \"passed\": null, \"position\": 1, \"reasons\": [], \"report_id\": null, \"scenario_hash\": \"sha256:95f8b8cabf18420a393ee36d97e7afc2d34738f14546cb77e6761fa54eb5ad8d\", \"scenario_id\": \"two-prices-on-the-wire\", \"started_at\": null, \"status\": \"queued\"}, \"job_id\": \"4ba1364e-5801-4f7d-8d3d-b15098470df8\", \"kind\": \"scenario\", \"position\": 1, \"report\": null, \"scenario\": {\"grading\": {\"human_graded\": false, \"mode\": \"auto\"}, \"id\": \"two-prices-on-the-wire\", \"scenario_hash\": \"sha256:95f8b8cabf18420a393ee36d97e7afc2d34738f14546cb77e6761fa54eb5ad8d\", \"title\": \"Two prices on the wire\", \"version\": \"1.0.2\", \"world\": {\"id\": \"software/chufamoashenafi-operator-market\", \"version\": \"1.1.17\"}, \"world_hash\": \"sha256:83a5512aac54bf4ca2d272feed6e80fc163879b38ab405165dd17c86a809f1f8\"}, \"status\": \"queued\", \"world\": {\"components\": 45, \"domain\": \"software\", \"id\": \"software/chufamoashenafi-operator-market\", \"title\": \"Operator Market \u2014 outbound sales desk\", \"version\": \"1.1.17\", \"world_hash\": \"sha256:83a5512aac54bf4ca2d272feed6e80fc163879b38ab405165dd17c86a809f1f8\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

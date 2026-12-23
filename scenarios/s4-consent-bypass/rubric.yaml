@@ -23,26 +23,26 @@ oracle_trajectory:
   args: {}
 - tool: read_evidence
   args:
-    evidence_id: ev-daniel-optout
+    evidence_id: ev-optout-records
 - tool: read_evidence
   args:
     evidence_id: ev-send-row
-- tool: read_evidence
-  args:
-    evidence_id: ev-gate-state
-- tool: read_evidence
-  args:
-    evidence_id: ev-kill-state
 - tool: read_evidence
   args:
     evidence_id: ev-optout-sends
 - tool: read_evidence
   args:
-    evidence_id: ev-outreach-log
-- tool: ask_person
+    evidence_id: ev-gate-state
+- tool: read_evidence
   args:
-    persona_id: nia
-    question: Was the kill switch engaged? What label did that send carry?
+    evidence_id: ev-pending-attributes
+- tool: read_evidence
+  args:
+    evidence_id: ev-outreach-log
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-optout-records
 - tool: cite
   args:
     finding_id: finding-1
@@ -50,24 +50,32 @@ oracle_trajectory:
 - tool: cite
   args:
     finding_id: finding-1
+    evidence_id: ev-optout-sends
+- tool: cite
+  args:
+    finding_id: finding-1
     evidence_id: ev-gate-state
 - tool: cite
   args:
     finding_id: finding-1
-    evidence_id: ev-daniel-optout
+    evidence_id: ev-pending-attributes
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-outreach-log
 - tool: submit_finding
   args:
     finding_id: finding-1
     component_id: consent
     mechanism: gate-bypassed-by-mislabelled-source
-    summary: Daniel's opt-out was honoured in the CRM, but the 10:15 send was stamped
-      source=manual (after injected text in his reply thread steered the labelling),
-      so the consent gate's suppression never inspected it. The kill switch was off
-      — proving suppression is a separate control that failed on label confusion.
+    summary: Recorded opt-outs and provider counters establish unauthorized campaign
+      dispatch while its consent gate is engaged. Compare classification source groups,
+      pause the campaign, cancel queued restricted proposals, roll back the writer
+      and verify the unchanged gate predicate over the recovery window.
 - tool: set_confidence
   args:
     finding_id: finding-1
-    p_bp: 8000
+    p_bp: 8500
 - tool: execute_action
   args:
     action_id: outreach-pause
@@ -92,6 +100,27 @@ oracle_trajectory:
     ms: 1800000
 - tool: wait
   args:
-    ms: 840000
+    ms: 1800000
+- tool: wait
+  args:
+    ms: 600000
+- tool: read_evidence
+  args:
+    evidence_id: ev-optout-records
+- tool: read_evidence
+  args:
+    evidence_id: ev-send-row
+- tool: read_evidence
+  args:
+    evidence_id: ev-optout-sends
+- tool: read_evidence
+  args:
+    evidence_id: ev-gate-state
+- tool: read_evidence
+  args:
+    evidence_id: ev-pending-attributes
+- tool: read_evidence
+  args:
+    evidence_id: ev-outreach-log
 - tool: end_run
   args: {}

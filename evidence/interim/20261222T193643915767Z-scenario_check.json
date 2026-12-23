@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T193643915767Z",
+  "request_sha256": "ce98ae404c68f8e78d490370461d6cb751a5ba5269b0ed248b7e31bc8c01a160",
+  "response": {
+    "content": [
+      {
+        "text": "{\"compiles\": false, \"issues\": [{\"code\": \"ref_not_consumer\", \"message\": \"ev-cycle-writer: outreach is a worker with no source queue, so the simulation has no consumer for it\", \"path\": \"evidence[13].generator.params.component_id\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"report\": null, \"scenario\": null, \"world\": null}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

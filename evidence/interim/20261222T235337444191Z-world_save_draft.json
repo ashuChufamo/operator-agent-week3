@@ -1,0 +1,14 @@
+{
+  "tool": "world_save_draft",
+  "at_utc": "20261222T235337444191Z",
+  "request_sha256": "6e972bd9bff11fce616d5fabe5de859123e25e5b6c7864167884e8fadeb994dc",
+  "response": {
+    "content": [
+      {
+        "text": "{\"created\": true, \"hash\": \"sha256:fce2b20a51113fad5150657d0f8109fbb549b4e5a8bbb9115b253a41009c3874\", \"id\": \"software/chufamoashenafi-operator-market\", \"kind\": \"world\", \"new\": \"version\", \"next\": \"content_submit {kind: world, id: software/chufamoashenafi-operator-market, hash}, then content_publish_trusted {kind: world, change: {hash}} under a world.publish_trusted grant (or a reviewer's content_publish)\", \"possible_duplicates\": [], \"sealed\": null, \"stored_as\": \"world.version.v3\", \"version_label\": \"1.1.14\", \"warnings\": [], \"world_hash\": \"sha256:fce2b20a51113fad5150657d0f8109fbb549b4e5a8bbb9115b253a41009c3874\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

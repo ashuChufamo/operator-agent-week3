@@ -1,0 +1,14 @@
+{
+  "tool": "world_save_draft",
+  "at_utc": "20261222T213959464102Z",
+  "request_sha256": "ac7d59e12520edca24ae1a76e2e97ad6c155b85fba0ebdcf7a4de81b94b3873d",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"invalid_args\", \"message\": \"world_save_draft: check arguments\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

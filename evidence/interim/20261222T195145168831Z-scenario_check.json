@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T195145168831Z",
+  "request_sha256": "f036d479c814e9b6f1329e66e266458b8fb3c3be2e60534b4645b138bf0801f8",
+  "response": {
+    "content": [
+      {
+        "text": "{\"compiles\": false, \"issues\": [{\"code\": \"pin_required\", \"message\": \"explicit instruction_md is required (render brief via prepare before compiling)\", \"path\": \"instruction_md\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"report\": null, \"scenario\": null, \"world\": null}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

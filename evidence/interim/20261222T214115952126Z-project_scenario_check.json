@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check",
+  "at_utc": "20261222T214115952126Z",
+  "request_sha256": "645df9ec6faafd4ad2c7b048700dfde50f1fd7024eaffc5ebe69eb63a7ddac9c",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"not_found\", \"message\": \"no scenario of yours in this project's world\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

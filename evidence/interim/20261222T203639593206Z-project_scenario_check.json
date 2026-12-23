@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check",
+  "at_utc": "20261222T203639593206Z",
+  "request_sha256": "612c09f7f1203d5226d2840c7c868796753a5b1ab10ff333b7f505a73a5d4626",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": null, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-22T20:36:40.336178+00:00\", \"error_code\": null, \"eta_s\": 16, \"failed_checks\": [], \"final\": false, \"finished_at\": null, \"hint\": \"poll project_scenario_check_status (or scenario_check_status with job_id) every few seconds\", \"job_id\": \"da5777ed-dc31-456a-ade1-8a2cf51b4f5e\", \"kind\": \"scenario\", \"message\": null, \"passed\": null, \"position\": 1, \"reasons\": [], \"report_id\": null, \"scenario_hash\": \"sha256:bde60b0403e95c8f830f39d030323ac8eb4108d5a16a3a4acd5972c4d7cdda6e\", \"scenario_id\": \"chufamoashenafi-sent-but-still-pending\", \"started_at\": null, \"status\": \"queued\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

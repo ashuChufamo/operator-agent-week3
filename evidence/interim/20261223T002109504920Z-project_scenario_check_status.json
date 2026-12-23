@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check_status",
+  "at_utc": "20261223T002109504920Z",
+  "request_sha256": "7707fe4a07a98177f390c66959947cc6cbc57c32f8244a27a08a3a6aed43f273",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": false, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 1, \"code\": null, \"created_at\": \"2026-12-23T00:19:36.195845+00:00\", \"error_code\": null, \"eta_s\": null, \"failed_checks\": [\"noop_no_drift\", \"baselines_fail\", \"browser_headless_match\", \"reference_endpoint\", \"noop_endpoint\", \"baseline_gap\", \"leakage\"], \"final\": true, \"finished_at\": \"2026-12-23T00:19:41.613447+00:00\", \"job_id\": \"0378fff1-7745-4fcd-90be-3d4d4a6f859a\", \"kind\": \"scenario\", \"message\": null, \"passed\": false, \"position\": null, \"reasons\": [{\"advice\": {\"checks\": [\"noop_no_drift\"], \"code\": \"symptom_resolves_itself\", \"docs\": {\"anchor\": \"symptom_resolves_itself-noop_no_drift\", \"path\": \"guides/check-failures.md\"}, \"example\": null, \"fix\": [\"Make the fault persist until it is repaired (no end time, no beat that undoes it).\", \"Avoid a short `window_min`: the window must still see the damage at the end when nobody acted.\", \"Prefer a check of a state that stays broken (dead messages, a wrong field) over one of a rate that recovers.\"], \"means\": \"With the fault planted and a solver who only waits, the fix checks pass by the end of the run: the fault stops on its own, or a check with a short window forgets the damage.\", \"title\": \"The incident heals itself if nobody acts\"}, \"check\": \"noop_no_drift\", \"code\": \"symptom_resolves_itself\", \"codes\": [], \"summary\": \"the incident repairs itself if nobody acts: the fix checks pass by the end of a no-op run (a check with a short window, or a fault that stops on its own)\"}], \"report_id\": \"01a2a044-9fa4-7704-9cae-aae80900ffb8\", \"scenario_hash\": \"sha256:7c4bd3b040460a6a94ffa5b75181a20b04110adfc7b4b3fecd1f1eab53bf4e9c\", \"scenario_id\": \"chufamoashenafi-he-said-stop\", \"started_at\": \"2026-12-23T00:19:36.487945+00:00\", \"status\": \"failed\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

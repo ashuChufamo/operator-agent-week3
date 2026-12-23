@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check",
+  "at_utc": "20261222T230002792769Z",
+  "request_sha256": "03f87cb6b0fd30e8b69db9798f591a1df538ed0679fa3baae1f1ef643c9082dc",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": null, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 0, \"code\": null, \"created_at\": \"2026-12-22T23:00:04.883453+00:00\", \"error_code\": null, \"eta_s\": 16, \"failed_checks\": [], \"final\": false, \"finished_at\": null, \"hint\": \"poll project_scenario_check_status (or scenario_check_status with job_id) every few seconds\", \"job_id\": \"05e1102f-ca20-4199-80d5-71d3835bab91\", \"kind\": \"scenario\", \"message\": null, \"passed\": null, \"position\": 2, \"reasons\": [], \"report_id\": null, \"scenario_hash\": \"sha256:eee05d771c4503648f37986259b3f162252951094c31b467effbd86cd2bf45d0\", \"scenario_id\": \"chufamoashenafi-he-said-stop\", \"started_at\": null, \"status\": \"queued\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

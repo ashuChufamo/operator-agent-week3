@@ -1,0 +1,14 @@
+{
+  "tool": "project_save_package",
+  "at_utc": "20261222T202249090644Z",
+  "request_sha256": "228552bfb50963dd0eeb2eecdb12a42a2281ef12e4cc055dbc0617ddd69d3e7b",
+  "response": {
+    "content": [
+      {
+        "text": "{\"dry_run\": false, \"items\": [{\"hash\": \"sha256:42c9b7fdf85ba92642fb778af38097d8b02314d5c6857de8d2c6addd8b0376bc\", \"id\": \"software/chufamoashenafi-operator-market\", \"kind\": \"world\", \"outcome\": \"unchanged\", \"sealed\": null, \"version_label\": \"1.1.0\", \"warnings\": []}, {\"id\": \"chufamoashenafi-sent-but-still-pending\", \"issues\": [{\"code\": \"reporter_cannot_describe\", \"message\": \"amara: the saw lines do not cover what the brief says they saw\", \"path\": \"personas[0].card.saw\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"outcome\": \"does_not_compile\"}], \"saved\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

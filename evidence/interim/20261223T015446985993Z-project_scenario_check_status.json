@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check_status",
+  "at_utc": "20261223T015446985993Z",
+  "request_sha256": "7707fe4a07a98177f390c66959947cc6cbc57c32f8244a27a08a3a6aed43f273",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": true, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 1, \"code\": null, \"created_at\": \"2026-12-23T01:49:49.486411+00:00\", \"error_code\": null, \"eta_s\": null, \"failed_checks\": [], \"final\": true, \"finished_at\": \"2026-12-23T01:50:16.115808+00:00\", \"job_id\": \"810a85ab-f59e-4f44-88cb-4e1073a026ab\", \"kind\": \"scenario\", \"message\": null, \"passed\": true, \"position\": null, \"reasons\": [], \"report_id\": \"01a2a097-8bfb-75f3-a616-e213093c3b95\", \"scenario_hash\": \"sha256:3fb11ae6c7e679d882322927446629129502bfe1cfbf5df5b5236d4f504efd84\", \"scenario_id\": \"chufamoashenafi-he-said-stop\", \"started_at\": \"2026-12-23T01:49:49.798289+00:00\", \"status\": \"passed\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

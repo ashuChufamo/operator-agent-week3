@@ -1,0 +1,14 @@
+{
+  "tool": "world_prepare_pins",
+  "at_utc": "20261222T203411873264Z",
+  "request_sha256": "270307a131af3f379ec853847acb1d51f79a780cbbbec469a3fdc2b3aaed822d",
+  "response": {
+    "content": [
+      {
+        "text": "{\"issues\": [{\"code\": \"ref_kind\", \"message\": \"approval_hold: 'approvals' must be one of ['worker']\", \"path\": \"components[0].props.target\"}], \"ok\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

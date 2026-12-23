@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261223T004645687560Z",
+  "request_sha256": "56cd95711235e44b38b338a7dd1016d31b79f125b0bdd935887ca7b0575f75af",
+  "response": {
+    "content": [
+      {
+        "text": "{\"compiles\": false, \"issues\": [{\"code\": \"ref\", \"message\": \"unknown component (action): campaign\", \"path\": \"\", \"severity\": \"error\"}, {\"code\": \"ref_component\", \"message\": \"fault: campaign is not a component\", \"path\": \"faults[0].params.writer_id\", \"severity\": \"error\"}, {\"code\": \"ref_component\", \"message\": \"outreach-rollback: campaign is not a component\", \"path\": \"actions[1].effect.params.component_id\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"report\": null, \"scenario\": null, \"world\": null}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

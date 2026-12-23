@@ -1,0 +1,14 @@
+{
+  "tool": "project_save_package",
+  "at_utc": "20261222T215508738508Z",
+  "request_sha256": "9e39c69f86fe8cadbebe59ac8c35db31d4a05f1fa9bb935fdd6f88c8084e242b",
+  "response": {
+    "content": [
+      {
+        "text": "{\"dry_run\": false, \"hint\": \"saved: now project_scenario_check each scenario (only passed checks count)\", \"items\": [{\"hash\": \"sha256:243bb2c517005f9a8f57395b0e5244dc8af4cdb8c8363c98df07707d582af33c\", \"id\": \"software/chufamoashenafi-operator-market\", \"kind\": \"world\", \"outcome\": \"unchanged\", \"sealed\": null, \"version_label\": \"1.1.5\", \"warnings\": []}, {\"hash\": \"sha256:1e68706dcb01d3d883b94c18592e9bf3b365e57fa4c90648c6d7efe12714aa29\", \"id\": \"chufamoashenafi-two-prices-on-the-wire\", \"id_note\": \"saved as chufamoashenafi-two-prices-on-the-wire: your handle is added to ids so two people never collide; either id works for you\", \"kind\": \"scenario\", \"outcome\": \"new_version\", \"sealed\": \"sent\", \"sent_id\": \"two-prices-on-the-wire\", \"version_label\": \"1.0.2\", \"warnings\": []}], \"saved\": true}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T194922751922Z",
+  "request_sha256": "e27ec8efffd3c0522be11df32290a91df626380059432ae6c12166254d60fc85",
+  "response": {
+    "content": [
+      {
+        "text": "{\"compiles\": false, \"issues\": [{\"code\": \"brief_render_mismatch\", \"message\": \"instruction_md differs from the rendered brief: delete it to re-render\", \"path\": \"instruction_md\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"report\": null, \"scenario\": null, \"world\": null}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

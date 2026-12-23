@@ -1,0 +1,14 @@
+{
+  "tool": "world_simulate",
+  "at_utc": "20261222T212949070549Z",
+  "request_sha256": "9f1344dbeba302260e3dc22c779e721c10454efaaf1ed0b523aed62960010098",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"component_invalid\", \"message\": \"the component does not compile: : schema.value_error\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

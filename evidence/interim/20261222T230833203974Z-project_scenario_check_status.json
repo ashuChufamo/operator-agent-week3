@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check_status",
+  "at_utc": "20261222T230833203974Z",
+  "request_sha256": "f7388a566894cc4b9511fdf13b3eacda13f07505218b7a6c0f1e0c102ee30b46",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"no_check\", \"message\": \"this scenario has not been checked yet\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

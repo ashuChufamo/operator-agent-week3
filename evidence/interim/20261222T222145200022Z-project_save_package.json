@@ -1,0 +1,14 @@
+{
+  "tool": "project_save_package",
+  "at_utc": "20261222T222145200022Z",
+  "request_sha256": "460b92a232cb2fb1885219e2cdc68e8539567e199cf279445582eafb28b146f3",
+  "response": {
+    "content": [
+      {
+        "text": "{\"dry_run\": false, \"items\": [{\"hash\": \"sha256:6ac9a4a72a6bae320cc97d5543ddc9c1031acde2a245aa634fc7a8d32a525f41\", \"id\": \"software/chufamoashenafi-operator-market\", \"kind\": \"world\", \"outcome\": \"unchanged\", \"sealed\": null, \"version_label\": \"1.1.7\", \"warnings\": []}, {\"id\": \"chufamoashenafi-he-said-stop\", \"issues\": [{\"code\": \"effect_params\", \"message\": \"b-send: Extra inputs are not permitted\", \"path\": \"beats[1].effect.params.writer_id\", \"severity\": \"error\"}, {\"code\": \"effect_params\", \"message\": \"b-next-optout-followup: Extra inputs are not permitted\", \"path\": \"beats[3].effect.params.writer_id\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"outcome\": \"does_not_compile\"}], \"saved\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

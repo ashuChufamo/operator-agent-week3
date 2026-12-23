@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check_status",
+  "at_utc": "20261222T215127028565Z",
+  "request_sha256": "612c09f7f1203d5226d2840c7c868796753a5b1ab10ff333b7f505a73a5d4626",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": true, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 1, \"code\": null, \"created_at\": \"2026-12-22T21:49:20.310529+00:00\", \"error_code\": null, \"eta_s\": null, \"failed_checks\": [], \"final\": true, \"finished_at\": \"2026-12-22T21:49:37.426822+00:00\", \"job_id\": \"0dab6052-70b4-4e2f-96df-a14ba047ac6b\", \"kind\": \"scenario\", \"message\": null, \"passed\": true, \"position\": null, \"reasons\": [], \"report_id\": \"01a29fbb-3b0e-70fb-82b7-44509c5075be\", \"scenario_hash\": \"sha256:c7d91e352b5046d9632bbc849ddce8c050d148fa6edaf8a1d6c9bae7f81fd63f\", \"scenario_id\": \"chufamoashenafi-sent-but-still-pending\", \"started_at\": \"2026-12-22T21:49:25.296609+00:00\", \"status\": \"passed\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

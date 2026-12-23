@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T192106558202Z",
+  "request_sha256": "aa95739ba07bbcde10b095ef8dbc2c77b47fff133a69964f5fc41fde984585f0",
+  "response": {
+    "content": [
+      {
+        "text": "{\"compiles\": false, \"issues\": [{\"code\": \"pin_mismatch\", \"message\": \"sealed grader.rubric_ref does not match canonical hash of rubric.yaml\", \"path\": \"sealed.grader.rubric_ref\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"report\": null, \"scenario\": null, \"world\": null}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

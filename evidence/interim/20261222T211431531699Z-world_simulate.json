@@ -1,0 +1,14 @@
+{
+  "tool": "world_simulate",
+  "at_utc": "20261222T211431531699Z",
+  "request_sha256": "71e05c3b1fa9900d223a5d2db0d581e5c2a25f43b7636f69e7a521c7275379f7",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"component_invalid\", \"message\": \"the component does not compile: components[32].props.jobs[0].store: ref_component\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

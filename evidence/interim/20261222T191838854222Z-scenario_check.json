@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T191838854222Z",
+  "request_sha256": "f471fe0e7257cca9d470ef5a57c4157e8bc51ca483cac6fa9bc3c55a5fc0925f",
+  "response": {
+    "content": [
+      {
+        "text": "{\"compiles\": false, \"issues\": [{\"code\": \"schema.value_error\", \"message\": \"Value error, evidence ev-pending-alarm: after_beat 'b-nudge' unknown\", \"path\": \"\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"report\": null, \"scenario\": null, \"world\": null}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

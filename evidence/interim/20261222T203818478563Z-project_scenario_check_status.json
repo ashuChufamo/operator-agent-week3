@@ -1,0 +1,14 @@
+{
+  "tool": "project_scenario_check_status",
+  "at_utc": "20261222T203818478563Z",
+  "request_sha256": "8faecc031e93c7b0e7b19fbbea720617a068dd5169461c25134aef0e3e4c8572",
+  "response": {
+    "content": [
+      {
+        "text": "{\"admitted\": true, \"advice\": null, \"assignment_id\": \"bb5a9d03-fb9b-4576-a2a2-f1f652448824\", \"attempts\": 1, \"code\": null, \"created_at\": \"2026-12-22T20:36:42.874840+00:00\", \"error_code\": null, \"eta_s\": null, \"failed_checks\": [], \"final\": true, \"finished_at\": \"2026-12-22T20:37:14.764164+00:00\", \"job_id\": \"4e446728-c3cb-4b46-9194-21c9e565de50\", \"kind\": \"scenario\", \"message\": null, \"passed\": true, \"position\": null, \"reasons\": [], \"report_id\": \"01a29f78-f788-700a-abc7-cfac32eecd7a\", \"scenario_hash\": \"sha256:2ce68679d46f87b10086ef2f245e86ea8e69073c04cc227a10c7ab18d9576fcb\", \"scenario_id\": \"chufamoashenafi-one-pilot-two-orders\", \"started_at\": \"2026-12-22T20:37:06.039400+00:00\", \"status\": \"passed\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

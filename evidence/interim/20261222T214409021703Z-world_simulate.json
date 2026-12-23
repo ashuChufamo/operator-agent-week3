@@ -1,0 +1,14 @@
+{
+  "tool": "world_simulate",
+  "at_utc": "20261222T214409021703Z",
+  "request_sha256": "7e3f7bec321d5f6f5cf99a16d9442815cb8da43741eed4b7ac4b94136603132f",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"component_invalid\", \"message\": \"the component does not compile: components[0].props.target: ref_component; components[22].props: kind_param_invalid; connectors[15].to: connector_unknown; connectors[22].from: connector_unknown\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

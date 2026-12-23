@@ -1,0 +1,14 @@
+{
+  "tool": "project_save_package",
+  "at_utc": "20261222T225017438425Z",
+  "request_sha256": "ff8ee3c1ddb74fcdb48297acc165b11fdd0b034b34f765d8aba2c78ff9e0c7bd",
+  "response": {
+    "content": [
+      {
+        "text": "{\"dry_run\": false, \"items\": [{\"hash\": \"sha256:1f0ba6e89ef37694e8264eb9b0b779e9c11039219a3ba674957411e1d322da5a\", \"id\": \"software/chufamoashenafi-operator-market\", \"kind\": \"world\", \"outcome\": \"unchanged\", \"sealed\": null, \"version_label\": \"1.1.8\", \"warnings\": []}, {\"id\": \"chufamoashenafi-he-said-stop\", \"issues\": [{\"code\": \"effect_params\", \"message\": \"b-writer-job: Input should be a valid string\", \"path\": \"beats[2].effect.params.job\", \"severity\": \"error\"}, {\"code\": \"effect_params\", \"message\": \"b-writer-job: Field required\", \"path\": \"beats[2].effect.params.store_id\", \"severity\": \"error\"}, {\"code\": \"effect_params\", \"message\": \"b-writer-job: Field required\", \"path\": \"beats[2].effect.params.count\", \"severity\": \"error\"}, {\"code\": \"effect_params\", \"message\": \"b-writer-job: Field required\", \"path\": \"beats[2].effect.params.local_minute\", \"severity\": \"error\"}, {\"code\": \"effect_params\", \"message\": \"b-writer-job: Field required\", \"path\": \"beats[2].effect.params.cron_minute\", \"severity\": \"error\"}, {\"code\": \"effect_params\", \"message\": \"b-writer-job: Field required\", \"path\": \"beats[2].effect.params.written_offset_min\", \"severity\": \"error\"}, {\"code\": \"effect_params\", \"message\": \"b-writer-job: Field required\", \"path\": \"beats[2].effect.params.offset_min\", \"severity\": \"error\"}, {\"code\": \"effect_params\", \"message\": \"b-writer-job: Field required\", \"path\": \"beats[2].effect.params.zone\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"outcome\": \"does_not_compile\"}], \"saved\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

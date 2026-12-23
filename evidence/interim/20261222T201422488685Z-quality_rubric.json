@@ -1,0 +1,14 @@
+{
+  "tool": "quality_rubric",
+  "at_utc": "20261222T201422488685Z",
+  "request_sha256": "d5af5008eeb06d0b936dcd2d0ee0fb7bb94a5836aa703806c15b49860169f257",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"invalid_args\", \"message\": \"quality_rubric: check id\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

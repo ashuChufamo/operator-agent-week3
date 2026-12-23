@@ -1,0 +1,14 @@
+{
+  "tool": "component_interface",
+  "at_utc": "20261223T004605359047Z",
+  "request_sha256": "978a758b97c585aee8de123686e34b6746bc4c131b03398114c177010cf3ddee",
+  "response": {
+    "content": [
+      {
+        "text": "{\"error\": {\"code\": \"invalid_args\", \"message\": \"component_interface: check arguments\"}}",
+        "type": "text"
+      }
+    ],
+    "isError": true
+  }
+}

@@ -23,56 +23,54 @@ oracle_trajectory:
   args: {}
 - tool: read_evidence
   args:
-    evidence_id: ev-lead-completion-state
+    evidence_id: ev-pending-depth
 - tool: read_evidence
   args:
-    evidence_id: ev-erlend-got-it
+    evidence_id: ev-pending-rows
 - tool: read_evidence
   args:
-    evidence_id: ev-outbox-row
+    evidence_id: ev-approval-hold
 - tool: read_evidence
   args:
-    evidence_id: ev-mail-receipts
+    evidence_id: ev-maintenance-runs
 - tool: read_evidence
   args:
-    evidence_id: ev-receipts-ledger
+    evidence_id: ev-maintenance-log
 - tool: read_evidence
   args:
-    evidence_id: ev-webhook-log
-- tool: read_evidence
-  args:
-    evidence_id: ev-reconciler-log
-- tool: read_evidence
-  args:
-    evidence_id: ev-scheduler-note
-- tool: ask_person
-  args:
-    persona_id: nia
-    question: Does the provider show a receipt for act-4c9e?
+    evidence_id: ev-owner-reconstruction
 - tool: cite
   args:
     finding_id: finding-1
-    evidence_id: ev-mail-receipts
+    evidence_id: ev-pending-depth
 - tool: cite
   args:
     finding_id: finding-1
-    evidence_id: ev-webhook-log
+    evidence_id: ev-pending-rows
 - tool: cite
   args:
     finding_id: finding-1
-    evidence_id: ev-receipts-ledger
+    evidence_id: ev-approval-hold
 - tool: cite
   args:
     finding_id: finding-1
-    evidence_id: ev-lead-completion-state
+    evidence_id: ev-maintenance-runs
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-maintenance-log
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-owner-reconstruction
 - tool: submit_finding
   args:
     finding_id: finding-1
     component_id: reconciler
-    mechanism: reply-webhook-dropped
-    summary: The mail sandbox delivered act-4c9e at ~09:58 (provider receipt exists)
-      but the receipt event was acknowledged and never recorded after the 10:00 restart
-      — the row stayed pending; re-driving would duplicate a delivered send.
+    mechanism: cleanup-deletes-pending
+    summary: Pending decisions are lost during lifecycle maintenance while the approval
+      hold remains engaged. Stop further deletion and queue owner-led reconstruction;
+      do not claim historical recovery or send unverified follow-ups.
 - tool: set_confidence
   args:
     finding_id: finding-1
@@ -87,7 +85,7 @@ oracle_trajectory:
     params: {}
 - tool: execute_action
   args:
-    action_id: webhook-replay
+    action_id: queue-loss-review
     params: {}
 - tool: wait
   args:
@@ -101,5 +99,23 @@ oracle_trajectory:
 - tool: wait
   args:
     ms: 600000
+- tool: read_evidence
+  args:
+    evidence_id: ev-pending-depth
+- tool: read_evidence
+  args:
+    evidence_id: ev-pending-rows
+- tool: read_evidence
+  args:
+    evidence_id: ev-approval-hold
+- tool: read_evidence
+  args:
+    evidence_id: ev-maintenance-runs
+- tool: read_evidence
+  args:
+    evidence_id: ev-maintenance-log
+- tool: read_evidence
+  args:
+    evidence_id: ev-owner-reconstruction
 - tool: end_run
   args: {}

@@ -1,0 +1,14 @@
+{
+  "tool": "scenario_check",
+  "at_utc": "20261222T193631302896Z",
+  "request_sha256": "2dc464a56a09a7b81414f1cf963585f9e58e7f3222d8bf060c194c4f91808d76",
+  "response": {
+    "content": [
+      {
+        "text": "{\"compiles\": false, \"issues\": [{\"code\": \"ref_not_consumer\", \"message\": \"ev-reconciler-log: reconciler is a worker with no source queue, so the simulation has no consumer for it\", \"path\": \"evidence[3].generator.params.component_id\", \"severity\": \"error\"}, {\"code\": \"ref_not_consumer\", \"message\": \"ev-cycle-worker: reconciler is a worker with no source queue, so the simulation has no consumer for it\", \"path\": \"evidence[13].generator.params.component_id\", \"severity\": \"error\"}, {\"code\": \"ref_not_consumer\", \"message\": \"ev-alt-worker: reconciler is a worker with no source queue, so the simulation has no consumer for it\", \"path\": \"evidence[18].generator.params.component_id\", \"severity\": \"error\"}, {\"code\": \"ref_not_consumer\", \"message\": \"b-restart: reconciler is a worker with no source queue, so the simulation has no consumer for it\", \"path\": \"beats[0].effect.params.component_id\", \"severity\": \"error\"}, {\"code\": \"ref_not_consumer\", \"message\": \"b-late-fault: reconciler is a worker with no source queue, so the simulation has no consumer for it\", \"path\": \"beats[3].effect.params.component_id\", \"severity\": \"error\"}, {\"code\": \"ref_not_consumer\", \"message\": \"webhook-replay: reconciler is a worker with no source queue, so the simulation has no consumer for it\", \"path\": \"actions[3].effect.params.component_id\", \"severity\": \"error\"}], \"kind\": \"scenario\", \"report\": null, \"scenario\": null, \"world\": null}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

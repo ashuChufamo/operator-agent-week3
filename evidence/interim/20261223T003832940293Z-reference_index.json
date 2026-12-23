@@ -1,0 +1,14 @@
+{
+  "tool": "reference_index",
+  "at_utc": "20261223T003832940293Z",
+  "request_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "response": {
+    "content": [
+      {
+        "text": "{\"all_topics\": [\"api\", \"mcp\", \"constraints\", \"architecture\", \"authoring\", \"contracts\", \"database\", \"limits\", \"errors\"], \"capability\": \"reference.read\", \"lever\": \"reference.topics\", \"resources\": [\"swan://reference/{topic}\", \"swan://schemas/{name}\"], \"topics\": [{\"mcp_tool\": \"api_openapi, api_endpoint\", \"rest\": \"/api/reference/openapi.json\", \"summary\": \"The REST API's OpenAPI document: every route, its parameters, body, answers and gate.\", \"title\": \"API\", \"topic\": \"api\"}, {\"mcp_tool\": \"mcp_tool_catalogue\", \"rest\": \"/api/reference/mcp-tools\", \"summary\": \"The authoring endpoint's tools (input schema, gate, REST twin) and the solve tools.\", \"title\": \"MCP tools\", \"topic\": \"mcp\"}, {\"mcp_tool\": \"world_constraints, scenario_constraints\", \"rest\": \"/api/reference/constraints/world, /api/reference/constraints/scenario\", \"summary\": \"World (v1, v2) and scenario constraints: schemas, id rules, kinds, lints, admission checks, limits.\", \"title\": \"Constraints\", \"topic\": \"constraints\"}, {\"mcp_tool\": \"reference_doc\", \"rest\": \"/api/reference/docs/architecture\", \"summary\": \"How Sim Hours is built: engine, world, scenario, run log, admission, grading, and the glossary.\", \"title\": \"Architecture\", \"topic\": \"architecture\"}, {\"mcp_tool\": \"reference_doc\", \"rest\": \"/api/reference/docs/authoring\", \"summary\": \"How to write worlds and scenarios that pass the checks.\", \"title\": \"Authoring guide\", \"topic\": \"authoring\"}, {\"mcp_tool\": \"reference_doc\", \"rest\": \"/api/reference/docs/contracts\", \"summary\": \"External endpoint contracts (operator, factory), relay transport, phased drivers and tool faults.\", \"title\": \"Endpoint contracts & drivers\", \"topic\": \"contracts\"}, {\"mcp_tool\": \"reference_doc\", \"rest\": \"/api/reference/docs/database\", \"summary\": \"Checks, uniques and references on the tables authors and API clients write.\", \"title\": \"Database constraints\", \"topic\": \"database\"}, {\"mcp_tool\": \"reference_doc\", \"rest\": \"/api/reference/docs/limits\", \"summary\": \"The size, rate and quota levers in force now, with their values.\", \"title\": \"Limits and quotas\", \"topic\": \"limits\"}, {\"mcp_tool\": \"reference_doc\", \"rest\": \"/api/reference/docs/errors\", \"summary\": \"Every API error code, its HTTP status and what it means.\", \"title\": \"Error codes\", \"topic\": \"errors\"}]}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

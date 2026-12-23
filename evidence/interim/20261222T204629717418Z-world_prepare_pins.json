@@ -1,0 +1,14 @@
+{
+  "tool": "world_prepare_pins",
+  "at_utc": "20261222T204629717418Z",
+  "request_sha256": "e8e90bc3d974b0a0a7f8e5c454627f0290d2e1ebc2d7d651679c51d99e541c52",
+  "response": {
+    "content": [
+      {
+        "text": "{\"issues\": [{\"code\": \"schema.value_error\", \"message\": \"Value error, connector c-outreach-consent-proposals: to consent_outbox.in unknown component 'consent_outbox'\", \"path\": \"\"}], \"ok\": false}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}
