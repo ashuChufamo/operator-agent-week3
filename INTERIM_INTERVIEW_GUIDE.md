@@ -125,3 +125,25 @@ Important qualifications:
 - **What distinguishes admission from grading?** Admission checks reference behavior, baselines and other execution properties. It is not a scored player-agent evaluation, a realism score or a completed interview.
 - **What remains before submission?** S3/S4 must genuinely fail while faulted and recover under their intended fixes; all five latest hashes must then be admitted against the same world. Only then may the already-approved first submission run once.
 - **How is the budget protected?** The helper checks the assignment, full checklist, five admissions, current hashes and five untouched attempts, then uses an exclusive intent plus an idempotency key. Offline tests mock all submissions. No second attempt or interview is authorized.
+
+
+---
+
+## Business Costs & Trade-offs of Prevention (S1–S5)
+
+*Added after Tenx Attempt 1/2 interview feedback noting that the technical diagnosis was sound, while prevention choices must explicitly weigh business costs against the failures prevented.*
+
+| Scenario | Proposed prevention | Business cost of prevention | Failure prevented | Cheaper alternative & why insufficient |
+|---|---|---|---|---|
+| **S1 — Two prices on the wire** | Cache version pinning + registry-write invalidation + pre-send price freshness check | Extra write-path hook, cache invalidation load, minor send latency (ms), test coverage for stale-version fallback | Misquoted prices, margin loss, prospect distrust, manual correction emails | Longer TTL or manual cache flush — leaves stale window open during unscheduled price changes |
+| **S2 — Follow-up, twice** | Atomic CRM claim (`SELECT ... FOR UPDATE SKIP LOCKED` / lease token) + scheduler mutex | DB lock contention at high fan-out, lease expiry/dead-worker cleanup logic, scheduler observability | Duplicate outbound emails, brand damage, spam complaints, wasted rep bandwidth | Pausing cron manually — halts legitimate follow-ups across all prospects |
+| **S3 — Sent but still pending** | Lifecycle retention guard (delete only terminal states) + alert on unexpected pending-depth drop | Larger store retention footprint, periodic archival job, alert tuning/maintenance | Silently deleted owner decisions and lost forensic audit trails | Increasing `keep_min` only — delays deletion rather than protecting unresolved obligations |
+| **S4 — He said stop** | Immutable source-classification provenance + mandatory consent-gate check before dispatch + regression tests on exemptions | Small policy-evaluation latency, tighter audit logging, friction on legitimate manual owner sends | Post-opt-out sends (regulatory/legal exposure, domain reputation loss, customer escalation) | Pulling the global kill switch — blocks all compliant revenue-generating outreach |
+| **S5 — One pilot, two orders** | Persistent business-key idempotency (`pilot_ref` + canonical `approval_id`) with DB unique constraint + transactional outbox + reconciliation job | Persistent storage & retention policy for idempotency records, unique-index write overhead, handling ambiguous downstream timeouts (`unknown` state requiring reconciliation), supporting legitimate repeat pilot orders via explicit order/amendment IDs | Duplicate Factory orders, double fulfillment/billing, finance escalation, manual cleanup | Relying solely on Factory's 60s `request_id` dedup — fails whenever consumer retries mint a new `request_id` or exceed the 60s window |
+
+### S5 Deep Dive: Measuring Success & Handling Edge Cases
+- **Transaction boundary:** Record `(business_key, state=PENDING, request_id)` in the same DB transaction as consuming the approval event, before calling `submit_order`.
+- **Ambiguous external outcomes:** If `submit_order` times out after sending, mark `state=UNKNOWN` and reconcile against Factory order status before retrying — never mint a fresh `request_id` blindly.
+- **Legitimate repeat pilot orders:** Include a business-level version/amendment sequence (e.g., `pilot-meridian-01:v2`) or explicit `order_intent_id` so intentional renewals aren't blocked by the idempotency key.
+- **Success metrics:** `0` duplicate Factory orders per unique `approval_id`, reconciliation queue depth = `0` within SLA, and p95 approval-to-order latency unchanged within acceptable bounds.
+- **Simulator limitation:** The world models fixed ~34s redelivery and keeps both orders open; it does not simulate dead-letter queues, irreversible downstream shipping, or concurrent multi-worker consumers.

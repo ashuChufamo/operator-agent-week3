@@ -31,9 +31,7 @@ answer_key:
       twice, and two distinct submit_order request ids — one per consume — reached the factory; the factory
       did not duplicate a single request.'
     evidence_ids:
-    - ev-approval-events
     - ev-submit-records
-    - ev-pilot-log
     - ev-approvals-flow
   diagnostic_evidence_ids:
   - ev-approval-events
