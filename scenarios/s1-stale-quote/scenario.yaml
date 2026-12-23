@@ -1413,7 +1413,9 @@ evidence:
       - assembled_at
       - for_task
       - registry_version
-      note: reg-v8 was published at 10:00 by the owner post.
+      note: reg-v8 was published at 10:00 by the owner post; draft→priya (10:39) read reg-v7 while reply→sara
+        (10:54) read reg-v8. Cross-check ev-enrich-runs and ev-cache-freshness for refresh timing vs snapshot
+        reads.
       rows:
       - - "10:39"
         - draft → priya

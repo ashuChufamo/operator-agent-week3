@@ -2232,6 +2232,8 @@ evidence:
       - Owner-authored correspondence uses a separate review path from automated campaigns.
       - 'Dispatch retries: a 4xx/5xx send is retried with backoff up to max_attempts; a delivered send
         is never re-delivered.'
+      - 'Consent reference: RFC 8058 (One-Click Unsubscribe) and CAN-SPAM opt-out honoring require suppressing
+        subsequent automated sends once withdrawal is recorded.'
 actions:
 - id: suppress-daniel
   title: Cancel queued opted-out actions only
