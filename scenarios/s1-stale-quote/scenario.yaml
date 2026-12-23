@@ -1413,14 +1413,14 @@ evidence:
       - assembled_at
       - for_task
       - registry_version
-      note: reg-v8 was published at 10:00 by the owner post; draft→priya (10:39) read reg-v7 while reply→sara
-        (10:54) read reg-v8. Cross-check ev-enrich-runs and ev-cache-freshness for refresh timing vs snapshot
-        reads.
+      note: reg-v8 was published at 10:00 by the owner post. Refresh cadence is every 5 min (next tick
+        10:05). draft→priya (10:04) read reg-v7 before the scheduled refresh; reply→sara (10:09) read
+        reg-v8 after refresh. Cross-check ev-enrich-runs and ev-cache-freshness.
       rows:
-      - - "10:39"
+      - - "10:04"
         - draft → priya
         - reg-v7 (2400c)
-      - - "10:54"
+      - - "10:09"
         - reply → sara
         - reg-v8 (3200c)
 - id: ev-registry-pricing

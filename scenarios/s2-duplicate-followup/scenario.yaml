@@ -982,20 +982,31 @@ evidence:
     params:
       cols:
       - prospect
-      - state
+      - job_id
+      - observed_state
       - claimed_by
+      - started_at
       - claimed_at
+      - finished_at
       - claim_token
+      note: Two independently scheduled flows overlapped between 09:39:55 and 09:40:12 and both observed
+        erlend as eligible.
       rows:
       - - erlend
-        - contacted
+        - run-101
+        - eligible
         - outreach.follow_up
+        - "09:34:05"
         - "09:34:11"
+        - "09:40:18"
         - clm-09aa
       - - erlend
-        - contacted
+        - run-102
+        - eligible
         - conversation.follow_up
+        - "09:39:55"
         - "09:40:02"
+        - "09:40:12"
         - clm-0d41
 - id: ev-mail-deliveries
   component_id: mail
