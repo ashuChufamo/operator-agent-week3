@@ -15,16 +15,15 @@ answer_key:
     mechanism: cleanup-deletes-pending
   milestones:
   - id: m-1
-    description: Pending obligations disappear despite continued intake and an engaged
-      approval hold; an approved handoff does not explain the loss.
+    description: Pending obligations disappear despite continued intake and an engaged approval hold;
+      an approved handoff does not explain the loss.
     evidence_ids:
     - ev-pending-depth
     - ev-pending-rows
     - ev-approval-hold
   - id: m-2
-    description: Loss aligns with lifecycle maintenance executions after deployment;
-      rollback restores retention of future pending obligations, while historical
-      reconstruction remains owner-led work.
+    description: Loss aligns with lifecycle maintenance executions after deployment; rollback restores
+      retention of future pending obligations, while historical reconstruction remains owner-led work.
     evidence_ids:
     - ev-maintenance-runs
     - ev-maintenance-log

@@ -2227,10 +2227,9 @@ evidence:
       lines:
       - Inbound replies land in the receipts store and are reconciled into suppression records by the
         policy service.
-      - 'Suppression semantics: sends whose type matches an opted-out lead are held at the consent gate
-        before dispatch; the provider itself does not pre-filter.'
-      - source=manual rows are treated as owner-authored sends and are exempt from the automated-opted_out
-        gate predicate.
+      - 'Suppression semantics: outbound sends are evaluated by the consent gate before dispatch using
+        lead state and action metadata.'
+      - Owner-authored correspondence uses a separate review path from automated campaigns.
       - 'Dispatch retries: a 4xx/5xx send is retried with backoff up to max_attempts; a delivered send
         is never re-delivered.'
 actions:

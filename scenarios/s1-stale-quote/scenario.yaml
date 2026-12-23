@@ -1558,10 +1558,10 @@ evidence:
     name: static.lines
     params:
       lines:
-      - 'Enrichment snapshots refresh on a fixed cadence (job: enrich, every 5 min); a snapshot pins the
-        registry version read at refresh time.'
-      - Registry writes do not push to the cache — propagation completes on the next scheduled refresh,
-        not at write time.
+      - 'Enrichment snapshots refresh on a scheduled cadence (job: enrich, every 5 min) and record the
+        registry version observed when the snapshot is built.'
+      - Outbound drafting reads from the enrichment snapshot store rather than querying the registry on
+        every message.
       - 'Contract reference: cache-aside reads serve the last snapshot until refresh (see Azure Architecture
         Center, “Cache-Aside pattern”; HTTP stale-while-revalidate, RFC 5861).'
 - id: ev-claim-protocol-doc

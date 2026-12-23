@@ -911,7 +911,7 @@ evidence:
       lines:
       - 'status: operational; one incident this morning — submit_order 502s 09:47:10–09:47:19 (load-balancer
         failover, auto-resolved)'
-      - submit_order deduplicates only on identical request_id within 60s
+      - 'submit_order p99 180 ms; retry guidance: consult API contract for request handling'
       - order_status p99 90 ms
       note: Provider status page excerpt — Factory v1.
 - id: ev-finance-flag

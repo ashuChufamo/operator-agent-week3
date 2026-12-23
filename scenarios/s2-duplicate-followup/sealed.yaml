@@ -15,22 +15,22 @@ answer_key:
     mechanism: job-overlap-without-lock
   milestones:
   - id: m-1
-    description: Two sends carry different logical action ids and different flows
-      — independent sends, not a provider redelivery.
+    description: Two sends carry different logical action ids and different flows — independent sends,
+      not a provider redelivery.
     evidence_ids:
     - ev-sent-pair
     - ev-mail-deliveries
   - id: m-2
-    description: The follow_up job's runs overlapped; the second run claimed the same
-      prospect because no lock/atomic claim serialized them.
+    description: The follow_up job's runs overlapped; the second run claimed the same prospect because
+      no lock/atomic claim serialized them.
     evidence_ids:
     - ev-followup-runs
     - ev-crm-claim
     - ev-outreach-log
   - id: m-3
-    description: 'The provider did not duplicate the delivery: retries observed in
-      api.repeats re-deliver the same message_id and api.deliveries_by shows no repeat
-      for this recipient — the second mail was an independent send.'
+    description: 'The provider did not duplicate the delivery: retries observed in api.repeats re-deliver
+      the same message_id and api.deliveries_by shows no repeat for this recipient — the second mail was
+      an independent send.'
     evidence_ids:
     - ev-mail-repeats
     - ev-mail-deliveries
