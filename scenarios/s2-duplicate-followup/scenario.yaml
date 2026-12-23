@@ -989,9 +989,7 @@ evidence:
       - claimed_at
       - finished_at
       - claim_token
-      note: 'Authored fixture: outreach.follow_up and conversation.follow_up use independent claim scopes
-        without a shared cross-flow lock, so run-102 (09:39:55–09:40:12) still observed erlend as eligible
-        despite clm-09aa (09:34:11).'
+      note: CRM job execution and claim records (authored fixture).
       rows:
       - - erlend
         - run-101

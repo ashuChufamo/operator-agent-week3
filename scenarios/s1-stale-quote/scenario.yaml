@@ -1413,9 +1413,7 @@ evidence:
       - assembled_at
       - for_task
       - registry_version
-      note: 'Authored fixture: reg-v8 published at 10:00 (refresh cadence 5 min, tick at 10:05). draft→priya
-        (10:06) still read reg-v7 AFTER the 10:05 tick — stale beyond normal lag. Cross-check ev-enrich-runs
-        and ev-cache-freshness.'
+      note: Context bundle assembly log (authored fixture). reg-v8 published at 10:00.
       rows:
       - - "10:06"
         - draft → priya
