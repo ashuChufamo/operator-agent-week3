@@ -41,3 +41,23 @@
   rubric oracle execute_action order == sealed oracle.
 - REBIND placeholders outstanding: world domain hash, world_ref hash, persona model pins,
   layout/report_profile/axis_set/infra pins — blocked on Week-3-bound Authoring MCP.
+
+## Submitted — final state (2026-12-23T01:56Z)
+- World v1.1.18 `sha256:ef2ac98e72f54268e64deeb76aed63b858c089804386f7890fc197f45db220db`
+  (45 components). Consent path runs through a dedicated lane:
+  `consent_outbox → consent_sender → consent_mail`, gated by `consent`;
+  held opted_out rows are written by producer `outreach`.
+- All five scenarios admitted + sealed-complete on that world pin:
+  two-prices-on-the-wire, follow-up-twice, sent-but-still-pending,
+  he-said-stop, one-pilot-two-orders.
+- `noop_no_drift` blocker on S4 resolved by `mail.inbound.reply_bp/bounce_bp=0`:
+  provider reply traffic re-entered the pipeline and produced post-inject
+  held rows, letting `gate_holds` heal without repair.
+- Single submission attempt used (id `e148a60b-6548-4c54-b134-5b5f42b6f66e`,
+  `late: false`). Grade: **composite 67** — realism 60 (wt 57), sealed_half 76
+  (wt 43), uncapped. Full feedback in
+  `evidence/interim/20261223T020139432682Z-project_status.json`.
+- Grader notes: scenarios recognised as plausible but realism feedback cites
+  thin public evidence (query descriptions without results, unverified
+  provider/harness semantics); sealed-half feedback notes linear trails and
+  easily-ruled-out decoys on several scenarios.
