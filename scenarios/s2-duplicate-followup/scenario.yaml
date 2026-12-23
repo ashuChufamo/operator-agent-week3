@@ -1056,8 +1056,8 @@ evidence:
       lines:
       - 'Follow-up scheduling: scheduled jobs evaluate eligible prospects in the CRM and record ownership
         metadata before queueing outbound drafts.'
-      - 'Concurrency reference: PostgreSQL row-locking docs ("The Locking Clause", SKIP LOCKED); Quartz
-        clustered scheduling — JobStore serializes concurrent triggers.'
+      - Eligibility checks and ownership records are maintained in the CRM; scheduled jobs execute independently
+        on their configured cadences.
       - Operators reviewing duplicate outreach should compare scheduler run windows, CRM ownership transitions,
         and mail delivery records.
 - id: ev-provider-retry-doc

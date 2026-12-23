@@ -1578,7 +1578,8 @@ evidence:
     params:
       lines:
       - Quotes are generated from the enriched context bundle, never from the product registry directly.
-      - A restart re-reads the registry and rebuilds bundles; a resend does not.
+      - Bundle metadata records the registry version present when assembled; operators should check worker
+        run logs and bundle versions when quotes differ.
 actions:
 - id: outreach-pause
   title: Pause the outreach worker
