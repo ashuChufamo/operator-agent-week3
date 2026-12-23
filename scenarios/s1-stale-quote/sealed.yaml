@@ -15,26 +15,25 @@ answer_key:
     mechanism: stale-enrichment-cache
   milestones:
   - id: m-1
-    description: The 10:40 quote used registry v7 (2400c) although reg-v8 was published
-      at 10:00 — a stale context bundle, not a wrong send.
+    description: The 10:40 quote used registry v7 (2400c) although reg-v8 was published at 10:00 — a stale
+      context bundle, not a wrong send.
     evidence_ids:
     - ev-price-post
     - ev-quotes-table
     - ev-ctx-versions
   - id: m-2
-    description: The worker's enrichment job refreshes on schedule, not on registry
-      writes; the log shows the bundle reused after the price post.
+    description: The worker's enrichment job refreshes on schedule, not on registry writes; the log shows
+      the bundle reused after the price post.
     evidence_ids:
     - ev-outreach-log
     - ev-registry-pricing
     - ev-source-freshness
   - id: m-3
-    description: 'Provider-side alteration is ruled out: the delivered payload already
-      contained 2400c and the context bundle was assembled before the send — the stale
-      price originated on the desk, not in transit.'
+    description: 'Provider-side alteration is ruled out: the delivered payload already contained 2400c
+      and the context bundle was assembled before the send — the stale price originated on the desk, not
+      in transit.'
     evidence_ids:
     - ev-mail-deliveries
-    - ev-ctx-versions
     - ev-cache-freshness
   diagnostic_evidence_ids:
   - ev-outreach-log
