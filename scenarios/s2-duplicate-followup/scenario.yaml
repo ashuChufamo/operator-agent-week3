@@ -6,8 +6,8 @@ world_ref:
   version: 1.1.18
   world_hash: sha256:ef2ac98e72f54268e64deeb76aed63b858c089804386f7890fc197f45db220db
 title: Follow-up, twice
-summary: Two overlapping follow_up runs claimed the same prospect inside one window — no atomic claim
-  serialized them — producing two distinct sends six minutes apart.
+summary: A warm prospect received two separate follow-up emails six minutes apart from the outbound sales
+  desk.
 instruction_md: |
   You are on call for the operator desk at Verified Delivery Inc.. It is **10:30**.
 

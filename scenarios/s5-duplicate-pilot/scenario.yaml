@@ -6,8 +6,8 @@ world_ref:
   version: 1.1.18
   world_hash: sha256:ef2ac98e72f54268e64deeb76aed63b858c089804386f7890fc197f45db220db
 title: One pilot, two orders
-summary: One approval event redelivered after an ack timeout was consumed twice; the consumer minted a
-  fresh request id per consume, so two open orders exist for one pilot.
+summary: One signed Meridian pilot approval resulted in two open orders in the delivery harness while
+  harness health checks remained green.
 instruction_md: |
   You are on call for the operator desk at Verified Delivery Inc.. It is **11:00**.
 
