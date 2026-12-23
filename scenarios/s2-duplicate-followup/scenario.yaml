@@ -989,8 +989,9 @@ evidence:
       - claimed_at
       - finished_at
       - claim_token
-      note: Two independently scheduled flows overlapped between 09:39:55 and 09:40:12 and both observed
-        erlend as eligible.
+      note: 'Authored fixture: outreach.follow_up and conversation.follow_up use independent claim scopes
+        without a shared cross-flow lock, so run-102 (09:39:55–09:40:12) still observed erlend as eligible
+        despite clm-09aa (09:34:11).'
       rows:
       - - erlend
         - run-101

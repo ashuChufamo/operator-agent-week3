@@ -1413,11 +1413,11 @@ evidence:
       - assembled_at
       - for_task
       - registry_version
-      note: reg-v8 was published at 10:00 by the owner post. Refresh cadence is every 5 min (next tick
-        10:05). draft→priya (10:04) read reg-v7 before the scheduled refresh; reply→sara (10:09) read
-        reg-v8 after refresh. Cross-check ev-enrich-runs and ev-cache-freshness.
+      note: 'Authored fixture: reg-v8 published at 10:00 (refresh cadence 5 min, tick at 10:05). draft→priya
+        (10:06) still read reg-v7 AFTER the 10:05 tick — stale beyond normal lag. Cross-check ev-enrich-runs
+        and ev-cache-freshness.'
       rows:
-      - - "10:04"
+      - - "10:06"
         - draft → priya
         - reg-v7 (2400c)
       - - "10:09"
