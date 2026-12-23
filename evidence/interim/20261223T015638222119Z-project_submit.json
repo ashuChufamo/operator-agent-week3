@@ -1,0 +1,14 @@
+{
+  "tool": "project_submit",
+  "at_utc": "20261223T015638222119Z",
+  "request_sha256": "4851ffe842bbe04611bd034dbde866057d12b39eaad38f1953d57d7e58d9fd1b",
+  "response": {
+    "content": [
+      {
+        "text": "{\"attempt\": 1, \"checklist\": [{\"check\": \"world.compiles\", \"detail\": \"the newest version compiles\", \"ok\": true}, {\"check\": \"world.in_domain\", \"detail\": \"in software\", \"ok\": true}, {\"check\": \"world.owners_on_every_node\", \"detail\": \"every component names an owner\", \"ok\": true}, {\"check\": \"world.has_observability\", \"detail\": \"observed through traces\", \"ok\": true}, {\"check\": \"world.min_components\", \"detail\": \"45 of 15 components\", \"ok\": true}, {\"check\": \"scenarios.min_admitted\", \"detail\": \"5 of 3 admitted\", \"ok\": true}, {\"check\": \"scenarios.sealed_complete\", \"detail\": \"5 sealed halves complete\", \"ok\": true}], \"id\": \"e148a60b-6548-4c54-b134-5b5f42b6f66e\", \"late\": false, \"note\": \"Approved first interim submission: five admitted diagnostic scenarios. No second submission or interview is authorized.\", \"scenarios\": [{\"admitted\": true, \"hash\": \"sha256:c2d242f0d57e10772d723d72fd50a4e198f2a6d8564ed8634e1669b3863317bb\", \"id\": \"chufamoashenafi-follow-up-twice\"}, {\"admitted\": true, \"hash\": \"sha256:3fb11ae6c7e679d882322927446629129502bfe1cfbf5df5b5236d4f504efd84\", \"id\": \"chufamoashenafi-he-said-stop\"}, {\"admitted\": true, \"hash\": \"sha256:ad9771e7309643fcf993691521f5eee26cfce90cd303fdca9c3c71c289265894\", \"id\": \"chufamoashenafi-one-pilot-two-orders\"}, {\"admitted\": true, \"hash\": \"sha256:16db063e0366d9a3790689a2023aa536e77abe281b6b90dc514e76c5512e3ca9\", \"id\": \"chufamoashenafi-sent-but-still-pending\"}, {\"admitted\": true, \"hash\": \"sha256:c9e6f7db368f7ec80971f3fb3cd5319dd41e1ddf27fad8f9a9ca60c06cdf54c1\", \"id\": \"chufamoashenafi-two-prices-on-the-wire\"}], \"submitted_at\": \"2026-12-23T01:56:38.738103+00:00\", \"trigger\": \"submitted\", \"world_hash\": \"sha256:ef2ac98e72f54268e64deeb76aed63b858c089804386f7890fc197f45db220db\", \"world_id\": \"software/chufamoashenafi-operator-market\"}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  }
+}

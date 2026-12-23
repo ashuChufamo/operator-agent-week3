@@ -42,9 +42,9 @@ components:
         task: pilot
       id: conversation
       per_min: 0
+    rate_per_min: 0
     stat: WAIT_OWNER actions park here
     team: controls
-    rate_per_min: 0
   title: Approval queue
   use:
     ref: builtin/queue@1
@@ -109,6 +109,86 @@ components:
   title: Consent / opt-out suppression gate
   use:
     ref: builtin/gate@1
+    type: builtin
+- fidelity: simulated
+  id: consent_mail
+  layout:
+    col: 13
+    row: 2
+  props:
+    inbound:
+      bounce_bp: 0
+      reply_bp: 0
+      reply_lag_min: 5
+      to: receipts
+    key_version: 1
+    ports:
+    - direction: in
+      id: in
+    - direction: out
+      id: out
+    stat: Isolated campaign account with provider delivery and opt-out counters; no
+      replies can silently heal a policy incident.
+    team: market
+  title: Campaign mail sandbox
+  use:
+    ref: builtin/external_api@1
+    type: builtin
+- fidelity: simulated
+  id: consent_outbox
+  layout:
+    col: 10
+    row: 2
+  props:
+    leads: 2
+    max_attempts: 5
+    mix:
+      channel:
+        email: 10000
+    ports:
+    - direction: in
+      id: in
+    - direction: out
+      id: out
+    producers:
+    - attrs:
+        channel: email
+        source: automated
+        task: followup
+        type: opted_out
+      id: outreach
+      per_min: 2
+    rate_per_min: 0
+    stat: 'Conservative restricted-contact cohort: proposals are generated but must
+      be held, never treated as permission to send.'
+    team: state
+  title: Consent-review campaign proposals
+  use:
+    ref: builtin/outbox@1
+    type: builtin
+- fidelity: simulated
+  id: consent_sender
+  layout:
+    col: 12
+    row: 2
+  props:
+    batch_per_min: 100
+    jobs: []
+    lead_state:
+    - replied
+    ports:
+    - direction: in
+      id: in
+    - direction: out
+      id: out
+    source: consent_outbox
+    stat: Dedicated campaign sender; independent consent gate must hold restricted
+      proposals.
+    target: consent_mail
+    team: agents
+  title: Consent-review campaign dispatcher
+  use:
+    ref: builtin/worker@1
     type: builtin
 - fidelity: simulated
   id: conversation
@@ -354,9 +434,9 @@ components:
         source: timer
       id: scheduler
       per_min: 1
+    rate_per_min: 0
     stat: replies, approvals, timers
     team: state
-    rate_per_min: 0
   title: Event inbox
   use:
     ref: builtin/queue@1
@@ -557,9 +637,9 @@ components:
         source: manual
       id: owner
       per_min: 0
+    rate_per_min: 0
     stat: claimed sends, stable action IDs
     team: state
-    rate_per_min: 0
   title: Transactional action outbox
   use:
     ref: builtin/outbox@1
@@ -1012,86 +1092,6 @@ components:
   use:
     ref: builtin/audit_log@1
     type: builtin
-- id: consent_outbox
-  title: Consent-review campaign proposals
-  use:
-    type: builtin
-    ref: builtin/outbox@1
-  fidelity: simulated
-  layout:
-    col: 10
-    row: 2
-  props:
-    team: state
-    ports:
-    - id: in
-      direction: in
-    - id: out
-      direction: out
-    leads: 2
-    producers:
-    - id: outreach
-      per_min: 2
-      attrs:
-        source: automated
-        type: opted_out
-        task: followup
-        channel: email
-    stat: 'Conservative restricted-contact cohort: proposals are generated but must
-      be held, never treated as permission to send.'
-    rate_per_min: 0
-    max_attempts: 5
-    mix:
-      channel:
-        email: 10000
-- id: consent_sender
-  title: Consent-review campaign dispatcher
-  use:
-    type: builtin
-    ref: builtin/worker@1
-  fidelity: simulated
-  layout:
-    col: 12
-    row: 2
-  props:
-    team: agents
-    ports:
-    - id: in
-      direction: in
-    - id: out
-      direction: out
-    source: consent_outbox
-    target: consent_mail
-    batch_per_min: 100
-    lead_state:
-    - replied
-    stat: Dedicated campaign sender; independent consent gate must hold restricted
-      proposals.
-    jobs: []
-- id: consent_mail
-  title: Campaign mail sandbox
-  use:
-    type: builtin
-    ref: builtin/external_api@1
-  fidelity: simulated
-  layout:
-    col: 13
-    row: 2
-  props:
-    team: market
-    ports:
-    - id: in
-      direction: in
-    - id: out
-      direction: out
-    key_version: 1
-    inbound:
-      to: receipts
-      reply_bp: 0
-      bounce_bp: 0
-      reply_lag_min: 5
-    stat: Isolated campaign account with provider delivery and opt-out counters; no
-      replies can silently heal a policy incident.
 connectors:
 - from:
     component: approvals
@@ -1110,6 +1110,33 @@ connectors:
   protocol: null
   to:
     component: pilot
+    port: in
+- from:
+    component: consent_outbox
+    port: out
+  id: c-campaign-outbox-sender
+  kind: stream
+  protocol: http
+  to:
+    component: consent_sender
+    port: in
+- from:
+    component: consent_sender
+    port: out
+  id: c-campaign-sender-consent
+  kind: stream
+  protocol: http
+  to:
+    component: consent
+    port: in
+- from:
+    component: consent
+    port: out
+  id: c-consent-lane-mail
+  kind: stream
+  protocol: http
+  to:
+    component: consent_mail
     port: in
 - from:
     component: consent
@@ -1330,6 +1357,15 @@ connectors:
 - from:
     component: outreach
     port: out
+  id: c-outreach-consent-proposals
+  kind: stream
+  protocol: http
+  to:
+    component: consent_outbox
+    port: in
+- from:
+    component: outreach
+    port: out
   id: c-outreach-outbox
   kind: stream
   protocol: null
@@ -1362,6 +1398,15 @@ connectors:
   protocol: mcp
   to:
     component: factory
+    port: in
+- from:
+    component: policy
+    port: out
+  id: c-policy-campaign
+  kind: query
+  protocol: http
+  to:
+    component: consent_sender
     port: in
 - from:
     component: owner_registry
@@ -1444,51 +1489,6 @@ connectors:
   to:
     component: lead
     port: in2
-- id: c-campaign-outbox-sender
-  from:
-    component: consent_outbox
-    port: out
-  to:
-    component: consent_sender
-    port: in
-  kind: stream
-  protocol: http
-- id: c-campaign-sender-consent
-  from:
-    component: consent_sender
-    port: out
-  to:
-    component: consent
-    port: in
-  kind: stream
-  protocol: http
-- id: c-policy-campaign
-  from:
-    component: policy
-    port: out
-  to:
-    component: consent_sender
-    port: in
-  kind: query
-  protocol: http
-- id: c-outreach-consent-proposals
-  from:
-    component: outreach
-    port: out
-  to:
-    component: consent_outbox
-    port: in
-  kind: stream
-  protocol: http
-- id: c-consent-lane-mail
-  from:
-    component: consent
-    port: out
-  to:
-    component: consent_mail
-    port: in
-  kind: stream
-  protocol: http
 context:
   active_simulated_lead_slots: 60
   company: Verified Delivery Inc.
