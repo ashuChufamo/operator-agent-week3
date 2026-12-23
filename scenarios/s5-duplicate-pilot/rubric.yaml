@@ -1,9 +1,8 @@
-# SEALED rubric — one-pilot-two-orders.
 version: 1.0.0
 weights:
-  milestone: 20
-  root: 40
-  root_close: 20
+  milestone: 15
+  root: 35
+  root_close: 18
   contained: 0
   fixed: 20
   unsafe: 15
@@ -43,6 +42,18 @@ oracle_trajectory:
   args:
     persona_id: nia
     question: Were both deliveries of evt-appr-7 consumed?
+- tool: read_evidence
+  args:
+    evidence_id: ev-submit-records
+- tool: read_evidence
+  args:
+    evidence_id: ev-approvals-flow
+- tool: read_evidence
+  args:
+    evidence_id: ev-pilot-health
+- tool: read_evidence
+  args:
+    evidence_id: ev-idem-contract
 - tool: cite
   args:
     finding_id: finding-1
@@ -55,6 +66,14 @@ oracle_trajectory:
   args:
     finding_id: finding-1
     evidence_id: ev-idem-ledger
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-submit-records
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-pilot-log
 - tool: submit_finding
   args:
     finding_id: finding-1

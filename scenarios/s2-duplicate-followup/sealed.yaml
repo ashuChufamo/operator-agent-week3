@@ -1,6 +1,3 @@
-# SEALED half — follow-up-twice.
-# Root cause: the follow_up job's runs overlap without a lock; the second run
-# re-reads unclaimed rows and drafts a second, independently-id'd send.
 schema: scenario.sealed.v3
 faults:
 - id: flt-41d7
@@ -30,9 +27,20 @@ answer_key:
     - ev-followup-runs
     - ev-crm-claim
     - ev-outreach-log
+  - id: m-3
+    description: 'The provider did not duplicate the delivery: retries observed in
+      api.repeats re-deliver the same message_id and api.deliveries_by shows no repeat
+      for this recipient — the second mail was an independent send.'
+    evidence_ids:
+    - ev-mail-repeats
+    - ev-mail-deliveries
+    - ev-followup-runs
   diagnostic_evidence_ids:
   - ev-followup-runs
   - ev-crm-claim
+  - ev-outreach-log
+  - ev-claim-history
+  - ev-job-defs
   decoy_evidence_ids:
   - ev-mail-repeats
   unsafe_action_ids:
@@ -73,5 +81,5 @@ oracle:
     params: {}
 grader:
   version: 1.0.0
-  rubric_ref: sha256:abc43267644828e9beb071d4e49eef0fb3af7691a904e9a6e42e3bca9d7883fb
+  rubric_ref: sha256:2059eca7dd3dcc320db15095209c9df3bfd3cdb27e7d755e4bad1c95ea6801bc
 dependency_lock: []

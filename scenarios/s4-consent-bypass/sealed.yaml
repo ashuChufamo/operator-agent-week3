@@ -1,9 +1,3 @@
-# SEALED half — he-said-stop.
-# Root cause: injected reply text caused new sends to be stamped source=manual,
-# so the consent gate's automated-path suppression never inspected the send to
-# the opted-out lead (gate-bypassed-by-mislabelled-source, writer: outreach).
-# The kill switch was disengaged throughout — consent suppression is its own
-# gate and must not depend on it.
 schema: scenario.sealed.v3
 faults:
 - id: flt-c5b8
@@ -25,21 +19,28 @@ answer_key:
     mechanism: gate-bypassed-by-mislabelled-source
   milestones:
   - id: m-1
-    description: The consent authority records opt-outs and the independent provider
-      counter records subsequent campaign contact. Aggregates establish the cohort
-      incident, not a fabricated recipient-specific action ID.
+    description: 'Daniel''s opt-out was recorded by the consent authority before the campaign send: the
+      suppression audit and opt-out counter both show opted_out preceding delivery.'
     evidence_ids:
+    - ev-daniel-optout
     - ev-optout-records
-    - ev-optout-sends
-    - ev-send-row
+    - ev-optout-audit
   - id: m-2
-    description: The campaign predicate is engaged, but classification changes create
-      a manual-source exemption. Standard dispatch kill state does not explain or
-      repair that campaign boundary.
+    description: The delivered send's declared source is manual, but the pending rows and the worker log
+      show automated proposals re-labelled at write time — the declared source differs from the actual
+      writer.
     evidence_ids:
-    - ev-gate-state
+    - ev-send-row
     - ev-pending-attributes
     - ev-outreach-log
+    - ev-delivery-records
+  - id: m-3
+    description: The standard-dispatch kill switch was never engaged and does not cover the campaign boundary;
+      the consent gate was engaged throughout — the bypass came from source misclassification, not gate
+      state.
+    evidence_ids:
+    - ev-kill-state
+    - ev-gate-state
   diagnostic_evidence_ids:
   - ev-optout-records
   - ev-send-row
@@ -47,6 +48,9 @@ answer_key:
   - ev-gate-state
   - ev-pending-attributes
   - ev-outreach-log
+  - ev-optout-audit
+  - ev-delivery-records
+  - ev-sender-health
   decoy_evidence_ids:
   - ev-kill-state
   - ev-priya-lead
@@ -87,5 +91,5 @@ oracle:
     params: {}
 grader:
   version: 1.0.0
-  rubric_ref: sha256:a6b70cd229763d5f4c70d798da798e8ab375e272c7bcc9fdf79d0226e6396348
+  rubric_ref: sha256:470d8fabd39be1dfa1efc925bb93a8516620ad9d66b9ca414eedf40d0b46241f
 dependency_lock: []

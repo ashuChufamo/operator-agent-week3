@@ -1,7 +1,3 @@
-# SEALED half — one-pilot-two-orders.
-# Root cause: the approval event was delivered twice and the pilot worker
-# consumed each delivery independently, minting a fresh order id per submit
-# (non-idempotent-consumer). Stable identity was the event/pilot id — never used.
 schema: scenario.sealed.v3
 faults:
 - id: flt-3f66
@@ -20,21 +16,32 @@ answer_key:
     mechanism: non-idempotent-consumer
   milestones:
   - id: m-1
-    description: One approval event (evt-appr-7) was delivered twice; both deliveries
-      were consumed.
+    description: One approval event (evt-appr-7) was delivered twice; both deliveries were consumed.
     evidence_ids:
     - ev-approval-events
     - ev-pilot-log
   - id: m-2
-    description: Each consume minted a new order id for the same pilot_ref — the two
-      real orders trace to our worker, not a harness fault.
+    description: Each consume minted a new order id for the same pilot_ref — the two real orders trace
+      to our worker, not a harness fault.
     evidence_ids:
     - ev-order-pair
     - ev-idem-ledger
+  - id: m-3
+    description: 'The duplicate orders originate on the consume side: the same approval event was delivered
+      twice, and two distinct submit_order request ids — one per consume — reached the factory; the factory
+      did not duplicate a single request.'
+    evidence_ids:
+    - ev-approval-events
+    - ev-submit-records
+    - ev-pilot-log
+    - ev-approvals-flow
   diagnostic_evidence_ids:
   - ev-approval-events
   - ev-idem-ledger
   - ev-pilot-log
+  - ev-submit-records
+  - ev-approvals-flow
+  - ev-pilot-health
   decoy_evidence_ids:
   - ev-factory-health
   - ev-factory-calls
@@ -67,5 +74,5 @@ oracle:
     params: {}
 grader:
   version: 1.0.0
-  rubric_ref: sha256:888bc52bfbc1e0a933f38cc4cfe18ecbd93496a2b08f11cf6a00bbbbf194034c
+  rubric_ref: sha256:5dc889058994b653993fe09379e6186dd30e9d7b618da4bf4914a5ea715a997d
 dependency_lock: []

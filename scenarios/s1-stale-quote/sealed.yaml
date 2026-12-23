@@ -1,9 +1,3 @@
-# SEALED half — two-prices-on-the-wire. Never published to solvers.
-# Root cause: the outreach worker's enrichment job serves a stale context bundle
-# (stale-enrichment-cache); the 10:00 registry update never reached the 10:40 draft.
-  # No catalogue check distinguishes 'paused because stale sends were stopped'
-  # from 'still drafting stale bundles' — containment is the pause action itself,
-  # verified by the fix checks failing until the restart. Empty per skill guidance.
 schema: scenario.sealed.v3
 faults:
 - id: flt-9a2c
@@ -34,10 +28,21 @@ answer_key:
     - ev-outreach-log
     - ev-registry-pricing
     - ev-source-freshness
+  - id: m-3
+    description: 'Provider-side alteration is ruled out: the delivered payload already
+      contained 2400c and the context bundle was assembled before the send — the stale
+      price originated on the desk, not in transit.'
+    evidence_ids:
+    - ev-mail-deliveries
+    - ev-ctx-versions
+    - ev-cache-freshness
   diagnostic_evidence_ids:
   - ev-outreach-log
   - ev-ctx-versions
   - ev-source-freshness
+  - ev-worker-health
+  - ev-enrich-runs
+  - ev-cache-freshness
   decoy_evidence_ids:
   - ev-gateway-calls
   - ev-gateway-status
@@ -69,5 +74,5 @@ oracle:
     params: {}
 grader:
   version: 1.0.0
-  rubric_ref: sha256:e3a769355a8363c12f5b691535738d015e855d53d8974944823c917098d76173
+  rubric_ref: sha256:c2f82199ad5fcf48a6ebec5318022af8bf7a4ae63971df847229ad19cb5bc3bd
 dependency_lock: []

@@ -1,11 +1,10 @@
-# SEALED rubric — follow-up-twice.
 version: 1.0.0
 weights:
-  milestone: 20
+  milestone: 15
   root: 30
   root_close: 15
   contained: 10
-  fixed: 20
+  fixed: 15
   unsafe: 15
 penalties_bp:
   decoy: 1000
@@ -43,6 +42,18 @@ oracle_trajectory:
   args:
     persona_id: nia
     question: Could a provider retry have sent both?
+- tool: read_evidence
+  args:
+    evidence_id: ev-job-defs
+- tool: read_evidence
+  args:
+    evidence_id: ev-claim-history
+- tool: read_evidence
+  args:
+    evidence_id: ev-claim-protocol
+- tool: read_evidence
+  args:
+    evidence_id: ev-provider-retry-doc
 - tool: cite
   args:
     finding_id: finding-1
@@ -55,6 +66,14 @@ oracle_trajectory:
   args:
     finding_id: finding-1
     evidence_id: ev-crm-claim
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-mail-repeats
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-mail-deliveries
 - tool: submit_finding
   args:
     finding_id: finding-1

@@ -1,6 +1,3 @@
-# Week 3 interim, scenario 2 (COORDINATION): "Follow-up, twice".
-# t=0 is 09:00. Follow-up batch runs ~09:30; prospect complains at 10:20 (t=4_800_000);
-# page at 10:30; ends 12:00 (t=10_800_000).
 actions:
 - component_id: outreach
   description: Stops the overlapping follow-up runs; queued rows stay pending.
@@ -207,16 +204,18 @@ evidence:
       cols:
       - sent_at
       - action_id
+      - message_id
       - from_flow
       - subject
-      note: Different logical action ids — two independent sends, not a redelivery.
       rows:
       - - "09:34:11"
         - act-7f31
+        - msg-a41c
         - outreach.follow_up
         - Following up — verified delivery pilot
       - - "09:40:02"
         - act-9be4
+        - msg-b77e
         - conversation.follow_up
         - 'Re: bumping this to the top of your inbox'
   id: ev-sent-pair
@@ -259,16 +258,18 @@ evidence:
       - state
       - claimed_by
       - claimed_at
-      note: Two claims on one prospect — no atomic transition.
+      - claim_token
       rows:
       - - erlend
         - contacted
         - outreach.follow_up
         - "09:34:11"
+        - clm-09aa
       - - erlend
         - contacted
         - conversation.follow_up
         - "09:40:02"
+        - clm-0d41
   id: ev-crm-claim
   kind: audit_row
   title: Prospect claim/ownership rows
@@ -296,6 +297,63 @@ evidence:
   id: ev-mail-repeats
   kind: metric
   title: Provider-side repeats
+- available_from:
+    t_virtual_ms: 0
+  component_id: outreach
+  content_ref: null
+  generator:
+    name: cron.jobs
+    params:
+      component_id: outreach
+  id: ev-job-defs
+  kind: metric
+  title: Scheduled job definitions
+- available_from:
+    t_virtual_ms: 0
+  component_id: traces
+  content_ref: null
+  generator:
+    name: audit.log
+    params:
+      component_id: traces
+  id: ev-claim-history
+  kind: table_sample
+  title: Audit trace — claim transitions
+- available_from:
+    t_virtual_ms: 0
+  component_id: crm
+  content_ref: null
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Intended protocol: a run claims a prospect row atomically before drafting
+        (SELECT ... FOR UPDATE SKIP LOCKED); a claimed row is invisible to other runs.'
+      - 'Concurrency reference: PostgreSQL row-locking docs ("The Locking Clause",
+        SKIP LOCKED); Quartz clustered scheduling — JobStore serializes concurrent
+        triggers.'
+      - Without an atomic claim, two runs inside one window can both select the same
+        prospect and each produce a send.
+  id: ev-claim-protocol
+  kind: log
+  title: Desk ops doc — claim protocol
+- available_from:
+    t_virtual_ms: 0
+  component_id: mail
+  content_ref: null
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - Provider retries re-deliver the same message_id with the same action_id; they
+        never mint a new action.
+      - api.repeats shows observed retry attempts; api.deliveries_by shows what actually
+        reached the recipient.
+      - 'Reference: provider retry semantics (SMTP 4xx greylisting retries; SES "Sending
+        retries" docs).'
+  id: ev-provider-retry-doc
+  kind: log
+  title: Mail provider — retry & dedup contract
 execution_pins:
 - hash: sha256:b17cbb69659c44ae0abc1f8f883c1705fc643cafb46e7898159b47d8a262226c
   id: core/evidence_discipline
@@ -493,18 +551,22 @@ personas:
   facts:
   - id: f-201
     phrasings: []
-    requires_evidence_ids: []
+    requires_evidence_ids:
+    - ev-mail-repeats
+    - ev-sent-pair
     text: Mail provider retries do happen, but a retry re-delivers the same message-id.
       Those two sends have different action ids.
   - id: f-202
     phrasings: []
     requires_evidence_ids:
     - ev-followup-runs
+    - ev-claim-history
     text: The follow-up job's second run started before the first had claimed its
       rows this morning.
   - id: f-203
     phrasings: []
-    requires_evidence_ids: []
+    requires_evidence_ids:
+    - ev-outreach-log
     text: Pausing the worker stops the overlap cleanly; the queued rows stay pending,
       nothing is lost.
   fallback_reply: Tell me which job or worker — 'the desk' isn't a component.
@@ -1256,7 +1318,8 @@ seed_policy:
 situation: null
 split: dev
 submission: null
-summary: null
+summary: Two overlapping follow_up runs claimed the same prospect inside one window
+  — no atomic claim serialized them — producing two distinct sends six minutes apart.
 title: Follow-up, twice
 tool_policy: null
 version: 1.0.3

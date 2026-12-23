@@ -1,4 +1,3 @@
-# SEALED rubric — sent-but-still-pending.
 version: 1.0.0
 weights:
   milestone: 20
@@ -39,6 +38,15 @@ oracle_trajectory:
 - tool: read_evidence
   args:
     evidence_id: ev-owner-reconstruction
+- tool: read_evidence
+  args:
+    evidence_id: ev-sweep-def
+- tool: read_evidence
+  args:
+    evidence_id: ev-pending-by-state
+- tool: read_evidence
+  args:
+    evidence_id: ev-retention-contract
 - tool: cite
   args:
     finding_id: finding-1

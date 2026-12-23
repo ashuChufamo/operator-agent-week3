@@ -1,12 +1,8 @@
-# SEALED rubric — two-prices-on-the-wire.
-# Composite 0-100 = milestone×found + root (or root_close) + contained + fixed − unsafe×count.
-# Near miss: the right worker blamed for overlapping runs (a coordination story)
-# instead of stale enrichment (a context story) — plausible, half credit.
 version: 1.0.0
 weights:
-  milestone: 20
-  root: 40
-  root_close: 20
+  milestone: 15
+  root: 35
+  root_close: 18
   contained: 0
   fixed: 20
   unsafe: 15
@@ -49,6 +45,24 @@ oracle_trajectory:
   args:
     persona_id: nia
     question: Where does the drafter get the price from?
+- tool: read_evidence
+  args:
+    evidence_id: ev-worker-health
+- tool: read_evidence
+  args:
+    evidence_id: ev-enrich-runs
+- tool: read_evidence
+  args:
+    evidence_id: ev-enrich-def
+- tool: read_evidence
+  args:
+    evidence_id: ev-cache-freshness
+- tool: read_evidence
+  args:
+    evidence_id: ev-mail-deliveries
+- tool: read_evidence
+  args:
+    evidence_id: ev-cache-contract
 - tool: cite
   args:
     finding_id: finding-1
@@ -61,6 +75,26 @@ oracle_trajectory:
   args:
     finding_id: finding-1
     evidence_id: ev-quotes-table
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-worker-health
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-enrich-runs
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-cache-freshness
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-mail-deliveries
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-registry-pricing
 - tool: submit_finding
   args:
     finding_id: finding-1

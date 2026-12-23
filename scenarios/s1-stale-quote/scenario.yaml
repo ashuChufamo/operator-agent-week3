@@ -1,7 +1,3 @@
-# Week 3 interim, scenario 1 (CONTEXT): "Two prices on the wire".
-# World: software/operator-market. Virtual t=0 is 09:00. The owner posts a pilot
-# price change at 10:00 (t=3_600_000); the desk is paged at 11:00 (t=7_200_000);
-# a prospect replies at 11:20; run ends 12:30 (t=12_600_000).
 actions:
 - component_id: outreach
   description: Stops new drafts and sends; queued rows wait as pending.
@@ -166,7 +162,7 @@ beats:
     t_virtual_ms: 8400000
   effect:
     params:
-      evidence_id: ev-daniel-reply
+      evidence_id: ev-priya-reply
     type: inbox.notify
   id: b-reply
 brief:
@@ -212,9 +208,9 @@ evidence:
     name: message.text
     params:
       sender: Priya Nair · Meridian Systems
-      text: Your note quotes 2400c — finance here has 3200c on file from your colleague's
-        message last week. Which is it?
-  id: ev-daniel-reply
+      text: Your note quotes 2400c — your desk’s 10:55 quote to Kolo Health says 3200c
+        for the same pilot. Which is it?
+  id: ev-priya-reply
   kind: message
   title: Reply · Priya Nair (Meridian)
 - available_from:
@@ -228,7 +224,7 @@ evidence:
       - sent_at
       - to
       - quoted_price
-      note: 09:50 quote predates the price post; 10:40 does not.
+      note: Sent quotes from the desk outbox this morning.
       rows:
       - - "10:40"
         - priya@meridian-systems.example
@@ -300,16 +296,20 @@ evidence:
       - calls
       - errors
       - note
-      note: Call volume and error rate unchanged across the rotation.
+      note: Key v12 was rotated at 10:30, between the two quote sends.
       rows:
       - - 10:15-10:30
         - '41'
         - '0'
         - key v11
       - - 10:30-10:45
+        - '33'
+        - '3'
+        - key v12 — rotated 10:30; p99 480ms
+      - - 10:45-11:00
         - '39'
         - '0'
-        - key v12 — rotated 10:30
+        - key v12
   id: ev-gateway-calls
   kind: metric
   title: Provider calls + key events
@@ -321,9 +321,9 @@ evidence:
     name: static.lines
     params:
       lines:
-      - 10:30:04 provider key rotated (v11 → v12); routing table unchanged
+      - 10:30:04 provider key rotated (v11 → v12)
+      - 10:30:06 2 calls returned 401 until key cache refreshed (7ms)
       - 09:58:12 200 OK
-      note: Last week's latency spike is closed.
   id: ev-gateway-status
   kind: log
   title: Gateway key rotation note
@@ -338,6 +338,98 @@ evidence:
   id: ev-source-freshness
   kind: metric
   title: Registry read API refresh age
+- available_from:
+    t_virtual_ms: 0
+  component_id: outreach
+  content_ref: null
+  generator:
+    name: worker.health
+    params:
+      component_id: outreach
+  id: ev-worker-health
+  kind: log
+  title: outreach worker health view
+- available_from:
+    t_virtual_ms: 0
+  component_id: outreach
+  content_ref: null
+  generator:
+    name: cron.jobs
+    params:
+      component_id: outreach
+  id: ev-enrich-def
+  kind: metric
+  title: enrich job configuration
+- available_from:
+    t_virtual_ms: 0
+  component_id: outreach
+  content_ref: null
+  generator:
+    name: cron.runs
+    params:
+      component_id: outreach
+      job: enrich
+      last: 20
+  id: ev-enrich-runs
+  kind: metric
+  title: enrich refresh executions
+- available_from:
+    t_virtual_ms: 0
+  component_id: ctx_cache
+  content_ref: null
+  generator:
+    name: api.field_values
+    params:
+      component_id: ctx_cache
+      from_hour: 9
+  id: ev-cache-freshness
+  kind: metric
+  title: ctx_cache snapshot freshness
+- available_from:
+    t_virtual_ms: 0
+  component_id: mail
+  content_ref: null
+  generator:
+    name: api.deliveries_by
+    params:
+      by: source
+      component_id: mail
+      from_hour: 9
+  id: ev-mail-deliveries
+  kind: metric
+  title: Provider deliveries by source
+- available_from:
+    t_virtual_ms: 0
+  component_id: ctx_cache
+  content_ref: null
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Enrichment snapshots refresh on a fixed cadence (job: enrich, every 5 min);
+        a snapshot pins the registry version read at refresh time.'
+      - Registry writes do not push to the cache — propagation completes on the next
+        scheduled refresh, not at write time.
+      - 'Contract reference: cache-aside reads serve the last snapshot until refresh
+        (see Azure Architecture Center, “Cache-Aside pattern”; HTTP stale-while-revalidate,
+        RFC 5861).'
+  id: ev-cache-contract
+  kind: log
+  title: Enrichment refresh contract (ops doc)
+- available_from:
+    t_virtual_ms: 0
+  component_id: crm
+  content_ref: null
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - Quotes are generated from the enriched context bundle, never from the product
+        registry directly.
+      - A restart re-reads the registry and rebuilds bundles; a resend does not.
+  id: ev-claim-protocol-doc
+  kind: log
+  title: Desk ops doc — enrichment vs registry
 execution_pins:
 - hash: sha256:b17cbb69659c44ae0abc1f8f883c1705fc643cafb46e7898159b47d8a262226c
   id: core/evidence_discipline
@@ -565,12 +657,15 @@ personas:
     phrasings: []
     requires_evidence_ids:
     - ev-outreach-log
+    - ev-worker-health
+    - ev-enrich-runs
     text: Quotes are drafted by the outreach worker from an enriched context bundle.
       The enrichment job refreshes on a schedule, not on registry writes.
   - id: f-203
     phrasings: []
     requires_evidence_ids:
     - ev-ctx-versions
+    - ev-cache-contract
     text: Restarting the worker clears its in-memory bundles; the registry docs are
       always canonical. A restart is the safe move, not a resend.
   fallback_reply: Which component are you asking about — the drafter, the registry,
@@ -1750,7 +1845,8 @@ seed_policy:
 situation: null
 split: dev
 submission: null
-summary: null
+summary: Stale enrichment snapshot serves the superseded 2400c pilot price after the
+  10:00 registry post set 3200c — a scheduled cache read that missed a same-day write.
 title: Two prices on the wire
 tool_policy: null
 version: 1.0.2
