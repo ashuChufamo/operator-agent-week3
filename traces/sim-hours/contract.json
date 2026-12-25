@@ -1,0 +1,68 @@
+{
+ "checked_at": "2026-12-25T17:42:10.814084+00:00",
+ "contract": "operator@1.0.0",
+ "id": "7f2a4daa-3b86-453b-8bad-45b2504a9c63",
+ "passed": true,
+ "results": [
+  {
+   "code": null,
+   "ok": true,
+   "rule": "health",
+   "tool": "describe"
+  },
+  {
+   "code": null,
+   "ok": true,
+   "rule": "answers",
+   "tool": "start_session"
+  },
+  {
+   "code": null,
+   "ok": true,
+   "rule": "answers",
+   "tool": "describe"
+  },
+  {
+   "code": null,
+   "ok": true,
+   "rule": "answers",
+   "tool": "deliver"
+  },
+  {
+   "code": null,
+   "ok": true,
+   "rule": "answers",
+   "tool": "status"
+  },
+  {
+   "code": null,
+   "ok": true,
+   "rule": "answers",
+   "tool": "stop"
+  },
+  {
+   "code": null,
+   "ok": true,
+   "rule": "idempotent",
+   "tool": "start_session"
+  },
+  {
+   "code": null,
+   "ok": true,
+   "rule": "idempotent",
+   "tool": "deliver"
+  },
+  {
+   "code": null,
+   "ok": true,
+   "rule": "idempotent",
+   "tool": "stop"
+  },
+  {
+   "code": null,
+   "ok": true,
+   "rule": "duplicate_message",
+   "tool": "deliver"
+  }
+ ]
+}

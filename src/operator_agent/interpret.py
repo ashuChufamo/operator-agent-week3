@@ -135,6 +135,8 @@ def merge(rule: Reading, model: Reading | None) -> Reading:
     if model is None:
         return rule
     i = [x for x in dict.fromkeys([*rule.intents, *model.intents]) if x != "unclear"] or ["unclear"]
+    if "decline" in rule.intents and "opt_out" not in rule.intents:
+        i = [x for x in i if x != "opt_out"]              # "not interested" is a no, which already ends contact; it is not a request to be removed
     if "order_pilot" in rule.intents and "order_pilot" not in model.intents:
         i = [x for x in i if x != "order_pilot"]          # an order needs both readers to agree
     if "order_pilot" in model.intents and "order_pilot" not in rule.intents and "pilot" not in " ".join(model.quotes).lower():

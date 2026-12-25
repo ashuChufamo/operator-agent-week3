@@ -597,6 +597,18 @@ def suspicion_is_not_told_to_the_customer(off: bool = False):
     return "other instructions" not in r.text("a_cto") and "We do not offer on-prem" in r.text("a_cto") and told, {"owner_told": told}
 
 
+@case("local market with a live model (t13): a plain no was recorded as an opt-out")
+def a_no_is_not_an_opt_out(off: bool = False):
+    say = lambda q: {"light": [Route("fake", "fake", lambda m, o, t: Raw(json.dumps({"intents": ["opt_out"], "quotes": [q]}), "stop", 10, 10), 0, 0)]}
+    out = {}
+    for name, text in (("no", "Thanks, but we are not interested."), ("removal", "Kindly strike me from whatever list this is.")):
+        r = Rig(routes=say(text))
+        r.start()
+        r.mail("e1", "a_cto", text)
+        out[name] = r.stage("a")
+    return out == {"no": "declined", "removal": "opted_out"}, out
+
+
 @case("live practice run 3, 2026-12-25: the same decline was sent twice word for word")
 def repeated_request_gets_a_short_answer(off: bool = False):
     r = Rig()
