@@ -37,6 +37,8 @@ class ContextBuilder:
 
     def build(self, run: str, agent: AgentEntry, lead: str | None, person: str | None, inbound: str = "") -> tuple[list[tuple[str, str]], dict[str, int]]:
         blocks, sizes = [], {}
+        if any(b.source == "memory" for b in agent.context) and "prospect" not in agent.memory_read:
+            raise PermissionError(f"{agent.id} may not read prospect memory")
         for b in agent.context:
             text = getattr(self, f"_{b.source}")(run, lead, person, inbound, b.budget_tokens)
             if est_tokens(text) > b.budget_tokens:

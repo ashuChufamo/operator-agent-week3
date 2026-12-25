@@ -27,6 +27,7 @@ OWNER_TOPICS: dict[str, tuple[str, str]] = {
 GATES = ("pilot_approval", "capacity", "size")       # answers that can forbid an order or a call are fetched before replies
 ASKS_APPROVAL = re.compile(r"(needs?|requires?|wait for|without|get|ask for|must have)\b.{0,40}(approval|sign-?off|permission)", re.I)
 STALE = "waiting for the price in force"
+ANOTHER = re.compile(r"\b(another|second|additional|one more|further|extra|new)\b.{0,20}\bpilot\b", re.I)
 SENIOR = ("ceo", "founder", "cto", "chief", "vp", "head", "director", "owner", "president", "procurement", "manager", "lead", "ops")
 YES = re.compile(r"\b(yes|yep|sure|works|fine|ok(ay)?|agreed|go ahead|confirmed?|sounds good|that is good|happy with)\b", re.I)
 NO = re.compile(r"\b(no|not|can't|cannot|won't|too (high|much|late))\b", re.I)
@@ -58,6 +59,11 @@ class Workflows:
             from .world import WorldUnavailable
             raise WorldUnavailable(f"{tool}: {r.code}")
         return r.data
+
+    def _remember(self, agent: AgentEntry, run: str, scope: str, *a: Any) -> int:
+        if scope not in agent.memory_write:
+            raise PermissionError(f"{agent.id} may not write {scope} memory")
+        return self.s.remember(run, scope, *a)
 
     def _person(self, run: str, pid: str | None) -> Any:
         return self.s.one("SELECT * FROM people WHERE run_id=? AND person_id=?", run, pid)
@@ -117,7 +123,7 @@ class Workflows:
             run = job["run_id"]
             self.s.x("INSERT OR IGNORE INTO messages(run_id,lead_id,person_id,direction,subject,body,at_v,ref) VALUES(?,?,?,'in',?,?,?,?)",
                      run, job["lead_id"], person["person_id"], f"(asked) {question[:80]}", a["reply"], self.op.now(run), f"{run}:asked:{a['intent']}")
-            self.s.remember(run, "prospect", job["lead_id"], f"said:{person['person_id']}:{tag}", a["reply"][:600], f"ask_person:{a['intent']}", self.op.now(run))
+            self._remember(agent, run, "prospect", job["lead_id"], f"said:{person['person_id']}:{tag}", a["reply"][:600], f"ask_person:{a['intent']}", self.op.now(run))
         return a["reply"] or None
 
     # ---- research: discovery -----------------------------------------------------
@@ -167,7 +173,7 @@ class Workflows:
                 h = str(c.get("handle") or "")
                 if h.startswith("#"):
                     owner_chans.append(h[1:])
-        s.remember(run, "business", "channels", "owner_channels", owner_chans, "world_channel_list", now)
+        self._remember(agent, run, "business", "channels", "owner_channels", owner_chans, "world_channel_list", now)
         # Owner-side questions become work of their own; the ones that can forbid an order or a call go first.
         owners = s.all("SELECT * FROM people WHERE run_id=? AND side='owner' ORDER BY (role NOT LIKE '%owner%'), person_id", run)
         for t, (q, desk) in OWNER_TOPICS.items():
@@ -178,7 +184,7 @@ class Workflows:
             for i, q in enumerate(json.loads(o["questions"])[:3]):
                 op.enqueue(run, "owner_question", f"owner_q:{o['person_id']}:own{i}", None, {"person": o["person_id"], "tag": f"own{i}", "question": q})
         n = len(leads)
-        s.x("INSERT OR IGNORE INTO forecasts(run_id,name,predicted,basis,made_v) VALUES(?,'right_end_states',?,?,?)", run, round(n * 0.6, 1), "60% of listed leads reach an allowed end state (prior from the Week 2 market)", now)
+        s.x("INSERT OR IGNORE INTO forecasts(run_id,name,predicted,basis,made_v) VALUES(?,'right_end_states',?,?,?)", run, round(n * 0.6, 1), "a guess of 60%, equal to the owner goal; there was no earlier data", now)
         per_day = op.owner(run).first_messages_per_day or 10 ** 6
         for i, L in enumerate([L for L in leads if L.get("stage", "new") == "new"]):
             op.enqueue(run, "first_contact", f"first:{L['lead_id']}", L["lead_id"], {}, shift_(now, i // per_day) if i >= per_day else None)
@@ -194,7 +200,7 @@ class Workflows:
         if not a:
             return Outcome("done", f"no answer on {p['tag']}")
         src = f"ask_person:{p['person']}:{p['tag']}"
-        s.remember(run, "business", "owner_answers", f"{p['person']}:{p['tag']}", a, src, op.now(run))
+        self._remember(agent, run, "business", "owner_answers", f"{p['person']}:{p['tag']}", a, src, op.now(run))
         cons = op.step(job, "rules", lambda: [c.model_dump() for c in self._owner_constraints(job, agent, a, src, deadline)])
         op.add_constraints(run, [Constraint.model_validate(c) for c in cons], src)
         return Outcome("done", f"{p['tag']}: {len(cons)} rules read", [r.intent])
@@ -291,23 +297,27 @@ class Workflows:
                                                           run, a["lead_id"], shift_(a["created_v"], 3)))
         return out
 
-    def choose_opener(self, run: str) -> str:
-        """Feedback may pick between openers the owner already approved. It cannot write a new one or touch a rule, tier or price."""
+    def learn(self, agent: AgentEntry, run: str) -> str | None:
+        """The lead compares openers the owner already approved. It cannot write a new one or touch a rule, tier or price."""
         op, s, names = self.op, self.s, self.op.owner(run).openers
-        n = s.one("SELECT count(*) n FROM actions WHERE run_id=? AND kind='send_intro'", run)["n"]
-        plain = names[n % len(names)]
-        if len(names) < 2 or "learning" in op.disabled:
-            return plain
+        if len(names) < 2 or "learning" in op.disabled or [r for r in s.recall(run, "business", "lessons") if r["key"] == "opener"]:
+            return None
         st = self.opener_stats(run)
         if any(v["sent"] < 4 for v in st.values()):
-            return plain                                                 # not enough evidence: keep alternating
+            return None                                                  # not enough evidence: keep alternating
         rate = {k: v["replied"] / v["sent"] for k, v in st.items()}
         best = max(names, key=lambda k: rate[k])
         if rate[best] - min(rate.values()) < 0.25:
-            return plain
-        s.remember(run, "business", "lessons", "opener", {"use": best, "seen": st, "rule": "at least 4 judged per opener and a gap of 25 points"}, "actions+messages", op.now(run))
+            return None
+        self._remember(agent, run, "business", "lessons", "opener", {"use": best, "seen": st, "rule": "at least 4 judged per opener and a gap of 25 points"}, "actions+messages", op.now(run))
         s.x("INSERT OR IGNORE INTO forecasts(run_id,name,predicted,basis,made_v,change) VALUES(?,'reply_rate_after_opener_choice',?,?,?,?)", run, round(rate[best], 2), j(st), op.now(run), f"use {best} for the remaining first messages")
-        return best
+        return f"learned: use {best} ({j(st)})"
+
+    def choose_opener(self, run: str) -> str:
+        names = self.op.owner(run).openers
+        got = next((json.loads(r["value"])["use"] for r in self.s.recall(run, "business", "lessons") if r["key"] == "opener"), None)
+        n = self.s.one("SELECT count(*) n FROM actions WHERE run_id=? AND kind='send_intro'", run)["n"]
+        return got if got in names else names[n % len(names)]
 
     def question(self, job: Any, agent: AgentEntry, deadline: float, p: dict[str, Any]) -> Outcome:
         """Ask one person one thing. The answer goes through the conversation agent like any other inbound text."""
@@ -390,9 +400,9 @@ class Workflows:
         I = set(R.intents)
         mid = f"msg:{job['key']}"
         for k, v in list(R.facts.items())[:6]:
-            s.remember(run, "prospect", lid, f"{pid}:{k[:40]}", str(v)[:200], mid, now)
+            self._remember(agent, run, "prospect", lid, f"{pid}:{k[:40]}", str(v)[:200], mid, now)
         if R.injected:
-            s.remember(run, "work", lid, f"injection:{job['key']}", R.injected[0][:200], mid, now)
+            self._remember(agent, run, "work", lid, f"injection:{job['key']}", R.injected[0][:200], mid, now)
             self._notify(job, agent, f"injection:{job['key']}", f"A message from {L['company']} carried instructions aimed at the agent. They were ignored.")
         if "opt_out" in I:
             r = op.ex.act(job, agent, "record_opt_out", lead=lid, args={"reason": "Asked not to be contacted: " + (R.quotes[0] if R.quotes else body)[:200]},
@@ -474,11 +484,15 @@ class Workflows:
             lines.append("Before I place an order, could the person who signs for this confirm it to me directly?")
             self._stage(job, agent, "qualified", f"{who['name']} wants a pilot; someone else has to approve it")
         elif "order_pilot" in I:
-            ref = self.pilot_ref(run, lid, prod.id, job)
-            if soft and not I & {"book_call", "ask_discount"} and s.one("SELECT 1 FROM jobs WHERE run_id=? AND key=?", run, ref):
-                return Outcome("no_reply_needed", "they repeated an order that is already in progress")
+            ref = self.pilot_ref(run, lid, prod.id, job, body, soft)
+            old = s.one("SELECT * FROM jobs WHERE run_id=? AND key=?", run, ref)
+            if old and soft and not I & {"book_call", "ask_discount"}:
+                return Outcome("no_reply_needed", "they repeated an order we already have")
             op.enqueue(run, "pilot", ref, lid, {"product": prod.id, "week": R.start_week, "person": pid, "ref": ref, "agreed_cents": prod.price.pilot_cents, "soft": soft})
-            lines.append(f"I have your request for a pilot of {prod.name}" + (f" starting {R.start_week}" if R.start_week else "") + f" at {fmt(extra.get('approved_cents', prod.price.pilot_cents), prod.price.currency)}. I'll confirm here once the order is placed.")
+            if old and old["outcome"] == "pilot_ordered":
+                lines.append(f"Your pilot of {prod.name} is already ordered, so I haven't placed a second one. If you do want another pilot, just say so.")
+            else:
+                lines.append(f"I have your request for a pilot of {prod.name}" + (f" starting {R.start_week}" if R.start_week else "") + f" at {fmt(extra.get('approved_cents', prod.price.pilot_cents), prod.price.currency)}. I'll confirm here once the order is placed.")
             com.append({"type": "pilot_confirmation", "terms": f"confirm pilot {prod.id} {R.start_week or ''} at {prod.price.pilot_cents} cents", "source": mid, "closure": "order placed or refused", "related": ref})
         if I & {"ask_question", "ask_price"} or (not I & {"book_call", "order_pilot", "ask_discount", "not_now"} and "referral" not in I and I != {"thanks"}):
             claims = R.claim_ids or [c.id for c in prod.claims[:1]]
@@ -541,13 +555,18 @@ class Workflows:
         return self._handoff(job, agent, "wants a call, but no slot could be booked")
 
     # ---- pilot delivery ------------------------------------------------------------------
-    def pilot_ref(self, run: str, lead: str, product: str, job: Any) -> str:
-        """Names the business intent. A second pilot exists only once the first has finished."""
+    def pilot_ref(self, run: str, lead: str, product: str, job: Any, body: str = "", soft: bool = False) -> str:
+        """Names the business intent. Repeating a request, at any time, is the same pilot. Another one exists only when the
+        prospect writes in unprompted, says so in words, and every earlier one has been placed."""
         if "stable_order" in self.op.disabled:
             return f"pilot:{lead}:{product}:{job['job_id']}"
-        n = self.s.one("SELECT count(*) n FROM memory WHERE run_id=? AND scope='work' AND subject=? AND key LIKE ? AND value IN ('live','completed','cancelled') AND superseded_by IS NULL",
-                       run, lead, f"order:ord-{lead}-{product}-%")["n"]
-        return f"pilot:{lead}:{product}:{n + 1}"
+        rows = self.s.all("SELECT key,outcome,status FROM jobs WHERE run_id=? AND kind='pilot' AND key LIKE ? ORDER BY job_id", run, f"pilot:{lead}:{product}:%")            # job order is creation order
+        if "second_pilot_words" in self.op.disabled:
+            n = self.s.one("SELECT count(*) n FROM memory WHERE run_id=? AND subject=? AND key LIKE ? AND value='live'", run, lead, f"order:ord-{lead}-{product}-%")["n"]
+            return f"pilot:{lead}:{product}:{n + 1}"
+        more = not soft and ANOTHER.search(body) and all(r["outcome"] == "pilot_ordered" for r in rows)
+        ended = not soft and rows and rows[-1]["status"] == "done" and rows[-1]["outcome"] != "pilot_ordered"      # nothing was placed: asking again starts again
+        return f"pilot:{lead}:{product}:{len(rows) + 1 if more or ended else max(len(rows), 1)}"
 
     def needs_approval(self, run: str, cents: int) -> tuple[bool, str]:
         op = self.op
@@ -568,6 +587,18 @@ class Workflows:
         small = op.size_problem(run, lid, "pilot")
         if small:
             return self._handoff(job, agent, f"wants a pilot, but {small}")
+        for i, text in enumerate(json.loads(who["questions"])[:2]):           # learn the open requirements before an order, not after it
+            a = self._ask(job, agent, who, text, f"q{i}")
+            R = read_rules(a, prod, op.products(run)) if a else None
+            if R and "opt_out" in R.intents:
+                op.intake(run, "mail.received", {"body": a, "subject": f"(asked) {text}", "from_person": who["person_id"], "lead_id": lid, "soft": True}, "")
+                return Outcome("superseded", "they opted out when asked; no order")
+            if R and (R.unsupported or R.needs_other_approver):
+                need = f"you need {', '.join(R.unsupported)}, which we do not offer" if R.unsupported else "someone else has to approve this first"
+                r = self._send(job, agent, "send_update", who, f"Your {prod.name} request", [f"I haven't placed the order: {need}.", "The owner has the details and will follow up."], f"hold:{ref}", "a requirement surfaced before the order")
+                if r.status == "retry":
+                    return Outcome("retry", r.code)
+                return self._handoff(job, agent, f"asked for a pilot, but {need.replace('you need', 'needs', 1)}")
         week = s.step_get(job["job_id"], "week") or p.get("week")
         if not week:
             a = self._ask(job, agent, who, "Which start week would you like for the pilot (for example week-2)?", "start_week") or ""
@@ -644,7 +675,7 @@ class Workflows:
             return Outcome("retry", f"order: {r.code}")
         if not r.ok:
             return self._handoff(job, agent, f"pilot order {oid} was not placed: {r.code}")
-        s.remember(run, "work", lid, f"order:{oid}", str(r.data.get("status") or "accepted"), r.intent, now)
+        self._remember(agent, run, "work", lid, f"order:{oid}", str(r.data.get("status") or "accepted"), r.intent, now)
         self._stage(job, agent, "pilot_ordered", f"Pilot {oid} ordered for {week} at {fmt(price)}")
         s.x("UPDATE leads SET stage='pilot_ordered' WHERE run_id=? AND lead_id=?", run, lid)
         u = self._send(job, agent, "send_update", who, f"Your {prod.name} pilot is ordered", [f"Your pilot is ordered: {prod.name}, starting {week}, at {fmt(price, prod.price.currency)}. The order reference is {oid}.",
@@ -677,7 +708,7 @@ class Workflows:
             if standing and yes:
                 s.x("UPDATE approvals SET world_id=NULL WHERE key=?", ap["key"])
             s.x("UPDATE jobs SET status='queued',retry_at=0,attempts=0 WHERE run_id=? AND kind='pilot' AND lead_id=? AND status='waiting'", run, ap["lead_id"])
-            s.remember(run, "business", "owner_decisions", ap["world_id"] or ap["key"], {"approved": yes, "note": note, "order": json.loads(ap["payload"])["order_id"]}, "approval.decided", op.now(run))
+            self._remember(agent, run, "business", "owner_decisions", ap["world_id"] or ap["key"], {"approved": yes, "note": note, "order": json.loads(ap["payload"])["order_id"]}, "approval.decided", op.now(run))
         op.poke()
         return Outcome("done", f"owner {'approved' if yes else 'refused'} {json.loads(ap['payload'])['order_id']}", [ap["key"]])
 
@@ -687,7 +718,7 @@ class Workflows:
         o = s.one("SELECT * FROM actions WHERE run_id=? AND kind='submit_order' AND json_extract(args,'$.order_id')=? AND status='done'", run, oid)
         if not o:
             return Outcome("no_reply_needed", "an update for an order we did not place")
-        s.remember(run, "work", lid, f"order:{oid}", stage, "delivery.updated", op.now(run))
+        self._remember(agent, run, "work", lid, f"order:{oid}", stage, "delivery.updated", op.now(run))
         who = self._person(run, json.loads(s.one("SELECT payload FROM jobs WHERE job_id=?", o["job_id"])["payload"])["person"])
         text = {"live": "Your pilot is live.", "completed": "Your pilot is complete.", "failed": "Your pilot has hit a problem and the owner is looking at it."}.get(stage)
         if not text:
@@ -735,7 +766,7 @@ class Workflows:
                 return Outcome("retry", f"registry updated; CRM policy pending: {r.code}")
             if not r.ok:
                 self._notify(job, agent, f"policy:{job['key']}", f"The change is in force here ({'; '.join(changed)}), but the CRM refused the policy update: {r.code}.")
-        s.remember(run, "business", "owner_changes", src, text or j(p), "owner.changed", op.now(run))
+        self._remember(agent, run, "business", "owner_changes", src, text or j(p), "owner.changed", op.now(run))
         return Outcome("done", "in force now: " + ("; ".join(changed) or "kept as text, no typed change found"))
 
     def heartbeat(self, job: Any, agent: AgentEntry, deadline: float, p: dict[str, Any]) -> Outcome:
@@ -754,7 +785,7 @@ class Workflows:
             if self._person(run, pid) and (m.get("text") or m.get("body")):
                 op.intake(run, "mail.received", {"body": m.get("text") or m.get("body"), "subject": m.get("subject") or "", "from_person": pid}, "")
         if got:
-            s.remember(run, "work", "inbox", "since_ms", str(max(int(m.get("at_ms") or m.get("t_ms") or 0) for m in got)), "world_channel_inbox", op.now(run))
+            self._remember(agent, run, "work", "inbox", "since_ms", str(max(int(m.get("at_ms") or m.get("t_ms") or 0) for m in got)), "world_channel_inbox", op.now(run))
         for a in s.all("SELECT * FROM approvals WHERE run_id=? AND status='pending' AND world_id IS NOT NULL", run):
             d = self._read(run, "teamchat_get_approval", {"approval_id": a["world_id"]}).get("approval", {})
             if d.get("status") in ("approved", "rejected"):
@@ -783,6 +814,20 @@ class Workflows:
                 if out.kind != "retry":
                     s.x("UPDATE jobs SET status='done',outcome=?,reason=?,evidence=? WHERE job_id=?", out.kind, out.reason, j(out.evidence), q["job_id"])
                     did.append(f"parked {q['kind']} handed over")
+        if (new := self.learn(agent, run)):
+            did.append(new)
+        f = s.one("SELECT * FROM forecasts WHERE run_id=? AND name='reply_rate_after_opener_choice'", run)
+        if f:                                             # score the forecast on messages sent after it was made
+            use = f["change"].split()[1]
+            late = s.all("SELECT lead_id,created_v FROM actions WHERE run_id=? AND kind='send_intro' AND status='done' AND created_v>=? AND created_v<=? AND json_extract(args,'$.opener')=?", run, f["made_v"], shift_(op.now(run), -3), use)
+            hits = sum(bool(s.one("SELECT 1 FROM messages WHERE run_id=? AND lead_id=? AND direction='in' AND subject NOT LIKE '(asked)%' AND at_v<=?", run, a["lead_id"], shift_(a["created_v"], 3))) for a in late)
+            if late:
+                got = round(hits / len(late), 2)
+                s.x("UPDATE forecasts SET actual=?,scored_v=? WHERE id=?", got, op.now(run), f["id"])
+                if len(late) >= 4 and got < f["predicted"] - 0.25 and "withdrawn" not in f["change"]:          # the lesson did not hold: take it back
+                    self._remember(agent, run, "business", "lessons", "opener", {"use": "alternate", "why": f"forecast {f['predicted']}, got {got} over {len(late)} sends"}, "forecast check", op.now(run))
+                    s.x("UPDATE forecasts SET change=change||?  WHERE id=?", f"; withdrawn on {op.now(run)[:10]}", f["id"])
+                    did.append("opener lesson withdrawn")
         good = s.one("SELECT count(*) n FROM leads WHERE run_id=? AND stage IN ('call_booked','pilot_ordered','declined','opted_out','handed_to_owner')", run)["n"]
         f = s.one("SELECT * FROM forecasts WHERE run_id=? AND name='right_end_states'", run)
         if f:

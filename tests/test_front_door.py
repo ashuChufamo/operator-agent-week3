@@ -70,3 +70,9 @@ def test_invalid_entry_fails_closed(tmp_path, path, old, new):
     f.write_text(f.read_text().replace(old, new, 1))
     with pytest.raises(RegistryError):
         Registry(tmp_path)
+
+
+def test_generated_docs_match_the_registry():
+    import subprocess, sys
+    from pathlib import Path
+    assert subprocess.run([sys.executable, str(Path(__file__).parents[1] / "scripts/render_docs.py"), "--check"]).returncode == 0

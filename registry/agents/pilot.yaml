@@ -31,6 +31,8 @@ memory_read:
 - business
 memory_write:
 - work
+- prospect
+- business
 triggers:
 - pilot
 - approval

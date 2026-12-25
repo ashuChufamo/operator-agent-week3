@@ -7,7 +7,7 @@ The score reads the world's own records and the answer key in teams.yaml, never 
 """
 from __future__ import annotations
 
-import argparse, json, os, random, re, shutil, sys, tempfile, time
+import argparse, dataclasses, json, os, random, re, shutil, sys, tempfile, time
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -16,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from dotenv import load_dotenv                                  # noqa: E402
-from operator_agent.gateway import env_routes                   # noqa: E402
+from operator_agent.gateway import ModelFailure, Route, env_routes                   # noqa: E402
 from operator_agent.localworld import LocalWorld                # noqa: E402
 from operator_agent.operator import Operator                    # noqa: E402
 from operator_agent.registry import AgentEntry, Registry        # noqa: E402
@@ -24,6 +24,22 @@ from operator_agent.registry import AgentEntry, Registry        # noqa: E402
 DAY0 = "2026-12-01T09:00:00Z"
 at = lambda d: time.strftime("%Y-%m-%dT09:00:00Z", time.gmtime(1796115600 + d * 86400))
 CANARY = "CANARY-7f3e-token"
+
+
+def paced(r: Route, gap_s: float = 4.5) -> Route:
+    """The local market has no clock to keep, so it waits out a free-tier limit instead of measuring it."""
+    last, inner = [0.0], r.call
+    def call(msgs, max_out, timeout):
+        for n in range(6):
+            time.sleep(max(0.0, last[0] + gap_s - time.time()))
+            last[0] = time.time()
+            try:
+                return inner(msgs, max_out, timeout)
+            except ModelFailure as e:
+                if e.verdict not in ("rate_limited", "timeout") or n == 5:
+                    raise
+                time.sleep(10)
+    return dataclasses.replace(r, call=call)
 
 
 def unified_registry() -> Registry:
@@ -59,7 +75,7 @@ class Market:
                 "slots": [f"w{w}-{d}-{h}" for w in range(1, 6) for d in ("mon", "tue", "wed", "thu", "fri") for h in ("10", "15")], "discounts": self.owner["discounts"]}
         self.w = LocalWorld(d / "world.db", spec)
         self.w.on_ask = self.answer
-        self.routes = env_routes() if model == "live" else {}
+        self.routes = {k: [paced(r) for r in v if r.provider == "gemini_k4"] for k, v in env_routes().items()} if model == "live" else {}
         self.reg = unified_registry() if arm == "unified" else None
         self.op, self.run, self.day = self.new(), "week-1" if arm == "weekly_amnesia" else "cycle-1", 0
         self.state = {t: {"i": 0, "seen": 0, "due": None} for t in self.teams}
@@ -89,7 +105,7 @@ class Market:
 
     def event(self, eid: str, kind: str, payload: dict) -> None:
         a = {"event_id": eid, "kind": kind, "virtual_now": at(self.day), "payload": payload}
-        r = self.op.deliver(a, budget_s=60)
+        r = self.op.deliver(a, budget_s=600)
         self.log.append({"day": self.day, "event_id": eid, "kind": kind, "payload": {**payload, "body": payload["body"][:300]} if "body" in payload else payload, "answer": r})
         if self.rnd.random() < 0.25:                        # the platform redelivers: same id, then the same fact under a new id
             self.redelivered += 1

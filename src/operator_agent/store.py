@@ -68,6 +68,8 @@ class Store:
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self._local = threading.local()
         self.con.executescript(SCHEMA)
+        if "detail" not in {r["name"] for r in self.all("PRAGMA table_info(llm_calls)")}:
+            self.x("ALTER TABLE llm_calls ADD COLUMN detail TEXT")
 
     @property
     def con(self) -> sqlite3.Connection:

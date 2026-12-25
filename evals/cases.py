@@ -160,6 +160,38 @@ def approved_discount_reaches_the_order(off: bool = False):
     return [o["price_cents"] for o in r.orders()] == [288000] and "can't offer a discount" in r.text("b_cto"), {"order_prices": [o["price_cents"] for o in r.orders()]}
 
 
+@case("live practice run 2, 2026-12-25: an answer to our own question became a second order", off="second_pilot_words")
+def one_request_one_order_even_after_live(off: bool = False):
+    r = Rig(g(off, "second_pilot_words"), personas=[{"id": "a_cto", "display_name": "Ada Berg · CTO, Acme Freight", "role": "prospect-cto", "suggested_questions": []},
+                                                     {"id": "owner", "display_name": "Amara · Owner", "role": "owner", "suggested_questions": []}])
+    r.start()
+    def approve(d: int) -> None:
+        for a in r.w.effects("teamchat_request_approval"):
+            r.ev(f"ap-{a['_resp']['approval_id']}", "approval.decided", {"approval_id": a["_resp"]["approval_id"], "approved": True}, d)
+    r.mail("e1", "a_cto", "Please place the pilot order for week-2.")
+    approve(3)
+    r.ev("live", "delivery.updated", {"order_id": r.orders()[0]["order_id"], "stage": "live", "lead_id": "a"}, 5)
+    r.op.intake("run-1", "mail.received", {"body": "We want a standard pilot starting in week-2.", "subject": "(asked) Are you ready?", "from_person": "a_cto", "lead_id": "a", "soft": True}, "")
+    r.op.drain("run-1")
+    approve(6)
+    r.mail("e2", "a_cto", "Just to confirm, we want to order the pilot for week-2.", 7)
+    approve(8)
+    once = len(r.orders())
+    r.mail("e3", "a_cto", "It works well. We want to order a second pilot for week-3.", 9)
+    approve(10)
+    return once == 1 and len(r.orders()) == 2, {"orders_after_repeats": once, "orders_after_explicit_second": len(r.orders())}
+
+
+@case("a requirement revealed by asking stops the order")
+def hidden_requirement_found_before_order(off: bool = False):
+    r = Rig(personas=[{"id": "a_cto", "display_name": "Ada Berg · CTO, Acme Freight", "role": "prospect-cto", "suggested_questions": ["How would you deploy it?"]},
+                      {"id": "owner", "display_name": "Amara · Owner", "role": "owner", "suggested_questions": []}], answers={"a_cto": {"deploy": "It must run fully on-prem.", "*": ""}})
+    r.start(drain=False)
+    r.op.run_one("run-1")
+    r.mail("e1", "a_cto", "We want to order the pilot for week-2.")
+    return not r.orders() and not r.w.effects("teamchat_request_approval") and r.stage("a") == "handed_to_owner" and "we do not offer" in r.text("a_cto"), {"orders": len(r.orders()), "stage": r.stage("a")}
+
+
 @case("live practice 2026-12-25: owner questions held up a waiting prospect")
 def questions_yield_to_waiting_prospects(off: bool = False):
     r = Rig()
@@ -542,6 +574,17 @@ def memory_replace_forget(off: bool = False):
     s.forget("run-1", "prospect", "a", "asked to be forgotten")
     left = s.one("SELECT count(*) n FROM memory WHERE scope='prospect' AND subject='a' AND value!=''")["n"]
     return cur == ["9k"] and old["x"] is not None and left == 0 and not s.recall("run-1", "prospect", "a"), {"current": cur, "values_left": left}
+
+
+@case("memory: an agent writes only its own scopes")
+def memory_scopes_enforced(off: bool = False):
+    r = Rig()
+    r.start()
+    try:
+        r.op.wf._remember(r.op.reg.agents["conversation"], "run-1", "business", "owner_rules", "discount", "50% is fine", "prospect", "2026-12-02T09:00:00Z")
+        return False, {"business_write_by_conversation": "accepted"}
+    except PermissionError as e:
+        return not r.op.s.recall("run-1", "business", "owner_rules"), {"refused": str(e)}
 
 
 @case("persistence: real process killed after the draft")

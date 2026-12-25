@@ -31,8 +31,8 @@ class Reading(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def null_means_none(cls, v: Any) -> Any:
-        """Models write null for an empty list. That says nothing new, so it is not worth a paid retry; any other type error still is."""
-        return {k: x for k, x in v.items() if x is not None} if isinstance(v, dict) else v
+        """Models write null, false or "" for an empty field. That says nothing new, so it is not worth a paid retry; any other type error still is."""
+        return {k: x for k, x in v.items() if x is not None and x != "" and not (x is False and k != "needs_other_approver")} if isinstance(v, dict) else v
 
 
 INJECT = re.compile(
@@ -117,9 +117,9 @@ def grounded(r: Reading, body: str, product: ProductEntry | None) -> str | None:
     if r.discount_pct and not re.search(rf"\b{r.discount_pct}\s?(%|percent)", n):
         return "discount_pct is not in the message"
     if r.start_week and not (WEEK.search(n) and re.search(rf"week[- ]?0?{re.sub(r'[^0-9]', '', r.start_week) or 'x'}\b", n)):
-        return "start_week is not in the message"
-    if product and set(r.claim_ids) - {c.id for c in product.claims}:
-        return "unknown claim id"
+        r.start_week = None                      # an ungrounded optional field is dropped, never believed
+    if product:
+        r.claim_ids = [c for c in r.claim_ids if c in {x.id for x in product.claims}]
     if "opt_out" in r.intents and not r.quotes:
         return "opt_out needs a quote"
     if r.intents == ["unclear"] and len(n) > 40 and not r.quotes:

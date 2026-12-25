@@ -140,10 +140,10 @@ class Gateway:
             if raw:
                 cost = raw.cost if raw.cost is not None else (raw.in_tokens * route.in_rate + raw.out_tokens * route.out_rate) / 1e6
             self.s.x("INSERT INTO llm_calls(run_id,job_id,agent,lead_id,stage,provider,model,attempt,verdict,finish,in_tokens,out_tokens,cached_tokens,"
-                     "est_context,max_output,cost_usd,cost_basis,at,at_v,ms) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                     "est_context,max_output,cost_usd,cost_basis,at,at_v,ms,detail) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                      run, job["job_id"], agent.id, job["lead_id"], stage, route.provider, route.model, attempt, verdict, raw.finish if raw else None,
                      raw.in_tokens if raw else 0, raw.out_tokens if raw else 0, raw.cached if raw else 0, j(est), out_budget, cost or 0.0,
-                     "provider_billed" if raw and raw.cost is not None else ("list_price_estimate" if raw else "no_usage"), time.time(), now_v, (time.time() - t0) * 1000)
+                     "provider_billed" if raw and raw.cost is not None else ("list_price_estimate" if raw else "no_usage"), time.time(), now_v, (time.time() - t0) * 1000, detail[:200])
             if verdict == "ok":
                 return value            # type: ignore[return-value]
             last = verdict
@@ -158,6 +158,8 @@ class Gateway:
                 self.cool[route.provider] = time.time() + (3600 if verdict == "auth_or_request" else 45)
             else:
                 ri += 1
+                if verdict in ("timeout", "network", "provider_error") and len(live) > 1:
+                    self.cool[route.provider] = time.time() + 120        # a slow provider must not cost every message its deadline
                 if len(live) == 1:
                     time.sleep(min(0.5 * 2 ** attempt, max(0, deadline - time.time() - 4)))
         raise ModelFailure(last, "attempts exhausted")
