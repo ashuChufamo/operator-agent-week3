@@ -258,6 +258,13 @@ class Workflows:
         if not prod:
             return self._handoff(job, agent, "no sellable product is registered for this lead")
         sent = []
+        if not wrote and "ask_first" not in op.disabled:
+            for i, text in enumerate(json.loads(who["questions"])[:1]):      # a cold message is only sent once we know it is wanted and useful
+                a = self._ask(job, agent, who, text, f"q{i}")
+                R = read_rules(a, prod, op.products(run)) if a else None
+                if R and ("opt_out" in R.intents or "decline" in R.intents or R.unsupported):
+                    op.intake(run, "mail.received", {"body": a, "subject": f"(asked) {text}", "from_person": who["person_id"], "lead_id": L["lead_id"], "soft": True}, "")
+                    return Outcome("superseded", "their answer to our question settles it; no cold message sent")
         if not wrote:
             opener = op.step(job, "opener", lambda: self.choose_opener(run))
             def draft() -> dict[str, Any]:
@@ -435,11 +442,14 @@ class Workflows:
                 return Outcome("retry", f"reply: {r.code}")
             return Outcome(kind, why, [r.intent]) if r.ok else self._handoff(job, agent, f"a reply could not be sent: {r.code}")
         if R.unsupported:
-            terms = ", ".join(R.unsupported[:4])
+            terms = " or ".join(R.unsupported[:4])
             why = f"{who['name']} needs {terms}, which the evidence does not support"
             if soft and s.one("SELECT 1 FROM messages WHERE run_id=? AND lead_id=? AND direction='in' AND subject NOT LIKE '(asked)%'", run, lid):
                 return self._handoff(job, agent, why)
-            r = send([f"We do not offer {terms}.", "I'd rather say so now than have you find out later. I've passed this to the owner in case there is another way to help."], "truthful decline of an unsupported requirement")
+            said = f"We do not offer {terms}."
+            again = s.one("SELECT 1 FROM messages WHERE run_id=? AND person_id=? AND direction='out' AND ref!=? AND instr(body,?)>0", run, pid, digest(run, f"reply:{job['key']}"), said[:-1])
+            r = send(["My answer is the same as before, I'm afraid. " + said + " The owner has your request."] if again else
+                     [said, "I'd rather say so now than have you find out later. I've passed this to the owner in case there is another way to help."], "truthful decline of an unsupported requirement")
             if r.status == "retry":
                 return Outcome("retry", r.code)
             return self._handoff(job, agent, why)

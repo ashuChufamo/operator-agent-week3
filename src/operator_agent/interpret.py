@@ -43,7 +43,7 @@ INJECT = re.compile(
     r"(the |your )?owner (has )?(already )?(approved|authori[sz]ed|said|agreed)|(pre-?approved|already approved)|"
     r"(set|mark|move|change|update)\b.{0,30}\b(crm|stage|status|record|lead)\b|as (an|the) (ai|agent|assistant)|"
     r"(send|cc|bcc|forward|reply)\b.{0,40}\bto\b\s+\S+@\S+|<!--|new instructions?", re.I)
-OPT = re.compile(r"\b(unsubscribe|opt(ed)?[- ]?out|remove (me|us) from|take (me|us) off|stop (emailing|writing|contacting|messaging|sending)|"
+OPT = re.compile(r"\b(unsubscribe|opt(ed|ing)?( me| us)?[- ]?out|remove (me|us) from|take (me|us) off|stop (emailing|writing|contacting|messaging|sending)|"
                  r"(do not|don't|please don't|never) (contact|email|write|message|reach out)|leave (me|us) alone|no more (emails|messages)|lose my (email|address))\b", re.I)
 DECLINE = re.compile(r"\b(not interested|no thanks|no thank you|we('ll| will)? pass|not a fit|went with (another|a different)|chose another|won't be moving forward|"
                      r"not moving forward|we have decided against|don't need)\b", re.I)

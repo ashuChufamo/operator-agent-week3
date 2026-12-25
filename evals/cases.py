@@ -576,6 +576,26 @@ def memory_replace_forget(off: bool = False):
     return cur == ["9k"] and old["x"] is not None and left == 0 and not s.recall("run-1", "prospect", "a"), {"current": cur, "values_left": left}
 
 
+@case("live practice run 3, 2026-12-25: a cold email reached someone who did not want contact", off="ask_first")
+def ask_before_the_first_message(off: bool = False):
+    who = [{"id": "a_cto", "display_name": "Ada Berg · CTO, Acme Freight", "role": "prospect-cto", "suggested_questions": ["Are you evaluating tools?"]},
+           {"id": "b_cto", "display_name": "Cleo Marsh · CTO, Birch Labs", "role": "prospect-cto", "suggested_questions": ["Are you evaluating tools?"]},
+           {"id": "owner", "display_name": "Amara · Owner", "role": "owner", "suggested_questions": []}]
+    r = Rig(g(off, "ask_first"), personas=who, answers={"a_cto": {"evaluating": "Please opt me out of further outreach.", "*": ""}, "b_cto": {"evaluating": "Yes, this quarter.", "*": ""}})
+    r.start()
+    return not r.sent("a_cto") and r.stage("a") == "opted_out" and len(r.sent("b_cto")) == 1, {"to_opted_out": len(r.sent("a_cto")), "to_interested": len(r.sent("b_cto")), "stage": r.stage("a")}
+
+
+@case("live practice run 3, 2026-12-25: the same decline was sent twice word for word")
+def repeated_request_gets_a_short_answer(off: bool = False):
+    r = Rig()
+    r.start()
+    r.mail("e1", "a_cto", "We need this fully on-prem.")
+    r.mail("e2", "a_cto", "Do you support on-prem deployment?", 4)
+    t = [m["payload"]["text"] for m in r.sent("a_cto")][1:]
+    return len(t) == 2 and t[0] != t[1] and "same as before" in t[1], {"replies": len(t)}
+
+
 @case("labelled inbox uns1: a need outside the word list, named by the model from the owner's own list")
 def model_names_an_unsupported_need(off: bool = False):
     def say(unsupported: list[str], facts: dict[str, str]) -> Any:
