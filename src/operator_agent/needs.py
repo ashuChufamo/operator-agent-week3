@@ -102,6 +102,11 @@ def merge_needs(rule: list[Need], model: list[Need]) -> list[Need]:
     out = {n.item: n for n in rule}
     for m in model:
         k = next((t for t in out if has_term(m.item, t) or has_term(t, m.item)), None)
+        if k is None and m.quote:                          # the model used the owner's umbrella phrase for it; the customer's own word is kept, once
+            said = [t for t in out if has_term(m.quote, t)]
+            if any(out[t].status == m.status for t in said):
+                continue
+            k = next((t for t in said if out[t].status in UNCLEAR), None)
         if k is None:
             out[norm(m.item)] = m
         elif out[k].status in UNCLEAR and m.status not in UNCLEAR:

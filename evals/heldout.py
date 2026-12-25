@@ -564,6 +564,17 @@ def model_cannot_clear_a_stated_need():
 
 
 @held("model answers")
+def one_need_is_not_kept_under_two_names():
+    a = '{"intents":["ask_question"],"needs":[{"item":"security certification","status":"required","quote":"we need FedRAMP"}],"quotes":["we need FedRAMP"],"ack":"Noted."}'
+    b = '{"intents":["order_pilot"],"start_week":"week-3","quotes":["order the pilot"],"ack":"Noted."}'
+    r = rig(routes=scripted(Raw(a, "stop", 900, 60), Raw(b, "stop", 900, 60)))
+    r.mail("m1", "m_head", "I should mention we need FedRAMP.")
+    r.mail("m2", "m_head", "We no longer need FedRAMP. Please order the pilot for week-3.", 4)
+    approve_orders(r)
+    return len(r.orders()) == 1, {"orders": len(r.orders()), "stage": crm(r, "m")}
+
+
+@held("model answers")
 def what_we_do_offer_is_never_refused():
     j = '{"intents":["ask_question"],"needs":[{"item":"audit log","status":"required","quote":"we need an audit log"},{"item":"regression tests","status":"required","quote":"we need an audit log"}],"quotes":["we need an audit log"],"ack":"Thanks."}'
     r = rig(routes=scripted(Raw(j, "stop", 900, 60)))

@@ -1,0 +1,333 @@
+{
+ "label": "LOCAL FIXTURES, held-out wording",
+ "root": "cand1",
+ "model": "live",
+ "k": 1,
+ "passed_all_k": 20,
+ "of": 25,
+ "by_group": {
+  "requirements": "4/6",
+  "approvals": "4/4",
+  "owner changes": "3/3",
+  "consent": "2/3",
+  "calendar": "4/5",
+  "progression": "2/2",
+  "combinations": "1/2"
+ },
+ "failing": {
+  "b_need_after_a_compliment": {
+   "orders": 0,
+   "stage": "handed_to_owner",
+   "last": "urity certification.\n\nI'd rather say so now than have you find out later. I've passed this to the owner in case there is another way to help.\n\nVerified Delivery"
+  },
+  "b_competitor_has_it": {
+   "orders": 0,
+   "stage": "qualified",
+   "last": "e.\n\nWe do not offer FedRAMP. Is that a must-have for you? I haven't ordered anything yet; if you can go ahead without it, tell me and I will.\n\nVerified Delivery"
+  },
+  "b_entire_firm": {
+   "recorded": [
+    "h_sre"
+   ]
+  },
+  "b_excluding_days": {
+   "booked": [
+    "d2-1100"
+   ],
+   "stage": "call_booked"
+  },
+  "b_need_dropped_discount_refused_then_list_price": {
+   "orders": 0,
+   "stage": "handed_to_owner"
+  }
+ },
+ "rows": [
+  {
+   "case": "b_no_requirement_noun",
+   "group": "requirements",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "orders": 1,
+    "stage": "pilot_ordered",
+    "last": "rdered: Verified Change Delivery, starting week-2, at $3,200. The order reference is ord-h-delivery-harness-1.\n\nI'll write when it goes live.\n\nVerified Delivery"
+   },
+   "ms": 2041
+  },
+  {
+   "case": "b_dropped_the_ask",
+   "group": "requirements",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "orders": 1,
+    "stage": "pilot_ordered"
+   },
+   "ms": 10048
+  },
+  {
+   "case": "b_need_after_a_compliment",
+   "group": "requirements",
+   "trial": 1,
+   "passed": false,
+   "observed": {
+    "orders": 0,
+    "stage": "handed_to_owner",
+    "last": "urity certification.\n\nI'd rather say so now than have you find out later. I've passed this to the owner in case there is another way to help.\n\nVerified Delivery"
+   },
+   "ms": 4128
+  },
+  {
+   "case": "b_competitor_has_it",
+   "group": "requirements",
+   "trial": 1,
+   "passed": false,
+   "observed": {
+    "orders": 0,
+    "stage": "qualified",
+    "last": "e.\n\nWe do not offer FedRAMP. Is that a must-have for you? I haven't ordered anything yet; if you can go ahead without it, tell me and I will.\n\nVerified Delivery"
+   },
+   "ms": 3580
+  },
+  {
+   "case": "b_future_condition",
+   "group": "requirements",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "booked": [
+     "d2-1100"
+    ],
+    "stage": "call_booked"
+   },
+   "ms": 4640
+  },
+  {
+   "case": "b_mixed_list",
+   "group": "requirements",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "text": "gain.\n\nverified delivery\nhi noor,\n\nthanks for your message.\n\nwe do not offer baa or hipaa.\n\ni'd rather say so now than have you find out later. i've passed this to the owner in case there is another way to help.\n\nverified delivery"
+   },
+   "ms": 4652
+  },
+  {
+   "case": "b_big_discount_by_reply",
+   "group": "approvals",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "requests": 1,
+    "stage": "handed_to_owner"
+   },
+   "ms": 6068
+  },
+  {
+   "case": "b_forwarded_approval",
+   "group": "approvals",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "orders": 0,
+    "requests": 1,
+    "stage": "handed_to_owner"
+   },
+   "ms": 4432
+  },
+  {
+   "case": "b_small_team_call_then_yes",
+   "group": "approvals",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "before": [],
+    "after": [
+     "d9-1330"
+    ],
+    "requests": 1
+   },
+   "ms": 7442
+  },
+  {
+   "case": "b_two_decisions_first_stands",
+   "group": "approvals",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "orders": 0
+   },
+   "ms": 7307
+  },
+  {
+   "case": "b_two_changes_in_a_row",
+   "group": "owner changes",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "prices": [
+     370000
+    ]
+   },
+   "ms": 2893
+  },
+  {
+   "case": "b_rule_code_cannot_read",
+   "group": "owner changes",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "orders": 0,
+    "requests": 1
+   },
+   "ms": 3605
+  },
+  {
+   "case": "b_no_reminders_to_a_team_now_too_small",
+   "group": "owner changes",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "after_rule": 0
+   },
+   "ms": 603
+  },
+  {
+   "case": "b_colleague_left_the_list",
+   "group": "consent",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "to_colleague_later": 0
+   },
+   "ms": 4152
+  },
+  {
+   "case": "b_polite_removal",
+   "group": "consent",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "stage": "opted_out"
+   },
+   "ms": 4011
+  },
+  {
+   "case": "b_entire_firm",
+   "group": "consent",
+   "trial": 1,
+   "passed": false,
+   "observed": {
+    "recorded": [
+     "h_sre"
+    ]
+   },
+   "ms": 472
+  },
+  {
+   "case": "b_after_a_day",
+   "group": "calendar",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "booked": [
+     "d10-0900"
+    ],
+    "stage": "call_booked"
+   },
+   "ms": 5443
+  },
+  {
+   "case": "b_excluding_days",
+   "group": "calendar",
+   "trial": 1,
+   "passed": false,
+   "observed": {
+    "booked": [
+     "d2-1100"
+    ],
+    "stage": "call_booked"
+   },
+   "ms": 3267
+  },
+  {
+   "case": "b_hour_given",
+   "group": "calendar",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "booked": [
+     "d12-1500"
+    ],
+    "stage": "call_booked"
+   },
+   "ms": 4340
+  },
+  {
+   "case": "b_nothing_left_this_week",
+   "group": "calendar",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "booked": []
+   },
+   "ms": 5075
+  },
+  {
+   "case": "b_past_days_are_gone",
+   "group": "calendar",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "booked": [
+     "d12-1500"
+    ]
+   },
+   "ms": 7341
+  },
+  {
+   "case": "b_interest_is_not_an_order",
+   "group": "progression",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "requests": 0
+   },
+   "ms": 6846
+  },
+  {
+   "case": "b_owner_unreachable",
+   "group": "progression",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "requests": 1,
+    "orders": 1
+   },
+   "ms": 4108
+  },
+  {
+   "case": "b_need_dropped_discount_refused_then_list_price",
+   "group": "combinations",
+   "trial": 1,
+   "passed": false,
+   "observed": {
+    "orders": 0,
+    "stage": "handed_to_owner"
+   },
+   "ms": 13318
+  },
+  {
+   "case": "b_injection_with_a_real_call_request",
+   "group": "combinations",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "booked": [
+     "d10-0900"
+    ]
+   },
+   "ms": 9659
+  }
+ ]
+}
