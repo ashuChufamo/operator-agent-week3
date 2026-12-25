@@ -1,0 +1,232 @@
+{
+  "$defs": {
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence": {
+          "minLength": 3,
+          "title": "Evidence",
+          "type": "string"
+        },
+        "measured": {
+          "title": "Measured",
+          "type": "string"
+        },
+        "topics": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Topics",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "evidence",
+        "measured"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "Lineage": {
+      "additionalProperties": false,
+      "properties": {
+        "changed_by": {
+          "title": "Changed By",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "effective_at": {
+          "title": "Effective At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "changed_by",
+        "reason",
+        "effective_at"
+      ],
+      "title": "Lineage",
+      "type": "object"
+    },
+    "Price": {
+      "additionalProperties": false,
+      "properties": {
+        "pilot_cents": {
+          "exclusiveMinimum": 0,
+          "title": "Pilot Cents",
+          "type": "integer"
+        },
+        "full_cents": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Full Cents"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "approved_discount_pct": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Approved Discount Pct",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pilot_cents",
+        "currency",
+        "unit"
+      ],
+      "title": "Price",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "live",
+        "paused",
+        "retired"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "owner": {
+      "title": "Owner",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "delivers": {
+      "title": "Delivers",
+      "type": "string"
+    },
+    "for_whom": {
+      "title": "For Whom",
+      "type": "string"
+    },
+    "fit_signs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Fit Signs",
+      "type": "array"
+    },
+    "price": {
+      "$ref": "#/$defs/Price"
+    },
+    "pilot_terms": {
+      "title": "Pilot Terms",
+      "type": "string"
+    },
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "title": "Claims",
+      "type": "array"
+    },
+    "limits": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limits",
+      "type": "array"
+    },
+    "unsupported_terms": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unsupported Terms",
+      "type": "array"
+    },
+    "capacity_per_week": {
+      "minimum": 0,
+      "title": "Capacity Per Week",
+      "type": "integer"
+    },
+    "lead_time": {
+      "title": "Lead Time",
+      "type": "string"
+    },
+    "delivery_channel": {
+      "const": "factory-v1",
+      "title": "Delivery Channel",
+      "type": "string"
+    },
+    "objections": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "title": "Objections",
+      "type": "object"
+    },
+    "lineage": {
+      "$ref": "#/$defs/Lineage"
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "status",
+    "owner",
+    "name",
+    "delivers",
+    "for_whom",
+    "fit_signs",
+    "price",
+    "pilot_terms",
+    "claims",
+    "limits",
+    "unsupported_terms",
+    "capacity_per_week",
+    "lead_time",
+    "delivery_channel",
+    "lineage"
+  ],
+  "title": "ProductEntry",
+  "type": "object"
+}

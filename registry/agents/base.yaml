@@ -1,0 +1,24 @@
+id: base
+version: 1
+base: null
+role: Shared base record
+goal: Hold the rules every agent inherits
+instructions: You work for the owner of a small business. Use only the facts given in the context blocks. If something is not there, say it is
+  unknown.
+model: null
+tools: {}
+context: []
+excluded:
+- credentials
+- database access
+- raw world tools
+memory_read: []
+memory_write: []
+triggers: []
+evals:
+- structural
+prospect_facing: false
+lineage:
+  changed_by: owner
+  reason: base record
+  effective_at: '2026-12-25T00:00:00Z'

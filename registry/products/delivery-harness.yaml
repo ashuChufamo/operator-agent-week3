@@ -1,0 +1,84 @@
+id: delivery-harness
+version: 1
+status: live
+owner: verified-delivery
+name: Verified Change Delivery
+delivers: Turns a written change request into a tested, versioned release.
+for_whom: Small software teams with a backlog of well-described changes to web back-office workflows
+fit_signs:
+- open backlog
+- small team
+- written specs
+price:
+  pilot_cents: 320000
+  full_cents: 1400000
+  currency: USD
+  unit: per pilot
+  approved_discount_pct: 0
+pilot_terms: one written change, one release, evidence included
+claims:
+- id: vh-gate
+  text: Each release has to pass a test gate before it goes live, and a failing gate blocks the release.
+  evidence: https://github.com/ashuChufamo/verified-delivery-harness/blob/main/CHECKS_AND_GATE.md
+  measured: '2026-12-20'
+  topics:
+  - tests
+  - quality
+  - gate
+  - review
+  - verify
+  - regression
+- id: vh-trace
+  text: Every release can be traced from the request to the commit and its test results.
+  evidence: https://github.com/ashuChufamo/verified-delivery-harness/blob/main/TRACEABILITY.md
+  measured: '2026-12-20'
+  topics:
+  - audit
+  - trace
+  - history
+  - evidence
+  - provenance
+- id: vh-live
+  text: In its submitted Week 2 Sim Hours run the harness scored 91 of 100, in a simulated service desk.
+  evidence: https://github.com/ashuChufamo/verified-delivery-harness/blob/main/RESULTS.md
+  measured: '2026-12-20'
+  topics:
+  - results
+  - proof
+  - benchmark
+  - score
+  - reference
+- id: vh-once
+  text: In that run each of the 312 scored deliveries was handled exactly once.
+  evidence: https://github.com/ashuChufamo/verified-delivery-harness/blob/main/RESULTS.md
+  measured: '2026-12-20'
+  topics:
+  - duplicate
+  - reliable
+  - reliability
+  - retries
+  - once
+limits:
+- Shown only on simulated service-desk products, not on a customer's production code
+- No security certification
+- No on-premise or air-gapped deployment
+- No mobile, embedded or mainframe work
+unsupported_terms:
+- soc 2
+- certification
+- on-premise
+- air-gapped
+- mobile app
+- embedded
+- mainframe
+- cobol
+capacity_per_week: 2
+lead_time: starts in the agreed week
+delivery_channel: factory-v1
+objections:
+  who reviews the code: vh-gate
+  how do we audit it: vh-trace
+lineage:
+  changed_by: owner
+  reason: Week 2 harness registered as the first product
+  effective_at: '2026-12-25T00:00:00Z'

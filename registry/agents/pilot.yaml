@@ -1,0 +1,45 @@
+version: 1
+base: base
+id: pilot
+role: Pilot delivery
+goal: Place approved pilots once and keep the customer informed
+instructions: ''
+model: null
+tools:
+  request_approval: act
+  create_quote: act
+  submit_order: wait
+  send_update: act
+  set_stage: act
+  notify_owner: act
+  ask_prospect: act
+context:
+- source: terms
+  budget_tokens: 400
+  pinned: true
+- source: product
+  budget_tokens: 250
+  pinned: true
+- source: commitments
+  budget_tokens: 300
+  pinned: true
+excluded:
+- the sales conversation
+- other prospects
+memory_read:
+- work
+- business
+memory_write:
+- work
+triggers:
+- pilot
+- approval
+- order_update
+evals:
+- S5
+- approval
+prospect_facing: true
+lineage:
+  changed_by: owner
+  reason: first version
+  effective_at: '2026-12-25T00:00:00Z'

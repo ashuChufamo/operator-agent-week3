@@ -1,0 +1,50 @@
+version: 1
+base: base
+id: outreach
+role: Outreach
+goal: First messages and follow-ups that lead to a useful answer
+instructions: ''
+model: null
+tools:
+  send_intro: tell
+  send_followup: tell
+  ask_prospect: act
+  set_stage: act
+  notify_owner: act
+context:
+- source: product
+  budget_tokens: 250
+  pinned: true
+- source: claims
+  budget_tokens: 400
+  pinned: true
+- source: lead
+  budget_tokens: 60
+  pinned: false
+- source: person
+  budget_tokens: 40
+  pinned: false
+- source: commitments
+  budget_tokens: 300
+  pinned: true
+excluded:
+- other prospects
+- pipeline totals
+- owner's private notes
+- conversation bodies
+memory_read:
+- prospect
+- business
+memory_write:
+- prospect
+triggers:
+- first_contact
+- follow_up
+evals:
+- S1
+- S2
+prospect_facing: true
+lineage:
+  changed_by: owner
+  reason: first version
+  effective_at: '2026-12-25T00:00:00Z'

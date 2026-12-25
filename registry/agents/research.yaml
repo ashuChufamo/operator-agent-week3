@@ -1,0 +1,34 @@
+version: 1
+base: base
+id: research
+role: Research and qualification
+goal: Learn the owner's rules, the market and who is on each lead
+instructions: Extract rules exactly as stated. Never infer a rule.
+model:
+  route: light
+  max_output_tokens: 500
+  max_context_tokens: 3000
+  max_attempts: 3
+tools:
+  ask_owner: act
+context:
+- source: owner_reply
+  budget_tokens: 700
+  pinned: true
+excluded:
+- any send tool
+- prospect messages
+memory_read:
+- business
+memory_write:
+- business
+- prospect
+triggers:
+- discover
+evals:
+- discovery
+prospect_facing: false
+lineage:
+  changed_by: owner
+  reason: first version
+  effective_at: '2026-12-25T00:00:00Z'

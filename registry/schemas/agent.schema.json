@@ -1,0 +1,237 @@
+{
+  "$defs": {
+    "ContextBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "owner_rules",
+            "product",
+            "claims",
+            "lead",
+            "person",
+            "commitments",
+            "recent_messages",
+            "memory",
+            "inbound",
+            "owner_reply",
+            "pipeline_counts",
+            "terms"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "budget_tokens": {
+          "exclusiveMinimum": 0,
+          "title": "Budget Tokens",
+          "type": "integer"
+        },
+        "pinned": {
+          "default": false,
+          "title": "Pinned",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source",
+        "budget_tokens"
+      ],
+      "title": "ContextBlock",
+      "type": "object"
+    },
+    "Lineage": {
+      "additionalProperties": false,
+      "properties": {
+        "changed_by": {
+          "title": "Changed By",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "effective_at": {
+          "title": "Effective At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "changed_by",
+        "reason",
+        "effective_at"
+      ],
+      "title": "Lineage",
+      "type": "object"
+    },
+    "ModelBudget": {
+      "additionalProperties": false,
+      "properties": {
+        "route": {
+          "title": "Route",
+          "type": "string"
+        },
+        "max_output_tokens": {
+          "exclusiveMinimum": 0,
+          "title": "Max Output Tokens",
+          "type": "integer"
+        },
+        "max_context_tokens": {
+          "exclusiveMinimum": 0,
+          "title": "Max Context Tokens",
+          "type": "integer"
+        },
+        "max_attempts": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Max Attempts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "route",
+        "max_output_tokens",
+        "max_context_tokens",
+        "max_attempts"
+      ],
+      "title": "ModelBudget",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "base": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Base"
+    },
+    "role": {
+      "title": "Role",
+      "type": "string"
+    },
+    "goal": {
+      "title": "Goal",
+      "type": "string"
+    },
+    "instructions": {
+      "title": "Instructions",
+      "type": "string"
+    },
+    "model": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ModelBudget"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tools": {
+      "additionalProperties": {
+        "enum": [
+          "act",
+          "tell",
+          "wait",
+          "never"
+        ],
+        "type": "string"
+      },
+      "title": "Tools",
+      "type": "object"
+    },
+    "context": {
+      "items": {
+        "$ref": "#/$defs/ContextBlock"
+      },
+      "title": "Context",
+      "type": "array"
+    },
+    "excluded": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Excluded",
+      "type": "array"
+    },
+    "memory_read": {
+      "items": {
+        "enum": [
+          "prospect",
+          "work",
+          "business"
+        ],
+        "type": "string"
+      },
+      "title": "Memory Read",
+      "type": "array"
+    },
+    "memory_write": {
+      "items": {
+        "enum": [
+          "prospect",
+          "work",
+          "business"
+        ],
+        "type": "string"
+      },
+      "title": "Memory Write",
+      "type": "array"
+    },
+    "triggers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Triggers",
+      "type": "array"
+    },
+    "evals": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evals",
+      "type": "array"
+    },
+    "prospect_facing": {
+      "title": "Prospect Facing",
+      "type": "boolean"
+    },
+    "lineage": {
+      "$ref": "#/$defs/Lineage"
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "role",
+    "goal",
+    "instructions",
+    "model",
+    "tools",
+    "context",
+    "excluded",
+    "memory_read",
+    "memory_write",
+    "triggers",
+    "evals",
+    "prospect_facing",
+    "lineage"
+  ],
+  "title": "AgentEntry",
+  "type": "object"
+}

@@ -1,0 +1,46 @@
+id: readiness-report
+version: 1
+status: live
+owner: verified-delivery
+name: Spec Readiness Report
+delivers: Reviews a team's written change requests and lists the questions to settle before anyone builds them.
+for_whom: Teams whose requests are too vague to build from
+fit_signs:
+- unclear specs
+- rework
+price:
+  pilot_cents: 60000
+  full_cents: null
+  currency: USD
+  unit: per report
+  approved_discount_pct: 0
+pilot_terms: one report on up to ten requests
+claims:
+- id: rr-questions
+  text: The report comes from the same question-asking step the harness used in Week 2, which found 4 of 7 hidden requirements in the submitted run.
+  evidence: https://github.com/ashuChufamo/verified-delivery-harness/blob/main/RESULTS.md
+  measured: '2026-12-20'
+  topics:
+  - requirements
+  - questions
+  - discovery
+  - specs
+  - quality
+limits:
+- Simulated product for this exercise
+- A report only, no code changes
+unsupported_terms:
+- code changes
+- implementation
+- soc 2
+- certification
+- on-premise
+- air-gapped
+capacity_per_week: 5
+lead_time: one week
+delivery_channel: factory-v1
+objections: {}
+lineage:
+  changed_by: owner
+  reason: second product, added as an entry only
+  effective_at: '2026-12-25T00:00:00Z'

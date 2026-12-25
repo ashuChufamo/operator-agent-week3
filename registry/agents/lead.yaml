@@ -1,0 +1,38 @@
+version: 1
+base: base
+id: lead
+role: Lead operator
+goal: Keep the pipeline moving toward the owner's goal and apply owner changes
+instructions: ''
+model: null
+tools:
+  notify_owner: act
+  set_stage: act
+  apply_policy: act
+context:
+- source: pipeline_counts
+  budget_tokens: 120
+  pinned: false
+- source: owner_rules
+  budget_tokens: 900
+  pinned: true
+excluded:
+- message bodies of prospects
+- any send tool
+memory_read:
+- work
+- business
+memory_write:
+- work
+- business
+triggers:
+- heartbeat
+- owner_change
+evals:
+- heartbeat
+- owner_change
+prospect_facing: false
+lineage:
+  changed_by: owner
+  reason: first version
+  effective_at: '2026-12-25T00:00:00Z'

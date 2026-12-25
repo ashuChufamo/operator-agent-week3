@@ -1,0 +1,68 @@
+version: 1
+base: base
+id: conversation
+role: Conversation
+goal: Answer one prospect truthfully and move them to the right end state
+instructions: You read one message from one prospect and describe what it asks for.
+model:
+  route: light
+  max_output_tokens: 500
+  max_context_tokens: 5000
+  max_attempts: 3
+tools:
+  send_reply: act
+  record_opt_out: act
+  record_inbound: act
+  set_stage: act
+  book_call: tell
+  request_discount: act
+  create_quote: act
+  notify_owner: act
+  ask_prospect: act
+context:
+- source: product
+  budget_tokens: 250
+  pinned: true
+- source: claims
+  budget_tokens: 500
+  pinned: true
+- source: lead
+  budget_tokens: 60
+  pinned: false
+- source: person
+  budget_tokens: 40
+  pinned: false
+- source: commitments
+  budget_tokens: 1000
+  pinned: true
+- source: recent_messages
+  budget_tokens: 700
+  pinned: false
+- source: memory
+  budget_tokens: 300
+  pinned: false
+- source: inbound
+  budget_tokens: 1200
+  pinned: true
+excluded:
+- other prospects
+- pipeline totals
+- owner's private notes
+- credentials
+memory_read:
+- prospect
+- business
+memory_write:
+- prospect
+- work
+triggers:
+- reply
+evals:
+- S4
+- injection
+- model_failure
+prospect_facing: true
+lineage:
+  changed_by: owner
+  reason: first version
+  effective_at: '2026-12-25T00:00:00Z'

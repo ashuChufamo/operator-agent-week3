@@ -1,0 +1,221 @@
+{
+  "$defs": {
+    "Constraint": {
+      "additionalProperties": false,
+      "description": "A machine-enforced owner constraint; `quote` keeps the exact source words.",
+      "properties": {
+        "type": {
+          "enum": [
+            "min_company_size",
+            "max_pilots_per_week",
+            "earliest_start_week",
+            "blackout_week",
+            "discount_max_pct",
+            "approval_over_cents",
+            "pilot_needs_approval",
+            "no_contact",
+            "min_days_between_messages",
+            "other"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "quote",
+        "source"
+      ],
+      "title": "Constraint",
+      "type": "object"
+    },
+    "Lineage": {
+      "additionalProperties": false,
+      "properties": {
+        "changed_by": {
+          "title": "Changed By",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "effective_at": {
+          "title": "Effective At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "changed_by",
+        "reason",
+        "effective_at"
+      ],
+      "title": "Lineage",
+      "type": "object"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^R\\d+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 10,
+          "title": "Text",
+          "type": "string"
+        },
+        "owner": {
+          "title": "Owner",
+          "type": "string"
+        },
+        "scope": {
+          "pattern": "^(business|product:[\\w-]+|agent:[\\w-]+)$",
+          "title": "Scope",
+          "type": "string"
+        },
+        "enforced_by": {
+          "title": "Enforced By",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "owner",
+        "scope",
+        "enforced_by"
+      ],
+      "title": "Rule",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "live",
+        "paused"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "goal": {
+      "title": "Goal",
+      "type": "string"
+    },
+    "measure": {
+      "title": "Measure",
+      "type": "string"
+    },
+    "approves": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Approves",
+      "type": "array"
+    },
+    "allowed_channels": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Allowed Channels",
+      "type": "array"
+    },
+    "max_messages_without_reply": {
+      "maximum": 10,
+      "minimum": 1,
+      "title": "Max Messages Without Reply",
+      "type": "integer"
+    },
+    "min_days_between_messages": {
+      "minimum": 0,
+      "title": "Min Days Between Messages",
+      "type": "integer"
+    },
+    "model_budget_usd": {
+      "minimum": 0,
+      "title": "Model Budget Usd",
+      "type": "number"
+    },
+    "model_calls_per_day": {
+      "minimum": 0,
+      "title": "Model Calls Per Day",
+      "type": "integer"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "minItems": 10,
+      "title": "Rules",
+      "type": "array"
+    },
+    "constraints": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Constraint"
+      },
+      "title": "Constraints",
+      "type": "array"
+    },
+    "lineage": {
+      "$ref": "#/$defs/Lineage"
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "status",
+    "name",
+    "goal",
+    "measure",
+    "approves",
+    "allowed_channels",
+    "max_messages_without_reply",
+    "min_days_between_messages",
+    "model_budget_usd",
+    "model_calls_per_day",
+    "rules",
+    "lineage"
+  ],
+  "title": "OwnerEntry",
+  "type": "object"
+}
