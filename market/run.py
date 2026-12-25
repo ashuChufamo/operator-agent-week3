@@ -49,10 +49,12 @@ def unified_registry() -> Registry:
     blocks: dict[str, dict] = {}
     for a in parts:
         for b in a.context:
+            if b.source == "owner_reply":           # the same text as `inbound`; twice would handicap this arm
+                continue
             old = blocks.get(b.source)
             blocks[b.source] = {"source": b.source, "budget_tokens": max(b.budget_tokens, old["budget_tokens"] if old else 0), "pinned": b.pinned or bool(old and old["pinned"])}
     conv = r.agents["conversation"]
-    one = AgentEntry.model_validate({**conv.model_dump(), "id": "unified", "role": "Unified operator", "tools": {k: v for a in parts for k, v in a.tools.items()},
+    one = AgentEntry.model_validate({**conv.model_dump(), "id": "unified", "model": {**conv.model.model_dump(), "max_context_tokens": 8000}, "role": "Unified operator", "tools": {k: v for a in parts for k, v in a.tools.items()},
                                      "context": list(blocks.values()), "triggers": [t for a in parts for t in a.triggers], "prospect_facing": False,
                                      "instructions": "\n".join(dict.fromkeys(a.instructions for a in parts)), "memory_read": ["prospect", "work", "business"], "memory_write": ["prospect", "work", "business"]})
     r.agents = {"unified": one}
