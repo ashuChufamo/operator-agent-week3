@@ -366,12 +366,12 @@ class Operator:
         return {"state": state, "in_flight": fl, "memory_version": str(r["memory_version"])}
 
     def stop(self, a: dict[str, Any], drain_s: float = 10.0) -> dict[str, Any]:
-        sid = str(a["stop_id"])
+        r = self.s.one("SELECT run_id FROM runs WHERE run_id=?", a["run_id"]) if a.get("run_id") else self.s.one("SELECT run_id FROM runs ORDER BY created DESC LIMIT 1")
+        run = r["run_id"] if r else None
+        sid = f"{run}|{a['stop_id']}"                # scenarios reuse stop ids, so one run's stop must never answer for another
         old = self.s.one("SELECT response FROM stops WHERE stop_id=?", sid)
         if old:
             return json.loads(old["response"])
-        r = self.s.one("SELECT run_id FROM runs ORDER BY created DESC LIMIT 1")
-        run = r["run_id"] if r else None
         if run:
             with self.s.tx():                                          # the flag is durable before anything else happens
                 self.s.x("UPDATE runs SET state='stopped' WHERE run_id=?", run)

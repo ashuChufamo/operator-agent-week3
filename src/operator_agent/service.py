@@ -31,6 +31,25 @@ def log(*a: Any) -> None:
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 
+class Quit:
+    """A stop flag that is safe to set from a signal handler. Event.set() takes a lock, so a second SIGTERM arriving
+    inside the first handler deadlocked the process and left it holding the state directory."""
+    def __init__(self) -> None:
+        self.on = False
+
+    def set(self) -> None:
+        self.on = True
+
+    def is_set(self) -> bool:
+        return self.on
+
+    def wait(self, seconds: float | None = None) -> bool:
+        end = None if seconds is None else time.time() + seconds
+        while not self.on and (end is None or time.time() < end):
+            time.sleep(0.2)
+        return self.on
+
+
 class Relay:
     def __init__(self, op: Operator, url: str, key: str) -> None:
         self.op, self.url, self.key = op, url, key
@@ -72,7 +91,7 @@ class Relay:
                 if tool == "deliver":
                     out = self.op.deliver({**a, "run_id": it.get("run_id")} if it.get("run_id") else a, budget_s=max(1.0, min(left - 12, 95)))
                 else:
-                    out = self.op.call_tool(tool, a)
+                    out = self.op.call_tool(tool, {**a, "run_id": it["run_id"]} if tool == "stop" and it.get("run_id") else a)
             args = {"message_id": mid, "output": out}
         except Exception as e:
             log("handler error", tool, type(e).__name__, str(e)[:200])
@@ -86,7 +105,7 @@ class Relay:
                 time.sleep(0.5 * (i + 1))
         log(kind, tool or it.get("type"), f"{time.time() - t0:.1f}s", str(args.get("output", args.get("error")))[:260])
 
-    def loop(self, quit_: threading.Event) -> None:
+    def loop(self, quit_: Quit) -> None:
         with ThreadPoolExecutor(8) as pool:
             while not quit_.is_set():
                 try:
@@ -168,7 +187,7 @@ def main() -> int:
         return 1
     op = Operator(var, env_routes())
     op.start_workers(1)
-    quit_ = threading.Event()
+    quit_ = Quit()
     for s in (signal.SIGTERM, signal.SIGINT):
         signal.signal(s, lambda *_: quit_.set())
     log("operator up", a.transport, "pid", os.getpid(), "providers", len(op.gw.routes["light"]))

@@ -543,6 +543,17 @@ def stop_blocks_everything(off: bool = False):
     return s["stopped"] and took < 15 and n == n2 and late["status"] == "ignored" and st == "stopped", {"seconds": round(took, 2), "writes_after_stop": n2 - n, "state": st}
 
 
+@case("found in the official contract check: stop ids repeat across runs")
+def stop_id_reused_in_next_run(off: bool = False):
+    r = Rig()
+    r.start()
+    r.op.stop({"stop_id": "s", "reason": "x"})
+    r.start("run-2")
+    again = r.op.stop({"stop_id": "s", "reason": "x"})
+    st = r.op.s.one("SELECT state FROM runs WHERE run_id='run-2'")["state"]
+    return again["stopped"] and st == "stopped", {"second_run": st}
+
+
 @case("brief: colleague writes in after an opt-out")
 def colleague_after_optout(off: bool = False):
     r = Rig()
