@@ -35,3 +35,4 @@ What went wrong, why, and what stops it now. "Seen in" says where it was observe
 13. **Paid retries for nothing.** The model wrote `null` or `false` for an empty list and we rejected it. Empty values are now accepted; real type errors are not.
 14. **Memory scopes were declared but not enforced.** Writing the documentation exposed it. Turning enforcement on showed the pilot agent writing outside its declared scope.
 15. **Model cost was understated.** The configured price per token was carried over unchecked. The listed price is about 3 times higher for input and 5 times for output. The rates are corrected, and reported costs are recomputed from the provider's token counts.
+16. **A contract check stops the open run.** The official check calls `stop` without naming a run, and an unnamed stop ends the newest one, on purpose. We ran it during practice run 3, after all its events. The kill switch stays strict; the rule is never to run a check while a run is open.

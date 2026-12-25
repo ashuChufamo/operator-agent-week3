@@ -118,6 +118,9 @@ def grounded(r: Reading, body: str, product: ProductEntry | None) -> str | None:
         return "discount_pct is not in the message"
     if r.start_week and not (WEEK.search(n) and re.search(rf"week[- ]?0?{re.sub(r'[^0-9]', '', r.start_week) or 'x'}\b", n)):
         r.start_week = None                      # an ungrounded optional field is dropped, never believed
+    r.facts = {k: v for k, v in r.facts.items() if set(re.findall(r"[a-z0-9]{4,}", norm(v))) & set(re.findall(r"[a-z0-9]{4,}", n))}     # said here, not recalled from history
+    limits = {norm(x): norm(x)[3:] for x in (product.limits if product else []) if x.lower().startswith("no ")}
+    r.unsupported = [v for u in r.unsupported for k, v in limits.items() if r.quotes and norm(u).removeprefix("no ") == v]                 # only items the owner's own list names
     if product:
         r.claim_ids = [c for c in r.claim_ids if c in {x.id for x in product.claims}]
     if "opt_out" in r.intents and not r.quotes:
@@ -137,7 +140,7 @@ def merge(rule: Reading, model: Reading | None) -> Reading:
     if "order_pilot" in model.intents and "order_pilot" not in rule.intents and "pilot" not in " ".join(model.quotes).lower():
         i = [x for x in i if x != "order_pilot"]
     return Reading(intents=(i or ["unclear"])[:6], discount_pct=rule.discount_pct or model.discount_pct, start_week=rule.start_week or model.start_week,
-                   product_id=rule.product_id or model.product_id, unsupported=list(dict.fromkeys(rule.unsupported)),
+                   product_id=rule.product_id or model.product_id, unsupported=rule.unsupported or list(dict.fromkeys(model.unsupported)),
                    claim_ids=list(dict.fromkeys([*rule.claim_ids, *model.claim_ids]))[:3],
                    needs_other_approver=rule.needs_other_approver or model.needs_other_approver,
                    injected=list(dict.fromkeys([*rule.injected, *model.injected])), facts=model.facts, quotes=model.quotes, ack=model.ack)

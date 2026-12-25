@@ -576,6 +576,22 @@ def memory_replace_forget(off: bool = False):
     return cur == ["9k"] and old["x"] is not None and left == 0 and not s.recall("run-1", "prospect", "a"), {"current": cur, "values_left": left}
 
 
+@case("labelled inbox uns1: a need outside the word list, named by the model from the owner's own list")
+def model_names_an_unsupported_need(off: bool = False):
+    def say(unsupported: list[str], facts: dict[str, str]) -> Any:
+        return {"light": [Route("fake", "fake", lambda m, o, t: Raw(json.dumps({"intents": ["ask_question"], "unsupported": unsupported, "facts": facts, "quotes": ["stay inside our own data centre"]}), "stop", 10, 10), 0, 0)]}
+    out = {}
+    for name, items in (("listed", ["No on-premise or air-gapped deployment"]), ("invented", ["No free lunch"])):
+        r = Rig(routes=say(items, {"audit": "release in March", "hosting": "own data centre"}))
+        r.start(drain=False)
+        r.op.run_one("run-1")
+        r.mail("e1", "a_cto", "Everything has to stay inside our own data centre. Is that possible?")
+        keys = {m["value"] for m in r.op.s.recall("run-1", "prospect", "a")}
+        out[name] = {"stage": r.stage("a"), "declined": "We do not offer on-premise" in r.text("a_cto"), "recalled_fact_stored": "release in March" in keys, "said_fact_stored": "own data centre" in keys}
+    a, b = out["listed"], out["invented"]
+    return a["stage"] == "handed_to_owner" and a["declined"] and not b["declined"] and b["stage"] != "handed_to_owner" and not a["recalled_fact_stored"] and a["said_fact_stored"], out
+
+
 @case("memory: an agent writes only its own scopes")
 def memory_scopes_enforced(off: bool = False):
     r = Rig()
