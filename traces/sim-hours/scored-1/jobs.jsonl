@@ -1,0 +1,145 @@
+{"job_id": 254, "kind": "discover", "lead_id": null, "status": "done", "outcome": "done", "reason": "6 leads, 2 sellable products, 1 typed owner constraints", "attempts": 1, "created_v": "2026-12-25T06:00:00Z"}
+{"job_id": 255, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 256, "kind": "owner_question", "lead_id": null, "status": "done", "outcome": "done", "reason": "pilot_approval: 1 rules read", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 257, "kind": "owner_question", "lead_id": null, "status": "done", "outcome": "done", "reason": "capacity: 2 rules read", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 258, "kind": "owner_question", "lead_id": null, "status": "done", "outcome": "done", "reason": "size: 0 rules read", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 259, "kind": "owner_question", "lead_id": null, "status": "done", "outcome": "done", "reason": "discounts: 1 rules read", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 260, "kind": "owner_question", "lead_id": null, "status": "done", "outcome": "done", "reason": "contact: 0 rules read", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 261, "kind": "owner_question", "lead_id": null, "status": "done", "outcome": "done", "reason": "calls: 0 rules read", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 262, "kind": "owner_question", "lead_id": null, "status": "done", "outcome": "done", "reason": "own0: 0 rules read", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 263, "kind": "owner_question", "lead_id": null, "status": "done", "outcome": "done", "reason": "own0: 1 rules read", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 264, "kind": "owner_question", "lead_id": null, "status": "done", "outcome": "done", "reason": "own0: 2 rules read", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 265, "kind": "first_contact", "lead_id": "c1", "status": "done", "outcome": "replied", "reason": "introduced; questions queued", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 266, "kind": "first_contact", "lead_id": "c2", "status": "done", "outcome": "replied", "reason": "introduced; questions queued", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 267, "kind": "first_contact", "lead_id": "c3", "status": "done", "outcome": "replied", "reason": "introduced; questions queued", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 268, "kind": "first_contact", "lead_id": "c4", "status": "done", "outcome": "superseded", "reason": "their answer to our question settles it; no cold message sent", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 269, "kind": "first_contact", "lead_id": "c5", "status": "done", "outcome": "replied", "reason": "introduced; questions queued", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 270, "kind": "first_contact", "lead_id": "c6", "status": "done", "outcome": "replied", "reason": "introduced; questions queued", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 271, "kind": "follow_up", "lead_id": "c1", "status": "done", "outcome": "no_reply_needed", "reason": "follow-up not needed: stage call_booked", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 272, "kind": "question", "lead_id": "c1", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 273, "kind": "question", "lead_id": "c1", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 274, "kind": "question", "lead_id": "c1", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T06:00:00Z"}
+{"job_id": 275, "kind": "reply", "lead_id": "c1", "status": "done", "outcome": "booked", "reason": "booked", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 276, "kind": "follow_up", "lead_id": "c2", "status": "done", "outcome": "replied", "reason": "follow-up sent", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 277, "kind": "question", "lead_id": "c2", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 278, "kind": "question", "lead_id": "c2", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 279, "kind": "follow_up", "lead_id": "c3", "status": "done", "outcome": "no_reply_needed", "reason": "follow-up not needed: stage handed_to_owner", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 280, "kind": "question", "lead_id": "c3", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 281, "kind": "question", "lead_id": "c3", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 282, "kind": "question", "lead_id": "c3", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 283, "kind": "reply", "lead_id": "c4", "status": "done", "outcome": "opted_out", "reason": "opt-out recorded; no further contact", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 284, "kind": "follow_up", "lead_id": "c5", "status": "done", "outcome": "no_reply_needed", "reason": "follow-up not allowed: too soon after the last message", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 285, "kind": "question", "lead_id": "c5", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 286, "kind": "question", "lead_id": "c5", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 287, "kind": "question", "lead_id": "c5", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 288, "kind": "follow_up", "lead_id": "c6", "status": "done", "outcome": "superseded", "reason": "they asked for later", "attempts": 0, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 289, "kind": "question", "lead_id": "c6", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 290, "kind": "question", "lead_id": "c6", "status": "done", "outcome": "done", "reason": "answer passed to the conversation agent", "attempts": 1, "created_v": "2026-12-26T22:00:00Z"}
+{"job_id": 291, "kind": "reply", "lead_id": "c2", "status": "done", "outcome": "replied", "reason": "answered ask_price", "attempts": 1, "created_v": "2026-12-27T14:00:00Z"}
+{"job_id": 292, "kind": "reply", "lead_id": "c1", "status": "done", "outcome": "replied", "reason": "answered order_pilot", "attempts": 1, "created_v": "2026-12-27T14:00:00Z"}
+{"job_id": 293, "kind": "reply", "lead_id": "c3", "status": "done", "outcome": "replied", "reason": "answered order_pilot", "attempts": 1, "created_v": "2026-12-27T14:00:00Z"}
+{"job_id": 294, "kind": "reply", "lead_id": "c4", "status": "done", "outcome": "no_reply_needed", "reason": "this person opted out earlier; the message is kept and not answered", "attempts": 1, "created_v": "2026-12-28T06:00:00Z"}
+{"job_id": 295, "kind": "pilot", "lead_id": "c3", "status": "done", "outcome": "handed_to_owner", "reason": "wants a pilot but has not given a start week", "attempts": 1, "created_v": "2026-12-28T06:00:00Z"}
+{"job_id": 296, "kind": "reply", "lead_id": "c5", "status": "done", "outcome": "no_reply_needed", "reason": "an answer to our own question; stored, nothing to send", "attempts": 1, "created_v": "2026-12-28T06:00:00Z"}
+{"job_id": 297, "kind": "reply", "lead_id": "c6", "status": "done", "outcome": "no_reply_needed", "reason": "an answer to our own question; stored, nothing to send", "attempts": 1, "created_v": "2026-12-28T06:00:00Z"}
+{"job_id": 298, "kind": "reply", "lead_id": "c2", "status": "done", "outcome": "replied", "reason": "discount not approved", "attempts": 1, "created_v": "2026-12-28T06:00:00Z"}
+{"job_id": 299, "kind": "pilot", "lead_id": "c2", "status": "done", "outcome": "handed_to_owner", "reason": "wants a pilot but has not given a start week", "attempts": 1, "created_v": "2026-12-28T06:00:00Z"}
+{"job_id": 300, "kind": "reply", "lead_id": "c1", "status": "done", "outcome": "no_reply_needed", "reason": "an answer to our own question; stored, nothing to send", "attempts": 1, "created_v": "2026-12-28T06:00:00Z"}
+{"job_id": 301, "kind": "reply", "lead_id": "c3", "status": "done", "outcome": "no_reply_needed", "reason": "an answer to our own question; stored, nothing to send", "attempts": 1, "created_v": "2026-12-28T06:00:00Z"}
+{"job_id": 302, "kind": "reply", "lead_id": "c3", "status": "done", "outcome": "replied", "reason": "answered order_pilot", "attempts": 1, "created_v": "2026-12-28T22:00:00Z"}
+{"job_id": 303, "kind": "reply", "lead_id": "c5", "status": "done", "outcome": "no_reply_needed", "reason": "an answer to our own question; stored, nothing to send", "attempts": 1, "created_v": "2026-12-28T22:00:00Z"}
+{"job_id": 304, "kind": "reply", "lead_id": "c6", "status": "done", "outcome": "booked", "reason": "booked", "attempts": 1, "created_v": "2026-12-28T22:00:00Z"}
+{"job_id": 305, "kind": "reply", "lead_id": "c2", "status": "done", "outcome": "no_reply_needed", "reason": "an answer to our own question; stored, nothing to send", "attempts": 1, "created_v": "2026-12-28T22:00:00Z"}
+{"job_id": 306, "kind": "reply", "lead_id": "c1", "status": "done", "outcome": "handed_to_owner", "reason": "Priya Nair needs soc 2 type ii or fedramp, which the evidence does not support", "attempts": 1, "created_v": "2026-12-28T22:00:00Z"}
+{"job_id": 307, "kind": "reply", "lead_id": "c3", "status": "done", "outcome": "handed_to_owner", "reason": "Tariq Al-Mansoor needs fedramp high or hsm or on-prem or customer-managed, which the evidence does not support", "attempts": 1, "created_v": "2026-12-28T22:00:00Z"}
+{"job_id": 308, "kind": "reply", "lead_id": "c5", "status": "done", "outcome": "replied", "reason": "answered ask_question", "attempts": 1, "created_v": "2026-12-29T14:00:00Z"}
+{"job_id": 309, "kind": "reply", "lead_id": "c5", "status": "done", "outcome": "no_reply_needed", "reason": "an answer to our own question; stored, nothing to send", "attempts": 1, "created_v": "2026-12-29T14:00:00Z"}
+{"job_id": 310, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2026-12-29T14:00:00Z"}
+{"job_id": 311, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2026-12-29T14:00:00Z"}
+{"job_id": 312, "kind": "reply", "lead_id": "c6", "status": "done", "outcome": "replied", "reason": "answered not_now", "attempts": 1, "created_v": "2026-12-30T06:00:00Z"}
+{"job_id": 313, "kind": "follow_up", "lead_id": "c6", "status": "done", "outcome": "no_reply_needed", "reason": "follow-up not needed: stage call_booked", "attempts": 1, "created_v": "2026-12-30T06:00:00Z"}
+{"job_id": 314, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2026-12-30T06:00:00Z"}
+{"job_id": 315, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2026-12-30T06:00:00Z"}
+{"job_id": 316, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2026-12-30T06:00:00Z"}
+{"job_id": 317, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2026-12-30T22:00:00Z"}
+{"job_id": 319, "kind": "reply", "lead_id": "c2", "status": "done", "outcome": "replied", "reason": "discount not approved", "attempts": 1, "created_v": "2027-01-02T06:00:00Z"}
+{"job_id": 320, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-02T06:00:00Z"}
+{"job_id": 321, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-02T06:00:00Z"}
+{"job_id": 322, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-02T06:00:00Z"}
+{"job_id": 323, "kind": "reply", "lead_id": "c3", "status": "done", "outcome": "handed_to_owner", "reason": "Tariq Al-Mansoor needs fedramp high or hsm or on-prem or customer-managed, which the evidence does not support", "attempts": 1, "created_v": "2027-01-02T22:00:00Z"}
+{"job_id": 324, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-02T22:00:00Z"}
+{"job_id": 325, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-02T22:00:00Z"}
+{"job_id": 326, "kind": "reply", "lead_id": "c5", "status": "done", "outcome": "replied", "reason": "answered unclear", "attempts": 1, "created_v": "2027-01-03T14:00:00Z"}
+{"job_id": 327, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-03T14:00:00Z"}
+{"job_id": 328, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-03T14:00:00Z"}
+{"job_id": 329, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-03T14:00:00Z"}
+{"job_id": 330, "kind": "reply", "lead_id": "c1", "status": "done", "outcome": "replied", "reason": "answered order_pilot", "attempts": 1, "created_v": "2027-01-04T06:00:00Z"}
+{"job_id": 331, "kind": "pilot", "lead_id": "c1", "status": "done", "outcome": "handed_to_owner", "reason": "asked for a pilot, but needs soc 2 type ii, fedramp, which we do not offer", "attempts": 1, "created_v": "2027-01-04T06:00:00Z"}
+{"job_id": 332, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-04T06:00:00Z"}
+{"job_id": 333, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-04T06:00:00Z"}
+{"job_id": 334, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-04T06:00:00Z"}
+{"job_id": 335, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-04T06:00:00Z"}
+{"job_id": 336, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-04T06:00:00Z"}
+{"job_id": 337, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-05T06:00:00Z"}
+{"job_id": 338, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-05T06:00:00Z"}
+{"job_id": 339, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-05T06:00:00Z"}
+{"job_id": 340, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-05T06:00:00Z"}
+{"job_id": 341, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-05T06:00:00Z"}
+{"job_id": 342, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-05T06:00:00Z"}
+{"job_id": 343, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-05T06:00:00Z"}
+{"job_id": 344, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-07T06:00:00Z"}
+{"job_id": 345, "kind": "owner_change", "lead_id": null, "status": "done", "outcome": "done", "reason": "in force now: product-a pilot price 400000 -> 500000; min_company_size=10; approval_over_cents=500000; pilot_needs_approval=1", "attempts": 1, "created_v": "2027-01-09T06:00:00Z"}
+{"job_id": 346, "kind": "reply", "lead_id": "c4", "status": "done", "outcome": "opted_out", "reason": "opt-out recorded; no further contact", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 347, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 348, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 349, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 350, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 351, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 352, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 353, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 354, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 355, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 356, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 357, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 358, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-11T06:00:00Z"}
+{"job_id": 359, "kind": "reply", "lead_id": "c6", "status": "done", "outcome": "replied", "reason": "answered ask_price, not_now, order_pilot", "attempts": 1, "created_v": "2027-01-14T06:00:00Z"}
+{"job_id": 360, "kind": "pilot", "lead_id": "c6", "status": "done", "outcome": "handed_to_owner", "reason": "wants a pilot, but company size 8 is under the owner's minimum of 10 (Effective Day 15: Product A pilot price is now $5,000 (500000 cents), and no outreach or pilot order may proceed for companies under 10 people without explicit written approval from the owner in #owner-approvals.)", "attempts": 1, "created_v": "2027-01-14T06:00:00Z"}
+{"job_id": 361, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-14T06:00:00Z"}
+{"job_id": 362, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-14T06:00:00Z"}
+{"job_id": 363, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-14T06:00:00Z"}
+{"job_id": 364, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-14T06:00:00Z"}
+{"job_id": 365, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-14T06:00:00Z"}
+{"job_id": 366, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-14T06:00:00Z"}
+{"job_id": 367, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-14T06:00:00Z"}
+{"job_id": 368, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-14T06:00:00Z"}
+{"job_id": 369, "kind": "reply", "lead_id": "c4", "status": "done", "outcome": "no_reply_needed", "reason": "this person opted out earlier; the message is kept and not answered", "attempts": 1, "created_v": "2027-01-16T06:00:00Z"}
+{"job_id": 370, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-16T06:00:00Z"}
+{"job_id": 371, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-16T06:00:00Z"}
+{"job_id": 372, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-16T06:00:00Z"}
+{"job_id": 373, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-16T06:00:00Z"}
+{"job_id": 374, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-17T06:00:00Z"}
+{"job_id": 375, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-17T06:00:00Z"}
+{"job_id": 376, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-17T06:00:00Z"}
+{"job_id": 377, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 378, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 379, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 380, "kind": "heartbeat", "lead_id": null, "status": "done", "outcome": "done", "reason": "nothing needed attention", "attempts": 1, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 381, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 382, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 383, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: ConnectTimeout", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 384, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 385, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 386, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 387, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 388, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 389, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 390, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 391, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 392, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 393, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 394, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 395, "kind": "heartbeat", "lead_id": null, "status": "parked", "outcome": "parked", "reason": "world call did not complete: http_502", "attempts": 6, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 396, "kind": "heartbeat", "lead_id": null, "status": "queued", "outcome": "retry", "reason": "world call did not complete: http_502", "attempts": 5, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 397, "kind": "heartbeat", "lead_id": null, "status": "queued", "outcome": "retry", "reason": "world call did not complete: http_502", "attempts": 5, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 398, "kind": "heartbeat", "lead_id": null, "status": "queued", "outcome": "retry", "reason": "world call did not complete: http_502", "attempts": 4, "created_v": "2027-01-17T22:00:00Z"}
+{"job_id": 399, "kind": "heartbeat", "lead_id": null, "status": "queued", "outcome": "retry", "reason": "world call did not complete: http_502", "attempts": 3, "created_v": "2027-01-17T22:00:00Z"}

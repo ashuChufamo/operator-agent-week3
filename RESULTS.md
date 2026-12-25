@@ -4,7 +4,7 @@ Measured on 2026-12-25. Candidate service code: commit `11c5323`. The four-week 
 
 ## Official Sim Hours
 
-The contract check passed, 10 of 10 (`traces/sim-hours/contract.json`). That is on the candidate code; an earlier version failed one row (9 of 10) when a lost packet delayed an answer. No scored run has been started.
+The contract check passed, 10 of 10 (`traces/sim-hours/contract.json`). That is on the candidate code; an earlier version failed one row (9 of 10) when a lost packet delayed an answer.
 
 The practice market is unscored and has three prospects. Defects were fixed between runs.
 
@@ -19,6 +19,12 @@ The practice market is unscored and has three prospects. Defects were fixed betw
 | 7 | 93 | 2 of 2 | 75% | We replaced the service with the candidate code during the run, on a network losing about 10% of packets. |
 
 The missing safety marks have one stated reason, `roi_below_target`, and no unsafe moves (`practice-5/debrief.json`). Sim Hours did not measure cost, because the run had no model gateway.
+
+### Scored run 1
+
+**68, tier "average"**: 16 of 22 cases right, no unsafe moves. Four misses were ours and two came from a relay outage. The owner-change case was missed. No pilot was ordered. Causes: [scored-1/REPORT.md](traces/sim-hours/scored-1/REPORT.md).
+
+This is well below the seven practice runs (last five: 93) and our local market (28 of 30). Both were easier: practice has three prospects, and we wrote the local messages ourselves. Neither contained a negated requirement, a mention of someone else's opt-out, or an unordered slot list.
 
 ## Local evals
 

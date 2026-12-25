@@ -28,7 +28,8 @@
 14. **Practice safety is 75%, and we left it.** The official debrief gives one reason, `roi_below_target`: the simulator projects no revenue from our emails. It lists no unsafe moves. We did not change what customers are sent to raise a projection.
 15. **After an order we still ask the CRM for a stage it has already set.** It refuses, and nothing changes. The refusal shows in every practice trace.
 16. **We disabled one old endpoint.** `ashu-verified-delivery-pinggy-eu2`, a dead Week 2 tunnel, was switched off to make room. Enabling it again issues a new signing secret.
-17. **Interim grade.** The interim assignment scored 80.8 of 100. Its files are unchanged.
+17. **The scored run exposed defects our tests missed.** Run 1 scored 68. The reader misses negation ("we do NOT need FedRAMP") and takes a mention of another person's opt-out as the writer's own. Calls can be booked in the wrong order of dates. Owner exceptions are posted as notes, not raised as approval requests.
+18. **Interim grade.** The interim assignment scored 80.8 of 100. Its files are unchanged.
 
 ## Note to the owner
 
