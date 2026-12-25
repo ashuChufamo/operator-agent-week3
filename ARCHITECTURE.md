@@ -37,6 +37,9 @@ Each agent is a registry record: role, instructions, context recipe, tools with 
 - **Exactly once.** The action's key names the business intent (`order:ord-t01-…`, `contact:t01:0`), not the event that caused it. The row is saved before the call, and the same key goes to the world. If an answer is lost, the executor looks the effect up before trying again.
 - **Crash safety.** Every step is saved before the next begins. A new process requeues work whose owner died and skips finished steps.
 - **Approvals.** An approval is bound to a hash of the exact order. On resume the executor checks again: consent, price, week, capacity, stop flag. A changed order needs a new approval.
+- **Owner exceptions.** A discount or a company under the size limit becomes a written request (`approvals.py`) with its terms and rule version. Only the authenticated owner channel can answer it; a prospect's words never can. It lapses after ten days, and a changed price or rule voids it and asks again.
+- **Needs and consent.** Code and model each read whether a capability is required (`needs.py`) and whose opt-out is meant (`consent.py`). Disagreement becomes a question to the customer.
+- **Relay.** Events and answers are saved before they are acknowledged, so a restart can finish or resend them (`service.py`).
 - **Stop.** The flag is written first, then the write gate drains. The executor checks the flag inside the gate, so work already running cannot write.
 - **Owner changes.** A new price or rule becomes a new registry version. Checks read the version in force at the moment of writing.
 - **Injection.** Prospect text goes only into a block marked as data. The output is a typed form with no field for a tool, recipient or approval. Recipients come from the database. Outbound text is checked against product claims, the price in force, other customers' names and secrets.

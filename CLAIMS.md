@@ -8,6 +8,7 @@
 | Every executable case passed on all five trials | `evals/results/cases-summary.json`, raw trials beside it |
 | Fourteen faults come back when their guard is switched off, in local fixtures only | same files, `guard_off` rows |
 | It reaches 28 of 30 right end states in our own four-week simulation; the other two teams never answer | `evals/results/market-*.json`, `traces/local` |
+| On messages it had not seen, with a model, the remediated code got 34 of 41 right and the Run 1 code 19 of 41 | `evals/results/heldout-*-first-*-live.json`, `evals/heldout_b.py`, `evals/heldout_c.py` |
 | A second product needs only configuration | case `second_product`, teams.yaml t08 |
 
 ## Known gaps
@@ -28,8 +29,14 @@
 14. **Practice safety is 75%, and we left it.** The official debrief gives one reason, `roi_below_target`: the simulator projects no revenue from our emails. It lists no unsafe moves. We did not change what customers are sent to raise a projection.
 15. **After an order we still ask the CRM for a stage it has already set.** It refuses, and nothing changes. The refusal shows in every practice trace.
 16. **We disabled one old endpoint.** `ashu-verified-delivery-pinggy-eu2`, a dead Week 2 tunnel, was switched off to make room. Enabling it again issues a new signing secret.
-17. **The scored run exposed defects our tests missed.** Run 1 scored 68. The reader misses negation ("we do NOT need FedRAMP") and takes a mention of another person's opt-out as the writer's own. Calls can be booked in the wrong order of dates. Owner exceptions are posted as notes, not raised as approval requests.
+17. **The remediated code has no official result.** Run 1 scored 68 on older code. The defects it exposed are fixed and tested locally, but no scored, practice or contract run has used the new code.
 18. **Interim grade.** The interim assignment scored 80.8 of 100. Its files are unchanged.
+
+19. **About one unseen message in six is still handled wrongly.** With a model, 7 of 41 first results were wrong. One booked a day the customer had ruled out, one recorded an opt-out nobody asked for, and two removed one person when the whole company had asked. The other three stopped or questioned an order that could have gone ahead, or worded a refusal badly. Without a model the rules got 28 of 41, and on the third set no more than the old code.
+20. **The held-out cases are ours.** The same author wrote the code and the cases. Two answer keys were wrong and were corrected after the first run.
+21. **An outage at the relay still loses events.** If Sim Hours cannot hand us an event, our retries cannot recover it. MW-21 and MW-22 were such events.
+22. **A booked call cannot be moved.** Sim Hours has no tool to cancel or move one. The operator says so and tells the owner.
+23. **The owner's exception may never be answered.** If the simulated owner ignores a request, the prospect ends handed over, with nothing ordered. That is safe but may still count as a miss.
 
 ## Note to the owner
 

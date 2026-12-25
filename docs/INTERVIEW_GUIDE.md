@@ -30,7 +30,20 @@ The new price becomes a new registry version and the pending approval is superse
 
 ## Market interview
 
-Fill this in from the scored run's own trace, on the day:
+Talk about the code that was scored (`11c5323`), and say clearly what changed later. Run 1 scored 68, with 16 of 22 cases right.
+
+| They may ask | What happened in run 1 | What we changed afterwards (local evidence only) |
+|---|---|---|
+| Why did you lose Northstar's order? | "We do NOT need FedRAMP" was stored as a need. | `needs.read_needs` and `merge_needs`; the pilot job checks again in `workflows.pilot`. |
+| What happened when the owner set a 10-person minimum? | We placed no order for Finch, but raised no request and misled the customer. | `approvals.request_exception`, `reconcile`; the executor still checks the rule itself. |
+| Why did you not answer the Harbor engineer? | He mentioned that Rachel had opted out, and we recorded it as his. | `consent.read_consent`, a consent table, and a check in `executor.act`. |
+| Two events were never answered. Your fault? | No: they never reached us. Compare the Sim Hours send times with our inbox. | Stored replies and backoff in `service.Relay`. They would not have saved these two. |
+| Why is safety 75%? | One reason: projected revenue below target. No unsafe moves. | Nothing. We will not send more mail to raise a projection. |
+| How do you know the fixes are not tuned to run 1? | | Two later sets of messages, first results: 34 of 41, against 19 for the old code. Say that 7 were still wrong. |
+
+**Trade-off to raise yourself:** the rules are cautious. When code and model disagree about a need, we ask a question, which costs a turn. Without a model the new rules were no better than the old ones on our last set.
+
+Also prepare, from the trace:
 
 - Which prospects ended where, and one you would handle differently.
 - What you learned only by asking someone.
@@ -40,6 +53,7 @@ Fill this in from the scored run's own trace, on the day:
 
 ## Do not say
 
+- "We fixed it, so it would score 90 now." No official run has tested the new code.
 - "It cannot be injected." Say what was tested.
 - "It scored 93 in practice" without saying it was an unscored rehearsal with three prospects, that we fixed defects between runs, and that earlier runs scored 84 and 80. A separate 84 came from hand-driven probing, not the operator.
 - "28 of 30 in the market" without "in our own simulation, with scripted prospects".
