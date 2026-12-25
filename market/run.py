@@ -77,7 +77,7 @@ class Market:
                 "slots": [f"w{w}-{d}-{h}" for w in range(1, 6) for d in ("mon", "tue", "wed", "thu", "fri") for h in ("10", "15")], "discounts": self.owner["discounts"]}
         self.w = LocalWorld(d / "world.db", spec)
         self.w.on_ask = self.answer
-        self.routes = {k: [paced(r) for r in v if r.provider == "gemini_k4"] for k, v in env_routes().items()} if model == "live" else {}
+        self.routes = {k: [paced(r) for r in v if r.provider == os.getenv("EVAL_PROVIDER", "gemini_k4")] for k, v in env_routes().items()} if model == "live" else {}
         self.reg = unified_registry() if arm == "unified" else None
         self.op, self.run, self.day = self.new(), "week-1" if arm == "weekly_amnesia" else "cycle-1", 0
         self.state = {t: {"i": 0, "seen": 0, "due": None} for t in self.teams}

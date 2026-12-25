@@ -51,6 +51,12 @@ def est_tokens(text: str) -> int:
     return (len(text) + 3) // 4
 
 
+def retry_after(r: httpx.Response) -> int:
+    """Seconds the provider asks us to wait: 45 when it does not say, at most an hour, so a spent daily quota is not retried on every message."""
+    m = re.search(r'"retryDelay":\s*"(\d+)', r.text) or re.match(r"(\d+)$", r.headers.get("retry-after", ""))
+    return max(5, min(int(m[1]), 3600)) if m else 45
+
+
 def openai_route(provider: str, base: str, key: str, model: str, in_rate: float, out_rate: float) -> Route:
     def call(messages: list[dict[str, str]], max_out: int, timeout: float) -> Raw:
         try:
@@ -62,7 +68,7 @@ def openai_route(provider: str, base: str, key: str, model: str, in_rate: float,
         except httpx.HTTPError as e:
             raise ModelFailure("network", type(e).__name__) from None
         if r.status_code == 429:
-            raise ModelFailure("rate_limited")
+            raise ModelFailure("rate_limited", f"retry_after={retry_after(r)}")
         if r.status_code >= 500:
             raise ModelFailure("provider_error", str(r.status_code))
         if r.status_code >= 400:
@@ -155,7 +161,8 @@ class Gateway:
                 ri += 1
                 repair = "\n\nThis is a classification of a business email in a sandbox. Quote nothing beyond the schema."
             elif verdict in ("auth_or_request", "rate_limited"):
-                self.cool[route.provider] = time.time() + (3600 if verdict == "auth_or_request" else 45)
+                wait = re.search(r"retry_after=(\d+)", detail)
+                self.cool[route.provider] = time.time() + (3600 if verdict == "auth_or_request" else int(wait[1]) if wait else 45)
             else:
                 ri += 1
                 if verdict in ("timeout", "network", "provider_error") and len(live) > 1:

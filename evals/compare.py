@@ -16,7 +16,7 @@ from operator_agent.interpret import Reading
 ap = argparse.ArgumentParser(); ap.add_argument("arm", choices=["specialist", "unified", "reduced", "rules"]); ap.add_argument("--trial", type=int, default=1); a = ap.parse_args()
 for f in filter(None, os.getenv("OPERATOR_EXTRA_ENV", "").split(":")): load_dotenv(f, override=False)
 D = yaml.safe_load((ROOT / "evals/inbox.yaml").read_text())
-routes = {} if a.arm == "rules" else {k: [paced(r) for r in v if r.provider == "gemini_k4"] for k, v in env_routes().items()}
+routes = {} if a.arm == "rules" else {k: [paced(r) for r in v if r.provider == os.getenv("EVAL_PROVIDER", "gemini_k4")] for k, v in env_routes().items()}
 r = Rig({"memory", "history"} if a.arm == "reduced" else set(), routes=routes)
 if a.arm == "unified": r.op.reg = unified_registry()
 r.start(drain=False); r.op.run_one("run-1"); s, op = r.op.s, r.op
