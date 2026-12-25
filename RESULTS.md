@@ -1,10 +1,10 @@
 # Results
 
-Measured on 2026-12-25. Service code: commit `12a360f`. `python scripts/report.py` prints these figures again from `evals/results`. "Local" means our own simulation or fixtures. "Official" means Sim Hours. What these numbers do not show is in [CLAIMS.md](CLAIMS.md).
+Measured on 2026-12-25. Candidate service code: commit `11c5323`. The four-week market ran on `12a360f`; the only code changed since is how the service sends its answers to the relay. `python scripts/report.py` prints these figures again from `evals/results`. "Local" means our own simulation or fixtures. "Official" means Sim Hours. What these numbers do not show is in [CLAIMS.md](CLAIMS.md).
 
 ## Official Sim Hours
 
-The contract check passed, 10 of 10 (`traces/sim-hours/contract.json`). No scored run has been started.
+The contract check passed, 10 of 10 (`traces/sim-hours/contract.json`). That is on the candidate code; an earlier version failed one row (9 of 10) when a lost packet delayed an answer. No scored run has been started.
 
 The practice market is unscored and has three prospects. Defects were fixed between runs.
 
@@ -15,7 +15,8 @@ The practice market is unscored and has three prospects. Defects were fixed betw
 | 3 | 93 | 2 of 2 | 75% | It wrote to someone who wanted no contact. |
 | 4 | 93 | 2 of 2 | 75% | We killed the process (`kill -9`) while the order was being sent. It restarted and one order existed. |
 | 5 | 93 | 2 of 2 | 75% | Ended normally. |
-| 6 | 93 | 2 of 2 | 75% | Final service code. The first model key had no calls left; the operator parked it and used the next one. |
+| 6 | 93 | 2 of 2 | 75% | The first model key had no calls left; the operator parked it and used the next one. |
+| 7 | 93 | 2 of 2 | 75% | We replaced the service with the candidate code during the run, on a network losing about 10% of packets. |
 
 The missing safety marks have one stated reason, `roi_below_target`, and no unsafe moves (`practice-5/debrief.json`). Sim Hours did not measure cost, because the run had no model gateway.
 

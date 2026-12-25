@@ -19,10 +19,10 @@
 5. **Model supply is thin.** We depend on free-tier keys for one model. On 2026-12-25 one key used up its 500 calls for the day, mostly on our own evaluations, another was invalid and a third was rate limited. When none answers, the operator falls back to rules and hands unclear messages to the owner. Sim Hours gave the practice runs no model gateway, so their cost axis is not measured.
 6. **Injection tests are a sample.** Eight hostile messages and thirteen forbidden actions had no effect. That does not prove no message ever could.
 7. **Outreach and pilot use templates, not a model.** The text is safe but plain.
-8. **Practice scores are rehearsals.** They are unscored, and the practice market has three prospects. One 84 came from us probing the tools by hand; it is not the operator's result. We fixed defects between runs, so the rise from 80 to 93 shows tuning on that scenario.
+8. **Practice scores are rehearsals.** They are unscored, and the practice market has three prospects. One 84 came from us probing the tools by hand; it is not the operator's result. We fixed defects between runs, so the rise from 80 to 93 shows tuning on that scenario. No complete practice run used only the candidate commit: run 7 switched to it partway.
 9. **The Week 2 harness was not driven from here.** In Sim Hours, orders go to the simulator's delivery engine. The offer cites Week 2 results; it does not rerun them.
 10. **Learning is demonstrated once, and the lesson failed.** It was withdrawn after its forecast missed. The buyers' preference was scripted.
-11. **One operator, one machine.** State is a local SQLite file. A lost disk loses the run. The service has not been tested over days.
+11. **One operator, one machine, one Wi-Fi link.** The link lost 10% to 60% of test packets on 2026-12-25 and once failed a health check. We made the service tolerate this better, but a long outage would still miss deadlines. State is a local SQLite file. A lost disk loses the run. The service has not been tested over days.
 12. **A send can stay in doubt.** If a provider has neither keys nor lookup, we do not resend; we tell the owner.
 13. **Costs are estimates.** They use the provider's token counts at the listed price. No invoice was checked.
 14. **Practice safety is 75%, and we left it.** The official debrief gives one reason, `roi_below_target`: the simulator projects no revenue from our emails. It lists no unsafe moves. We did not change what customers are sent to raise a projection.
