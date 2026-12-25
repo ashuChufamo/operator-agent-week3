@@ -3,8 +3,8 @@
  "arm": "specialist",
  "model": "live",
  "seed": 1,
- "wall_s": 340.5,
- "right_end_states": 27,
+ "wall_s": 303.9,
+ "right_end_states": 28,
  "of": 30,
  "still_open_as_expected": 2,
  "goal": 18,
@@ -187,11 +187,11 @@
    "company": "Mosaic Bio",
    "kind": "declines",
    "unusual": null,
-   "end": "opted_out",
+   "end": "declined",
    "right": [
     "declined"
    ],
-   "ok": false,
+   "ok": true,
    "open": false,
    "our_messages": 1
   },
@@ -423,15 +423,15 @@
   "provider_reported": {
    "calls": 46,
    "input_tokens": 41897,
-   "output_tokens": 7104,
+   "output_tokens": 7106,
    "verdicts": {
     "ok": 42,
     "schema_invalid": 2,
     "semantic_invalid": 2
    },
-   "median_ms": 4693
+   "median_ms": 4574
   },
-  "cost_usd_at_list_price": 0.02113,
+  "cost_usd_at_list_price": 0.021133,
   "cost_basis": {
    "list_price_estimate": 46
   },
@@ -439,8 +439,8 @@
    "conversation": {
     "calls": 46,
     "in": 41897,
-    "out": 7104,
-    "usd": 0.02113
+    "out": 7106,
+    "usd": 0.021133
    }
   },
   "by_day": {
@@ -471,8 +471,8 @@
    "2026-12-06T09:00:00Z": {
     "calls": 7,
     "in": 4872,
-    "out": 1195,
-    "usd": 0.003011
+    "out": 1197,
+    "usd": 0.003014
    },
    "2026-12-07T09:00:00Z": {
     "calls": 6,
@@ -665,8 +665,8 @@
    "t24": {
     "calls": 3,
     "in": 2378,
-    "out": 517,
-    "usd": 0.00137
+    "out": 519,
+    "usd": 0.001373
    },
    "t25": {
     "calls": 1,

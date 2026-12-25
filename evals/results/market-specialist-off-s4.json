@@ -3,7 +3,7 @@
  "arm": "specialist",
  "model": "off",
  "seed": 4,
- "wall_s": 11.2,
+ "wall_s": 11.6,
  "right_end_states": 28,
  "of": 30,
  "still_open_as_expected": 2,
@@ -443,7 +443,7 @@
    "name": "right_end_states",
    "predicted": 18.0,
    "actual": 28.0,
-   "basis": "60% of listed leads reach an allowed end state (prior from the Week 2 market)",
+   "basis": "a guess of 60%, equal to the owner goal; there was no earlier data",
    "made_v": "2026-12-01T09:00:00Z",
    "scored_v": "2026-12-29T09:00:00Z",
    "change": null
@@ -451,11 +451,11 @@
   {
    "name": "reply_rate_after_opener_choice",
    "predicted": 1.0,
-   "actual": null,
+   "actual": 0.25,
    "basis": "{\"evidence_first\": {\"replied\": 6, \"sent\": 8}, \"question_first\": {\"replied\": 7, \"sent\": 7}}",
    "made_v": "2026-12-06T09:00:00Z",
-   "scored_v": null,
-   "change": "use question_first for the remaining first messages"
+   "scored_v": "2026-12-29T09:00:00Z",
+   "change": "use question_first for the remaining first messages; withdrawn on 2026-12-09"
   }
  ],
  "opener_stats": {

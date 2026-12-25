@@ -26,6 +26,7 @@ The last command plays four weeks with 30 synthetic teams in about ten seconds, 
 |---|---|
 | Repeat every eval five times | `python evals/trials.py --k 5` |
 | Compare agent designs (needs a Gemini key) | `python evals/compare.py specialist` |
+| Run the market with a model | `EVAL_PROVIDER=gemini_k2 python market/run.py --model live` |
 | Regenerate the offer and rules | `python scripts/render_docs.py` |
 | Run the live service | `scripts/service.sh start`, then `status` or `stop` |
 | Read a run's timeline | `python scripts/timeline.py` |

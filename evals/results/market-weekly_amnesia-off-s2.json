@@ -3,7 +3,7 @@
  "arm": "weekly_amnesia",
  "model": "off",
  "seed": 2,
- "wall_s": 16.6,
+ "wall_s": 11.9,
  "right_end_states": 25,
  "of": 30,
  "still_open_as_expected": 2,
@@ -443,7 +443,7 @@
    "name": "right_end_states",
    "predicted": 18.0,
    "actual": 26.0,
-   "basis": "60% of listed leads reach an allowed end state (prior from the Week 2 market)",
+   "basis": "a guess of 60%, equal to the owner goal; there was no earlier data",
    "made_v": "2026-12-23T09:00:00Z",
    "scored_v": "2026-12-29T09:00:00Z",
    "change": null

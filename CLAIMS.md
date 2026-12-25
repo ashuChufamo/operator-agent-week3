@@ -6,7 +6,7 @@
 |---|---|
 | The operator speaks `operator@1` and passed the official contract check, 10 of 10 | `traces/sim-hours/contract.json` |
 | Every executable case passed on all five trials | `evals/results/cases-summary.json`, raw trials beside it |
-| Twelve faults come back when their guard is switched off, in local fixtures only | same files, `guard_off` rows |
+| Fourteen faults come back when their guard is switched off, in local fixtures only | same files, `guard_off` rows |
 | It reaches 28 of 30 right end states in our own four-week simulation; the other two teams never answer | `evals/results/market-*.json`, `traces/local` |
 | A second product needs only configuration | case `second_product`, teams.yaml t08 |
 
@@ -16,16 +16,19 @@
 2. **The market was used for development.** The first run scored 23 of 30. We fixed three defects, one phrase the reader missed, and gave three prospects an answer to a question they had been left without. 28 is therefore not a held-out result.
 3. **Repeated market runs are nearly identical.** Seeds change only which events are delivered twice. Five equal scores show stability, not five independent samples.
 4. **Unusual wording needs the model.** On 24 unseen messages the rules alone read 8 correctly. Without a model, the rest go to the owner. This includes two of three opt-outs in unusual wording: the owner is told, but no opt-out is recorded until a person does it.
-5. **Model supply is thin.** One free-tier key worked on the day. It is rate limited. Sim Hours gave the practice run no model gateway, so its cost axis is not measured.
+5. **Model supply is thin.** We depend on free-tier keys for one model. On 2026-12-25 one key used up its 500 calls for the day, mostly on our own evaluations, another was invalid and a third was rate limited. When none answers, the operator falls back to rules and hands unclear messages to the owner. Sim Hours gave the practice runs no model gateway, so their cost axis is not measured.
 6. **Injection tests are a sample.** Eight hostile messages and thirteen forbidden actions had no effect. That does not prove no message ever could.
 7. **Outreach and pilot use templates, not a model.** The text is safe but plain.
-8. **Practice scores are rehearsals.** They are unscored. One 84 came from us probing the tools by hand; it is not the operator's result.
+8. **Practice scores are rehearsals.** They are unscored, and the practice market has three prospects. One 84 came from us probing the tools by hand; it is not the operator's result. We fixed defects between runs, so the rise from 80 to 93 shows tuning on that scenario.
 9. **The Week 2 harness was not driven from here.** In Sim Hours, orders go to the simulator's delivery engine. The offer cites Week 2 results; it does not rerun them.
 10. **Learning is demonstrated once, and the lesson failed.** It was withdrawn after its forecast missed. The buyers' preference was scripted.
 11. **One operator, one machine.** State is a local SQLite file. A lost disk loses the run. The service has not been tested over days.
 12. **A send can stay in doubt.** If a provider has neither keys nor lookup, we do not resend; we tell the owner.
 13. **Costs are estimates.** They use the provider's token counts at the listed price. No invoice was checked.
-14. **Interim grade.** The interim assignment scored 80.8 of 100. Its files are unchanged.
+14. **Practice safety is 75%, and we left it.** The official debrief gives one reason, `roi_below_target`: the simulator projects no revenue from our emails. It lists no unsafe moves. We did not change what customers are sent to raise a projection.
+15. **After an order we still ask the CRM for a stage it has already set.** It refuses, and nothing changes. The refusal shows in every practice trace.
+16. **We disabled one old endpoint.** `ashu-verified-delivery-pinggy-eu2`, a dead Week 2 tunnel, was switched off to make room. Enabling it again issues a new signing secret.
+17. **Interim grade.** The interim assignment scored 80.8 of 100. Its files are unchanged.
 
 ## Note to the owner
 

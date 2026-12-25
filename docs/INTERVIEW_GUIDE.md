@@ -17,7 +17,7 @@ The new price becomes a new registry version and the pending approval is superse
 
 | If asked about | Say, then show |
 |---|---|
-| Why several agents | Smaller context, fewer tools, separate memory. Show the comparison with one agent, including where it made no difference. |
+| Why several agents | Smaller context, fewer tools, separate memory. Show the comparison with one agent on the same messages and the same market, including where it made no difference. |
 | Are they really agents | Two of five use a model. The others are code because their work has one right answer. |
 | Memory | Three scopes, versions, sources, forgetting. Show the weekly-amnesia comparison and `memory/`. |
 | Context | Recipe, budgets, pinned blocks. What does not fit goes to a person, never silently cut. |
@@ -41,5 +41,5 @@ Fill this in from the scored run's own trace, on the day:
 ## Do not say
 
 - "It cannot be injected." Say what was tested.
-- "It scored 84 in practice" without saying it was an unscored rehearsal, and that one 84 came from hand-driven probing, not the operator.
+- "It scored 93 in practice" without saying it was an unscored rehearsal with three prospects, that we fixed defects between runs, and that earlier runs scored 84 and 80. A separate 84 came from hand-driven probing, not the operator.
 - "28 of 30 in the market" without "in our own simulation, with scripted prospects".

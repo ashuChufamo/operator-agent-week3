@@ -11,8 +11,8 @@
   "pilot_ordered": 7,
   "call_booked": 6,
   "qualified": 3,
-  "opted_out": 2,
-  "declined": 4,
+  "declined": 5,
+  "opted_out": 1,
   "handed_to_owner": 4,
   "contacted": 4
  },

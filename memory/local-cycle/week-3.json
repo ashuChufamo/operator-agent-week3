@@ -10,8 +10,8 @@
  "stages": {
   "pilot_ordered": 9,
   "call_booked": 8,
-  "declined": 5,
-  "opted_out": 2,
+  "declined": 6,
+  "opted_out": 1,
   "handed_to_owner": 4,
   "contacted": 2
  },

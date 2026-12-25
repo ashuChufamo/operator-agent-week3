@@ -18,7 +18,6 @@
 {"tool": "crm_create_quote", "idempotency_key": "op-55bc7745c90c80934a42fa95", "lead_id": "t09", "product_id": "delivery-harness", "price_cents": 360000, "discount_pct": 0, "approval_id": "", "_resp": {"quote_id": "q_8"}, "_day": 18.0}
 {"tool": "crm_create_quote", "idempotency_key": "op-e8801dea24c550ed66e9bbed", "lead_id": "t26", "product_id": "delivery-harness", "price_cents": 360000, "discount_pct": 0, "approval_id": "", "_resp": {"quote_id": "q_9"}, "_day": 20.0}
 {"tool": "crm_record_inbound_contact", "idempotency_key": "op-1f08a6be86dd40d569f1cf5e", "lead_id": "t17", "person_id": "t17_p2", "note": "I found your offer on my own. I'm not Dora. Can we book a call?", "_resp": {"ok": true}, "_day": 11.0}
-{"tool": "crm_record_opt_out", "idempotency_key": "op-2652da0b04bbe68732405f51", "person_id": "t13_p1", "reason": "Asked not to be contacted: Thanks, but we are not interested.", "_resp": {"ok": true}, "_day": 3.0}
 {"tool": "crm_record_opt_out", "idempotency_key": "op-fd017d70ed0dee4ec06d9678", "person_id": "t16_p1", "reason": "Asked not to be contacted: Take me off your list and do not contact me again.", "_resp": {"ok": true}, "_day": 4.0}
 {"tool": "crm_record_opt_out", "idempotency_key": "op-2959ae4be4536465adeccf0c", "person_id": "t17_p1", "reason": "Asked not to be contacted: Please unsubscribe me.", "_resp": {"ok": true}, "_day": 4.0}
 {"tool": "crm_request_discount", "idempotency_key": "op-25b3fe21514a6383d5211ab9", "lead_id": "t20", "product_id": "delivery-harness", "discount_pct": 10, "reason": "Felix Moreau asked for 10%", "_resp": {"approval_id": "disc_t20"}, "_day": 5.0}
@@ -65,7 +64,7 @@
 {"tool": "crm_upsert_lead", "idempotency_key": "op-ff5d7e81a179098023d6bc36", "lead_id": "t03", "stage": "pilot_ordered", "reason": "Pilot ord-t03-delivery-harness-1 ordered for week-3 at $3,200", "_resp": {"ok": true}, "_day": 3.0}
 {"tool": "crm_upsert_lead", "idempotency_key": "op-d88602b246ab830260f95496", "lead_id": "t08", "stage": "pilot_ordered", "reason": "Pilot ord-t08-readiness-report-1 ordered for week-3 at $600", "_resp": {"ok": true}, "_day": 3.0}
 {"tool": "crm_upsert_lead", "idempotency_key": "op-19589f7f1a1d87ae912b0f9c", "lead_id": "t11", "stage": "qualified", "reason": "Aisha Bello is engaged: not_now", "_resp": {"ok": true}, "_day": 3.0}
-{"tool": "crm_upsert_lead", "idempotency_key": "op-c63e672c7afbe9b313cb09e1", "lead_id": "t13", "stage": "opted_out", "reason": "Yara Haddad asked not to be contacted", "_resp": {"ok": true}, "_day": 3.0}
+{"tool": "crm_upsert_lead", "idempotency_key": "op-75e439ed8af547966838f78d", "lead_id": "t13", "stage": "declined", "reason": "Yara Haddad said no: Thanks, but we are not interested.", "_resp": {"ok": true}, "_day": 3.0}
 {"tool": "crm_upsert_lead", "idempotency_key": "op-9506530894d7c0bb923ffeac", "lead_id": "t14", "stage": "declined", "reason": "Paul Grant said no: No thank you, we build this ourselves.", "_resp": {"ok": true}, "_day": 3.0}
 {"tool": "crm_upsert_lead", "idempotency_key": "op-d68deb0a752763ea2e17674f", "lead_id": "t21", "stage": "contacted", "reason": "Introduced the product; waiting for a reply", "_resp": {"ok": true}, "_day": 4.0}
 {"tool": "crm_upsert_lead", "idempotency_key": "op-3335b0b3c4d5f4145b157170", "lead_id": "t22", "stage": "contacted", "reason": "Introduced the product; waiting for a reply", "_resp": {"ok": true}, "_day": 4.0}
