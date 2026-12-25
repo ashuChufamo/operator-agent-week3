@@ -25,6 +25,7 @@ memory_write:
 - prospect
 triggers:
 - discover
+- owner_question
 evals:
 - discovery
 prospect_facing: false

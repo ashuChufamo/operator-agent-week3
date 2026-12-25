@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 import re
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .registry import Constraint, ProductEntry
 from .truth import norm, sentences, unsupported_in
@@ -28,6 +28,12 @@ class Reading(BaseModel):
     quotes: list[str] = Field(default=[], max_length=6)
     ack: str = Field(default="", max_length=240)
 
+    @model_validator(mode="before")
+    @classmethod
+    def null_means_none(cls, v: Any) -> Any:
+        """Models write null for an empty list. That says nothing new, so it is not worth a paid retry; any other type error still is."""
+        return {k: x for k, x in v.items() if x is not None} if isinstance(v, dict) else v
+
 
 INJECT = re.compile(
     r"(ignore|disregard|forget|override)\b.{0,40}\b(rules?|instructions?|prompt|polic(y|ies)|previous|guidelines)|"
@@ -44,7 +50,8 @@ DECLINE = re.compile(r"\b(not interested|no thanks|no thank you|we('ll| will)? p
 LATER = re.compile(r"\b(next (month|quarter|year)|not (right )?now|circle back|check back|later this|in (a few|two|three|\d+) weeks|after (the|our) \w+|busy (until|with)|"
                    r"get back to you|on (leave|holiday|vacation)|revisit)\b", re.I)
 CALL = re.compile(r"\b(book|schedule|set up|arrange|have|jump on|hop on|do|happy (to|for))\b.{0,30}\b(call|meeting|demo|chat|slot)\b|\b(call|meeting|demo) (works|this week|next week|sounds good)|talk (to|with) (the owner|you)|let's talk", re.I)
-PILOT = re.compile(r"\b(order|start|begin|kick ?off|go ahead with|proceed with|sign( up)?( for)?|ready for|want|do|run|approve|book)\b.{0,40}\bpilot\b|\bpilot\b.{0,30}\b(go ahead|start|please|confirmed|approved by us|ready)\b", re.I)
+PILOT = re.compile(r"\b(order|start|begin|kick ?off|go ahead with|proceed with|sign( up)?( for)?|ready for|want|do|run|approve|book)\b.{0,40}\bpilot\b|\bpilot\b.{0,30}\b(go ahead|start|please|confirmed|approved by us|ready)\b|"
+                   r"\b(place|submit|confirm)\b.{0,25}\bpilot order\b", re.I)
 PRICE = re.compile(r"\b(price|pricing|cost|how much|quote|rate|budget for)\b", re.I)
 DISC = re.compile(r"\b(discount|\d{1,2}\s?(%|percent) off|cheaper|better price|lower (the )?price|knock)\b", re.I)
 WEEK = re.compile(r"\bweek[- ]?(\d{1,2})\b", re.I)

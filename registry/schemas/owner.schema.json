@@ -170,6 +170,34 @@
       "title": "Min Days Between Messages",
       "type": "integer"
     },
+    "openers": {
+      "default": [
+        "evidence_first"
+      ],
+      "items": {
+        "enum": [
+          "evidence_first",
+          "question_first"
+        ],
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Openers",
+      "type": "array"
+    },
+    "first_messages_per_day": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "First Messages Per Day"
+    },
     "model_budget_usd": {
       "minimum": 0,
       "title": "Model Budget Usd",

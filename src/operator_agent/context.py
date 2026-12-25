@@ -84,6 +84,8 @@ class ContextBuilder:
 
     def _recent_messages(self, run, lead, person, inbound, n):
         """Newest first until the budget is spent; older ones survive as source-linked facts in memory."""
+        if "history" in self.op.disabled:
+            return ""
         out, used = [], 0
         for m in self.s.all("SELECT * FROM messages WHERE run_id=? AND lead_id=? ORDER BY id DESC LIMIT 40", run, lead):
             line = f"#{m['id']} {m['at_v'][:10]} {'them' if m['direction'] == 'in' else 'us'} ({m['person_id']}): {m['body']}"

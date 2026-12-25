@@ -21,7 +21,9 @@ from .workflows import Outcome, Workflows
 from .world import McpWorld, WorldAmbiguous, WorldUnavailable
 
 TERMINAL = {"replied", "handed_to_owner", "no_reply_needed", "declined", "opted_out", "booked", "pilot_ordered", "done", "superseded"}
-PRIORITY = {"stop": 0, "owner_change": 1, "discover": 2, "approval": 3, "reply": 4, "pilot": 5, "order_update": 6, "heartbeat": 7, "first_contact": 8, "follow_up": 9}
+# A question takes the live world about 20 s and blocks other calls, so people who wrote to us and first messages go ahead of it.
+PRIORITY = {"stop": 0, "owner_change": 1, "discover": 2, "approval": 3, "reply": 4, "pilot": 5, "order_update": 6, "heartbeat": 7, "first_contact": 8, "follow_up": 9,
+            "owner_question": 10, "question": 11}
 MAX_ATTEMPTS = 6
 
 
@@ -159,12 +161,13 @@ class Operator:
                  agent, step, job["lead_id"], j(context or {}), model, cost, tier, rule, j(action or {}), reason, j(outcome or {}), os.getpid())
 
     # ---- durable work queue -------------------------------------------------
-    def enqueue(self, run: str, kind: str, key: str, lead: str | None = None, payload: dict[str, Any] | None = None, not_before: str | None = None) -> int | None:
+    def enqueue(self, run: str, kind: str, key: str, lead: str | None = None, payload: dict[str, Any] | None = None, not_before: str | None = None,
+                priority: int | None = None) -> int | None:
         with self.s.tx():
             if self.s.one("SELECT state s FROM runs WHERE run_id=?", run)["s"] == "stopped":
                 return None
             c = self.s.x("INSERT OR IGNORE INTO jobs(run_id,key,kind,lead_id,payload,status,not_before,priority,created_v) VALUES(?,?,?,?,?,'queued',?,?,?)",
-                         run, key, kind, lead, j(payload or {}), not_before, PRIORITY[kind], self.now(run))
+                         run, key, kind, lead, j(payload or {}), not_before, PRIORITY[kind] if priority is None else priority, self.now(run))
             r = self.s.one("SELECT job_id FROM jobs WHERE run_id=? AND key=?", run, key)["job_id"]
         self.poke()
         return r if c.rowcount else None

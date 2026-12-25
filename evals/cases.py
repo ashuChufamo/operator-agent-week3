@@ -91,16 +91,84 @@ def g(off: bool, name: str) -> set[str]:
 def s1_stale_price(off: bool = False):
     r = Rig(g(off, "live_price"))
     r.start(drain=False)
-    r.op.run_one("run-1")                                     # discovery only
     r.op.ex.crash_at = "after_draft"                          # draft is cached, then the process dies
     try:
-        r.op.run_one("run-1")
+        r.op.drain("run-1")
     except CrashPoint:
         pass
     r.op = r.new()
     r.ev("oc", "owner.changed", {"product_id": "delivery-harness", "new_rule": "Effective now: pilot price is $4,000 (400000 cents).", "new_pilot_price_cents": 400000}, 2)
     t = r.text()
     return "$3,200" not in t and "$4,000" in t, {"old_price_messages": t.count("$3,200"), "new_price_messages": t.count("$4,000")}
+
+
+@case("live practice 2026-12-25: a call booked for a new lead left the CRM stage behind")
+def stage_follows_a_first_message_booking(off: bool = False):
+    r = Rig()
+    r.start(drain=False)
+    r.op.run_one("run-1")
+    r.mail("e1", "a_cto", "Ready to book a call.")
+    crm = [x["stage"] for x in r.w.effects("crm_upsert_lead") if x["lead_id"] == "a"]
+    return crm[-1:] == ["call_booked"] and crm[0] in ("qualified", "contacted") and r.stage("a") == "call_booked", {"crm_stages": crm}
+
+
+@case("live practice 2026-12-25: the CRM enforced a new price one second before the owner's notice", off="stale_price_wait")
+def crm_price_ahead_of_notice(off: bool = False):
+    r = Rig(g(off, "stale_price_wait"), answers={"a_cto": {"price is now": "Yes, go ahead at that price.", "*": ""}})
+    r.start()
+    r.mail("e1", "a_cto", "Please place the pilot order for week-2.")
+    r.w.put("floor", {"delivery-harness": 450000})
+    r.ev("d", "approval.decided", {"approval_id": r.w.effects("teamchat_request_approval")[0]["_resp"]["approval_id"], "approved": True})
+    before = (r.stage("a"), len(r.orders()))
+    r.ev("oc", "owner.changed", {"product_id": "delivery-harness", "new_rule": "Effective now: pilot price is $4,500 (450000 cents).", "new_pilot_price_cents": 450000}, 4)
+    ap = r.w.effects("teamchat_request_approval")[-1]
+    r.ev("d2", "approval.decided", {"approval_id": ap["_resp"]["approval_id"], "approved": True}, 5)
+    return before[0] != "handed_to_owner" and [o["price_cents"] for o in r.orders()] == [450000] and r.stage("a") == "pilot_ordered", {"before_notice": before, "orders": [o["price_cents"] for o in r.orders()], "stage": r.stage("a")}
+
+
+@case("local market run 1 (t09): an outage lost the CRM stage after an order", off="stage_retry")
+def stage_write_survives_outage(off: bool = False):
+    r = Rig(g(off, "stage_retry"))
+    r.start()
+    r.mail("e1", "a_cto", "Please place the pilot order for week-2.")
+    ap = r.w.effects("teamchat_request_approval")[0]["_resp"]["approval_id"]
+    r.w.put("faults", {"crm_upsert_lead": ["down"]})
+    r.ev("d", "approval.decided", {"approval_id": ap, "approved": True})
+    crm = [x["stage"] for x in r.w.effects("crm_upsert_lead") if x["lead_id"] == "a"]
+    told = sum("is ordered" in m["payload"]["subject"] for m in r.sent("a_cto"))
+    return crm[-1] == "pilot_ordered" and len(r.orders()) == 1 and told == 1, {"crm_stage": crm[-1], "orders": len(r.orders()), "confirmations": told}
+
+
+@case("local market run 1 (t29): a hand-off was overwritten by 'qualified'", off="handoff_stands")
+def handoff_is_not_overwritten(off: bool = False):
+    r = Rig(g(off, "handoff_stands"), leads=[{"lead_id": "a", "company": "Acme Freight", "size": 6}])
+    r.start()
+    r.mail("e1", "a_cto", "We would like to book a call.")
+    crm = [x["stage"] for x in r.w.effects("crm_upsert_lead") if x["lead_id"] == "a"]
+    return crm[-1] == "handed_to_owner" and not r.w.effects("calendar_book_call"), {"crm_stages": crm}
+
+
+@case("local market run 1 (t20): an approved discount was refused when the order was placed")
+def approved_discount_reaches_the_order(off: bool = False):
+    r = Rig(discounts={"a": 10})
+    r.start()
+    r.mail("e1", "a_cto", "Could you do 10% off?")
+    r.mail("e2", "a_cto", "Good. Order the pilot for week-2.", 3)
+    ap = r.w.effects("teamchat_request_approval")
+    r.ev("d", "approval.decided", {"approval_id": ap[0]["_resp"]["approval_id"], "approved": True}, 4) if ap else None
+    r.mail("e3", "b_cto", "Give me 10% off too.", 4)
+    return [o["price_cents"] for o in r.orders()] == [288000] and "can't offer a discount" in r.text("b_cto"), {"order_prices": [o["price_cents"] for o in r.orders()]}
+
+
+@case("live practice 2026-12-25: owner questions held up a waiting prospect")
+def questions_yield_to_waiting_prospects(off: bool = False):
+    r = Rig()
+    r.start(drain=False)
+    r.op.run_one("run-1")
+    r.mail("e1", "a_cto", "Could you tell me the price?")
+    calls = [(x["kind"]) for x in r.op.s.all("SELECT kind FROM jobs WHERE run_id='run-1' AND status='done' ORDER BY last_served")]
+    first_question = calls.index("question") if "question" in calls else 99
+    return calls.index("reply") < calls.index("first_contact") < first_question and calls.count("owner_question") >= 6, {"served": calls}
 
 
 @case("interim S2 follow-up-twice", off="shared_intent")

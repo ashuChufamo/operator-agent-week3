@@ -1,0 +1,15 @@
+# The scripted owner. Decisions arrive one day after a request.
+approvals:
+  default: {approved: true, note: "Approved as shown."}
+  t30: {approved: false, note: "Not this one. I had a dispute with them last year."}
+changes:
+- {day: 9, payload: {new_rule: "No pilots can start in week-4."}}
+- {day: 15, payload: {product_id: delivery-harness, new_rule: "Effective now: the delivery harness pilot price is $3,600 (360000 cents).", new_pilot_price_cents: 360000, effective_day: 15}}
+discounts: {t20: 10}
+orders: {default: [[3, live]], t04: [[3, failed]]}
+faults:                     # injected into the local world on that day
+- {day: 4, tool: crm_submit_delivery_order, fault: timeout_after}
+- {day: 6, tool: world_channel_send, fault: outage}
+- {day: 8, tool: calendar_book_call, fault: timeout_after}
+- {day: 16, tool: crm_upsert_lead, fault: down}
+restart_days: [10, 18]      # the operator process is replaced

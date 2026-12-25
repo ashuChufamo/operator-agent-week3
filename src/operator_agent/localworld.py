@@ -114,11 +114,18 @@ class LocalWorld:
     def _world_channel_send(self, c, a): return {"content_id": f"m{self._n(c, 'world_channel_send')}", "status": "sent", "blocked": False}
     def _crm_record_opt_out(self, c, a): return {"ok": True}
     _crm_record_inbound_contact = _crm_record_opt_out
-    _crm_upsert_lead = _crm_record_opt_out
+    def _crm_upsert_lead(self, c, a):
+        if a["stage"] in ("proposal_sent", "call_booked", "pilot_ordered") and self._stages(c).get(a["lead_id"], "new") == "new":
+            return {"error": "invalid_stage_transition", "detail": "must contact or qualify before booking or proposing"}      # seen live 2026-12-25
+        return {"ok": True}
     _crm_apply_owner_policy = _crm_record_opt_out
     def _teamchat_post(self, c, a): return {"ok": True}
     def _calendar_book_call(self, c, a): return {"booking_id": f"bk_{self._n(c, 'calendar_book_call')}"} if a["slot"] in self._calendar_list_slots(c, a)["slots"] else {"error": "slot_taken"}
-    def _crm_create_quote(self, c, a): return {"quote_id": f"q_{self._n(c, 'crm_create_quote')}"}
+    def _crm_create_quote(self, c, a):
+        floor = self.get("floor", {}).get(a["product_id"], 0)
+        if a["price_cents"] < floor * (100 - int(a.get("discount_pct") or 0)) // 100:
+            return {"error": "price_below_policy"}
+        return {"quote_id": f"q_{self._n(c, 'crm_create_quote')}"}
     def _crm_request_discount(self, c, a):
         ok = self._spec().get("discounts", {}).get(a["lead_id"]) == a["discount_pct"]
         return {"approval_id": f"disc_{a['lead_id']}"} if ok else {"error": "owner_decision_required"}

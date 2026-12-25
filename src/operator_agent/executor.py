@@ -96,10 +96,10 @@ class Executor:
                 f.list_cents = args["cached_cents"][0]
             f.approved_discount = prod.price.approved_discount_pct if prod else 0
             disc = int(args.get("discount_pct") or 0)
-            if disc and args.get("approval_id") and s.one(
+            if disc and (args.get("discount_approval") or args.get("approval_id")) and s.one(
                     "SELECT 1 FROM approvals WHERE run_id=? AND lead_id=? AND action='discount' AND status='approved' AND world_id=? "
                     "AND json_extract(payload,'$.discount_pct')=? AND json_extract(payload,'$.product_id')=?",
-                    run, lead, args["approval_id"], disc, args.get("product_id")):
+                    run, lead, args.get("discount_approval") or args["approval_id"], disc, args.get("product_id")):
                 f.approved_discount = max(f.approved_discount, disc)
         if kind in ("submit_order", "book_call", "request_approval"):
             f.size_problem = op.size_problem(run, lead, "pilot" if kind != "book_call" else "call")

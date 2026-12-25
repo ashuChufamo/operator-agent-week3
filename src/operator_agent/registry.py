@@ -52,6 +52,8 @@ class OwnerEntry(Strict):
     allowed_channels: list[str]
     max_messages_without_reply: int = Field(ge=1, le=10)
     min_days_between_messages: int = Field(ge=0)
+    openers: list[Literal["evidence_first", "question_first"]] = Field(default=["evidence_first"], min_length=1)     # approved first-message templates
+    first_messages_per_day: int | None = Field(default=None, ge=1)
     model_budget_usd: float = Field(ge=0)
     model_calls_per_day: int = Field(ge=0)
     rules: list[Rule] = Field(min_length=10)

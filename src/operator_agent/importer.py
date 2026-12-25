@@ -59,5 +59,5 @@ def import_pages(pages: dict[str, str], base: OwnerEntry, name: str, goal: dict[
     owner = OwnerEntry.model_validate({**base.model_dump(), "id": "session-owner", "version": 1, "name": name, "goal": goal.get("text") or base.goal,
                                        "measure": goal.get("measure") or base.measure, "rules": [r.model_dump() for r in rules] if len(rules) >= 10 else
                                        [r.model_dump() for r in base.rules], "constraints": [c.model_dump() for c in cons],
-                                       "lineage": {"changed_by": "owner pages", "reason": "session import", "effective_at": at}})
+                                       "first_messages_per_day": None, "lineage": {"changed_by": "owner pages", "reason": "session import", "effective_at": at}})
     return owner, products
