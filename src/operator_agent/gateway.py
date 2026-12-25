@@ -86,7 +86,7 @@ def env_routes() -> dict[str, list[Route]]:
     for i in (4, 2, 3, 1):
         k = os.getenv(f"GEMINI_API_KEY_{i}", "").strip()
         if k:
-            out.append(openai_route(f"gemini_k{i}", g, k, "gemini-3.1-flash-lite-preview", 0.075, 0.30))
+            out.append(openai_route(f"gemini_k{i}", g, k, "gemini-3.1-flash-lite-preview", 0.25, 1.50))      # listed rates, checked 2026-12-25
     if os.getenv("OPENROUTER_API_KEY", "").strip():
         out.append(openai_route("openrouter", "https://openrouter.ai/api/v1", os.environ["OPENROUTER_API_KEY"].strip(), "google/gemini-3.8-flash", 0.50, 3.00))
     if os.getenv("NVIDIA_API_KEY", "").strip():
