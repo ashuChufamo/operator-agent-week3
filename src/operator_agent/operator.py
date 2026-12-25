@@ -22,7 +22,7 @@ from .world import McpWorld, WorldAmbiguous, WorldUnavailable
 
 TERMINAL = {"replied", "handed_to_owner", "no_reply_needed", "declined", "opted_out", "booked", "pilot_ordered", "done", "superseded"}
 # A question takes the live world about 20 s and blocks other calls, so people who wrote to us and first messages go ahead of it.
-PRIORITY = {"stop": 0, "owner_change": 1, "discover": 2, "approval": 3, "reply": 4, "pilot": 5, "order_update": 6, "heartbeat": 7, "first_contact": 8, "follow_up": 9,
+PRIORITY = {"stop": 0, "owner_change": 1, "discover": 2, "approval": 3, "owner_message": 3, "reply": 4, "call": 5, "pilot": 5, "order_update": 6, "heartbeat": 7, "first_contact": 8, "follow_up": 9,
             "owner_question": 10, "question": 11}
 MAX_ATTEMPTS = 6
 
@@ -110,7 +110,7 @@ class Operator:
         have = {(c.type, str(c.value), norm(c.quote)) for c in o.constraints}
         new = [c for c in cons if (c.type, str(c.value), norm(c.quote)) not in have]
         if new:
-            single = {"min_company_size", "discount_max_pct", "earliest_start_week", "max_pilots_per_week", "pilot_needs_approval"}
+            single = {"min_company_size", "discount_max_pct", "earliest_start_week", "max_pilots_per_week", "pilot_needs_approval", "allowed_weeks"}
             repl = {c.type for c in new} & single
             self.put_entry(run, "owner", o.model_copy(update={"constraints": [c for c in o.constraints if c.type not in repl] + new}), source)
 
@@ -123,6 +123,10 @@ class Operator:
     def size_problem(self, run: str, lead: str | None, what: str) -> str | None:
         c, L = self.constraint(run, "min_company_size"), self.s.one("SELECT size FROM leads WHERE run_id=? AND lead_id=?", run, lead)
         if c and L and L["size"] is not None and L["size"] < int(c.value):
+            from .approvals import rule_mark
+            if self.s.one("SELECT 1 FROM approvals WHERE run_id=? AND lead_id=? AND action='exception' AND status='approved' AND json_extract(payload,'$.what')=? AND json_extract(payload,'$.mark')=?",
+                          run, lead, f"size-{what}", rule_mark(c)):
+                return None                                        # the owner allowed this one, in writing, against this very rule
             return f"company size {L['size']} is under the owner's minimum of {c.value} ({c.quote})"
         return None
 
@@ -132,9 +136,15 @@ class Operator:
             return "no start week"
         n, o = int(m[0]), self.owner(run)
         for c in o.constraints:
+            if c.type == "allowed_weeks" and str(n) not in str(c.value).split(","):
+                return f"week {n} is not open for pilot starts ({c.quote})"
             if c.type == "earliest_start_week" and n < int(c.value) or c.type == "blackout_week" and n == int(c.value):
                 return f"week {n} is not open for pilot starts ({c.quote})"
         return None
+
+    def weeks_of_month(self, run: str) -> bool:
+        """Does this owner count start weeks inside a month? Then "week-2 of next month" is week-2, and a closed week rolls into the next month."""
+        return any(c.type in ("allowed_weeks", "blackout_week") and re.search(r"\bmonth\b", c.quote, re.I) for c in self.owner(run).constraints)
 
     def capacity_left(self, run: str, product: str, week: str, order: str) -> int:
         cap = self.product(run, product).capacity_per_week
@@ -266,6 +276,10 @@ class Operator:
         if kind == "approval.decided":
             key = f"approval:{p.get('approval_id') or p.get('subject')}"
             self.enqueue(run, "approval", key, None, p)
+            return [key]
+        if kind == "chat.message":
+            key = "chat:" + digest(p.get("channel"), p.get("from_person"), norm(str(p.get("text") or p.get("body") or "")))
+            self.enqueue(run, "owner_message", key, None, p)
             return [key]
         if kind == "owner.changed":
             key = "owner_change:" + digest({k: v for k, v in p.items() if k != "effective_day"})
@@ -417,6 +431,12 @@ class Operator:
         self._workers = [threading.Thread(target=loop, daemon=True, name=f"worker-{i}") for i in range(n)]
         for t in self._workers:
             t.start()
+
+    def reconcile_now(self, why: str) -> None:
+        """Events may have been lost on the way to us. The world is read for messages, decisions and order states we have not seen."""
+        r = self.s.one("SELECT run_id FROM runs WHERE state='working' ORDER BY created DESC LIMIT 1")
+        if r and not self.token_expired(r["run_id"]):
+            self.enqueue(r["run_id"], "heartbeat", f"heartbeat:recovery:{int(time.time())}", None, {"idle": True, "why": why}, priority=2)
 
     def shutdown(self) -> None:
         self._quit.set()

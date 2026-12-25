@@ -6,6 +6,7 @@ goal: Keep the pipeline moving toward the owner's goal and apply owner changes
 instructions: ''
 model: null
 tools:
+  request_exception: act
   notify_owner: act
   set_stage: act
   apply_policy: act
@@ -26,6 +27,7 @@ memory_write:
 - work
 - business
 triggers:
+- owner_message
 - heartbeat
 - owner_change
 evals:

@@ -10,6 +10,7 @@ model:
   max_context_tokens: 5000
   max_attempts: 3
 tools:
+  request_exception: act
   send_reply: act
   record_opt_out: act
   record_inbound: act
@@ -56,6 +57,7 @@ memory_write:
 - prospect
 - work
 triggers:
+- call
 - reply
 evals:
 - S4

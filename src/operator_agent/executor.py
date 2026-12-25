@@ -58,7 +58,7 @@ class Executor:
             p = s.one("SELECT * FROM people WHERE run_id=? AND person_id=?", run, person)
             f.person_known = bool(p and p["side"] == "prospect" and p["lead_id"] == lead and p["channel_id"])
             if "consent" not in op.disabled:
-                f.opted_out = bool(p and p["opted_out"])
+                f.opted_out = bool(p and p["opted_out"]) or bool(s.one("SELECT 1 FROM consent WHERE run_id=? AND person_id=?", run, person))
                 f.company_blocked = bool(s.one("SELECT 1 FROM people WHERE run_id=? AND lead_id=? AND opted_out IS NOT NULL", run, lead))
             f.channel_kind = p["channel_kind"] if p else None
             for c in owner.constraints:
@@ -107,7 +107,8 @@ class Executor:
             f.week_problem = op.week_problem(run, args["start_week"])
             f.capacity_left = op.capacity_left(run, args["product_id"], args["start_week"], args["order_id"])
             ap = s.one("SELECT * FROM approvals WHERE run_id=? AND key=?", run, args.get("approval_key", ""))
-            f.approved_payload = bool(ap and ap["status"] == "approved" and ap["payload_hash"] == op.order_hash(args))
+            f.approved_payload = bool(ap and ap["status"] == "approved" and ap["payload_hash"] == op.order_hash(args)
+                                      and (ap["world_id"] or not op.wf.needs_approval(run, args["price_cents"])[0]))      # a standing yes holds only while the rule does
         return f
 
     def _approved_amount(self, run: str, lead: str | None, cents: int) -> bool:

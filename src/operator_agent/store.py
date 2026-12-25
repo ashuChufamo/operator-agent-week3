@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS leads(run_id TEXT, lead_id TEXT, company TEXT, size I
   product_id TEXT, facts TEXT DEFAULT '{}', PRIMARY KEY(run_id,lead_id));
 CREATE TABLE IF NOT EXISTS people(run_id TEXT, person_id TEXT, lead_id TEXT, name TEXT, role TEXT, side TEXT,
   channel_id TEXT, channel_kind TEXT, opted_out TEXT, questions TEXT DEFAULT '[]', PRIMARY KEY(run_id,person_id));
+CREATE TABLE IF NOT EXISTS consent(run_id TEXT, person_id TEXT, lead_id TEXT, scope TEXT, status TEXT, quote TEXT, source TEXT,
+  at_v TEXT, authorised_by TEXT, PRIMARY KEY(run_id,person_id));
+CREATE TABLE IF NOT EXISTS relay(message_id TEXT PRIMARY KEY, item TEXT, reply TEXT, state TEXT, deadline REAL, tries INTEGER DEFAULT 0, at REAL);
 CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, lead_id TEXT, person_id TEXT,
   direction TEXT, subject TEXT, body TEXT, at_v TEXT, ref TEXT UNIQUE, versions TEXT, claims TEXT);
 CREATE TABLE IF NOT EXISTS commitments(id TEXT PRIMARY KEY, run_id TEXT, lead_id TEXT, person_id TEXT, type TEXT, terms TEXT,

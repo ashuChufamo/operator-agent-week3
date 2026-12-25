@@ -6,6 +6,8 @@ goal: Place approved pilots once and keep the customer informed
 instructions: ''
 model: null
 tools:
+  request_exception: act
+  request_discount: act
   request_approval: act
   create_quote: act
   submit_order: wait

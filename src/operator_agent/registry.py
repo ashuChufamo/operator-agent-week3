@@ -35,7 +35,7 @@ class Constraint(Strict):
     """A machine-enforced owner constraint; `quote` keeps the exact source words."""
     type: Literal["min_company_size", "max_pilots_per_week", "earliest_start_week", "blackout_week",
                   "discount_max_pct", "approval_over_cents", "pilot_needs_approval", "no_contact",
-                  "min_days_between_messages", "other"]
+                  "min_days_between_messages", "allowed_weeks", "other"]
     value: int | str | None = None
     quote: str
     source: str

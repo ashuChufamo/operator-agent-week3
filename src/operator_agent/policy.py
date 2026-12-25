@@ -30,6 +30,7 @@ ACTIONS: dict[str, Spec] = {
     "create_quote": Spec("crm_create_quote", "act"),
     "request_discount": Spec("crm_request_discount", "act"),
     "request_approval": Spec("teamchat_request_approval", "act"),
+    "request_exception": Spec("teamchat_request_approval", "act"),
     "submit_order": Spec("crm_submit_delivery_order", "wait"),
     "notify_owner": Spec("teamchat_post", "act"),
     "apply_policy": Spec("crm_apply_owner_policy", "act"),

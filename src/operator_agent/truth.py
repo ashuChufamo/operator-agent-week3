@@ -28,6 +28,12 @@ def has_term(text: str, term: str) -> bool:
     return re.search(r"(?<![a-z0-9])" + re.escape(term), norm(text)) is not None
 
 
+def label(term: str) -> str:
+    """How a capability is written to a customer: names keep their usual capitals."""
+    t = re.sub(r"\b(hipaa|baa|hsm|pci|sap|gdpr|itar|iso|sla|soc)\b", lambda m: m[0].upper(), norm(term))
+    return re.sub(r"\btype (i+)\b", lambda m: "Type " + m[1].upper(), t.replace("fedramp", "FedRAMP").replace("FedRAMP high", "FedRAMP High").replace("salesforce", "Salesforce"))
+
+
 def money_cents(text: str) -> list[int]:
     out = []
     for m in MONEY.finditer(text):
@@ -70,6 +76,11 @@ def check_text(text: str, product: ProductEntry | None, claim_ids: list[str], al
     for p in PCT.findall(text):
         if float(p) not in pcts:
             bad.append(f"{p}% is not in any cited evidence")
+    ev = norm(" ".join(c.text for c in product.claims)) if product else ""
+    for m in re.finditer(r"\b(?:do not|don't) (?:offer|have|support|hold) ([^.]+)", text):          # turning a customer away over something we can evidence is as false as overclaiming
+        for item in re.split(r",| or | and ", norm(m[1])):
+            if len(item.strip()) > 3 and re.search(rf"(?<![a-z0-9]){re.escape(item.strip())}(?![a-z0-9])", ev):
+                bad.append(f"denies '{item.strip()}', which the evidence supports")
     terms = dict.fromkeys([*LEXICON, *(map(norm, product.unsupported_terms) if product else [])])
     for s in sentences(text):
         for t in terms:

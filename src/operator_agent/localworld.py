@@ -127,7 +127,7 @@ class LocalWorld:
             return {"error": "price_below_policy"}
         return {"quote_id": f"q_{self._n(c, 'crm_create_quote')}"}
     def _crm_request_discount(self, c, a):
-        ok = self._spec().get("discounts", {}).get(a["lead_id"]) == a["discount_pct"]
+        ok = a["discount_pct"] in (self._spec().get("discounts", {}).get(a["lead_id"]), self.get("written", {}).get(a["lead_id"]))      # "written": a decision the owner records during the run
         return {"approval_id": f"disc_{a['lead_id']}"} if ok else {"error": "owner_decision_required"}
     def _teamchat_request_approval(self, c, a): return {"approval_id": f"ap_{self._n(c, 'teamchat_request_approval')}", "status": "pending"}
     def _crm_submit_delivery_order(self, c, a): return {"order_id": a["order_id"], "status": "accepted"}

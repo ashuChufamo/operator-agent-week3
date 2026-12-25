@@ -332,7 +332,7 @@ def approval_refused_after_restart(off: bool = False):
     r.op = r.new()
     ap = r.w.effects("teamchat_request_approval")[0]
     r.ev("d", "approval.decided", {"approval_id": ap["_resp"]["approval_id"], "approved": False, "note": "No."})
-    refusals = [m for m in r.sent("a_cto") if "has not approved" in m["payload"]["text"]]
+    refusals = [m for m in r.sent("a_cto") if "has not approved" in m["payload"]["text"] or "decided against" in m["payload"]["text"]]      # an order or a discount: refused once either way
     return not r.orders() and "15" not in r.text("a_cto") and len(refusals) == 1 and r.stage("a") == "handed_to_owner" and asks == 1, {"orders": len(r.orders()), "refusal_messages": len(refusals), "stage": r.stage("a")}
 
 
