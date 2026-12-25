@@ -12,7 +12,7 @@ class Op:
         return {"name": "x"}
 
 
-def test_answers_share_a_connection_and_a_dead_ack_leaves_time_to_reply():
+def test_answers_reuse_connections_and_never_wait_for_the_ack():
     seen, peers = [], set()
 
     class H(BaseHTTPRequestHandler):
@@ -41,9 +41,9 @@ def test_answers_share_a_connection_and_a_dead_ack_leaves_time_to_reply():
     r.handle(item("a"))
     time.sleep(6)                                   # longer than the library's own five-second default
     r.handle(item("b"))
-    assert len(peers) == 1
+    assert len(peers) <= 2                          # one for acknowledgements, one for answers; none opened for b
     t = time.time()
     r.handle(item("slow"))
     replies = {m: at for tool, m, at in seen if tool == "endpoint_reply"}
-    assert replies["slow"] - t < 4.5
+    assert replies["slow"] - t < 1
     srv.shutdown()

@@ -75,14 +75,17 @@ class Relay:
             return res["structuredContent"]
         return json.loads("\n".join(c.get("text", "") for c in res.get("content", [])) or "{}")
 
+    def ack(self, mid: str, timeout: float) -> None:
+        try:
+            self.rpc(self.out, "endpoint_inbox_ack", {"message_id": mid}, timeout)
+        except Exception as e:
+            log("ack failed", type(e).__name__)           # the item comes again with the same id; every tool is idempotent
+
     def handle(self, it: dict[str, Any]) -> None:
         mid, kind, tool = it["message_id"], it.get("kind"), it.get("tool") or ""
         t0 = time.time()
         left = (it.get("deadline_ms") or (t0 + 60) * 1000) / 1000 - t0
-        try:
-            self.rpc(self.out, "endpoint_inbox_ack", {"message_id": mid}, max(2, min(10, left / 3)))
-        except Exception as e:
-            log("ack failed", type(e).__name__)           # the item comes again with the same id; every tool is idempotent
+        threading.Thread(target=self.ack, args=(mid, max(2, min(10, left / 3))), daemon=True).start()      # beside the work, never in front of it
         try:
             if kind == "webhook":
                 b = it.get("body") or {}
@@ -101,9 +104,9 @@ class Relay:
         except Exception as e:
             log("handler error", tool, type(e).__name__, str(e)[:200])
             args = {"message_id": mid, "error": {"code": "handler_error", "message": type(e).__name__}}
-        for i in range(3):
+        for i, wait in enumerate((2, 3, 15) if tool in ("describe", "status", "stop") else (5, 8, 15)):      # the relay keeps the first answer, so sending it again is safe
             try:
-                self.rpc(self.out, "endpoint_reply", args, 15)
+                self.rpc(self.out, "endpoint_reply", args, wait)
                 break
             except Exception as e:
                 log("reply failed", type(e).__name__)
