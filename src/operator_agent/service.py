@@ -50,13 +50,18 @@ class Quit:
         return self.on
 
 
+def line() -> httpx.Client:
+    """One relay connection. Kept open between messages, and a connect that stalls is retried: describe has only five seconds in all."""
+    return httpx.Client(transport=httpx.HTTPTransport(retries=2, limits=httpx.Limits(keepalive_expiry=60)))
+
+
 class Relay:
     def __init__(self, op: Operator, url: str, key: str) -> None:
         self.op, self.url, self.key = op, url, key
-        self.poll, self.out = httpx.Client(), httpx.Client()
+        self.poll, self.out = line(), line()
 
     def rpc(self, client: httpx.Client, tool: str, args: dict[str, Any], timeout: float) -> Any:
-        r = client.post(self.url, timeout=timeout, headers={"Authorization": f"Bearer {self.key}", "Accept": "application/json, text/event-stream"},
+        r = client.post(self.url, timeout=httpx.Timeout(timeout, connect=3), headers={"Authorization": f"Bearer {self.key}", "Accept": "application/json, text/event-stream"},
                         json={"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": args}})
         r.raise_for_status()
         t = r.text
@@ -75,7 +80,7 @@ class Relay:
         t0 = time.time()
         left = (it.get("deadline_ms") or (t0 + 60) * 1000) / 1000 - t0
         try:
-            self.rpc(self.out, "endpoint_inbox_ack", {"message_id": mid}, 10)
+            self.rpc(self.out, "endpoint_inbox_ack", {"message_id": mid}, max(2, min(10, left / 3)))
         except Exception as e:
             log("ack failed", type(e).__name__)           # the item comes again with the same id; every tool is idempotent
         try:
@@ -114,7 +119,7 @@ class Relay:
                         pool.submit(self.handle, r["item"])
                 except Exception as e:
                     log("poll", type(e).__name__, str(e)[:120])
-                    self.poll = httpx.Client()
+                    self.poll = line()
                     quit_.wait(10 if "401" in str(e) or "403" in str(e) else 1)
 
 
