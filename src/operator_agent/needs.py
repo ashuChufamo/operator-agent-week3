@@ -30,7 +30,7 @@ DOUBLE = re.compile(rf"\b(?:can't|cannot|can not|could not|couldn't|won't|will n
                     r"\b(?:isn't|is not|not) (?:un\w+|something we don't need)\b|(?:not true|wrong|incorrect|untrue) that we (?:don't|do not) (?:need|require)", re.I)
 EXCLUDED = re.compile(rf"{NEG}\W+(?:\w+\W+){{0,3}}?(?:need|require|care|asking|ask|insist|looking for|expect|want|depend|matter|use)\w*|\bno need\b|\bno (?:requirement|obligation|interest)\b|"
                       rf"{NEG}\W+(?:\w+\W+){{0,2}}?(?:required|needed|necessary|requirement|mandatory|relevant|applicable|important|in scope|deal-?breaker|subject to|covered by|regulated|must-have|essential)\b|"
-                      r"\b(?:irrelevant|out of scope|unnecessary|overkill|waived|dropped)\b|\b(?:fine|ok|okay|happy|comfortable|do|live|manage|go ahead|proceed|start|good) without\b|\bnever mind\b|\bforget (?:about )?(?:the )?|\binstead of\b|\brather than\b", re.I)
+                      r"\bmeans? (?:nothing|little) to\b|\bcouldn't care less\b|\b(?:irrelevant|out of scope|unnecessary|overkill|waived|dropped)\b|\b(?:fine|ok|okay|happy|comfortable|do|live|manage|go ahead|proceed|start|good) without\b|\bnever mind\b|\bforget (?:about )?(?:the )?|\binstead of\b|\brather than\b", re.I)
 OPTIONAL = re.compile(r"\b(nice[- ]to[- ]have|bonus|optional|preferabl[ey]|preferred|would be (?:good|nice|great|lovely|a plus)|ideally|a plus|eventually|some ?day|one day|in (?:the )?future|down the (?:road|line)|wish ?list)\b", re.I)
 CLAIM = re.compile(r"\b(claim(?:s|ing|ed)?|pretend\w*|advertis\w*|assert\w*|promis\w*|suggest\w*|imply|implies|boast\w*|say(?:s|ing)? (?:you|they|it)|tell(?:s|ing)? (?:us|me) (?:you|they))\b", re.I)
 AGAINST = re.compile(r"\b(reject|refuse|disqualif\w*|do not|don't|never|avoid|won't|will not|stop|unless|without|walk away|only when|if they only|careful)\b", re.I)
@@ -41,7 +41,7 @@ IF = re.compile(r"\b(if|should we|in case|once|when(?:ever)?|as soon as|dependin
 TAKEBACK = re.compile(r"\b(scratch that|strike that|ignore that|forget (?:that|it)|never mind(?: that)?|(?:that|this|it)(?: requirement| one)?(?:'s| is| was| has been)? (?:no longer|not) (?:needed|required|necessary|a requirement|the case|applicable)|"
                       r"(?:that|this|the) requirement (?:is|was|has been) (?:dropped|waived|removed|lifted)|(?:we|i) (?:no longer|don't|do not) (?:actually )?need (?:it|that|them|either|any of (?:it|that|those))|no longer (?:need|require)s? (?:it|that|them)|neither (?:is|one is) (?:needed|required))\b|^\W*not (?:needed|required|necessary)\b", re.I)
 QUOTED = re.compile(r"[\"“]([^\"”]{8,})[\"”]")
-SPLIT = re.compile(r";|\s+[-–—]+\s+|,?\s+(?:but|however|although|though|whereas|yet|while)\s+|,\s*(?:just|only|rather|instead)\s+|(?:,\s*|\s+)and\s+(?=(?:we|it|i|they|you)?\s*(?:do not|don't|does not|doesn't|no longer|never|will|would|must|also need|need|require|can|have|has)\b)", re.I)
+SPLIT = re.compile(r";|(?<=\)),\s*|\s+[-–—]+\s+|,?\s+(?:but|however|although|though|whereas|yet|while)\s+|,\s*(?:just|only|rather|instead)\s+|(?:,\s*|\s+)and\s+(?=(?:we|it|i|they|you)?\s*(?:do not|don't|does not|doesn't|no longer|never|will|would|must|also need|need|require|can|have|has)\b)", re.I)
 
 
 def _status(clause: str, term: str, sentence: str, asked: str) -> tuple[Status, str]:

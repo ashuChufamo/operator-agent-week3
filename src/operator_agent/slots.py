@@ -88,7 +88,7 @@ def read_times(text: str, today: int, origin: date) -> Times:
     """Days, dates, weekdays and hours the text offers or rules out. Durations such as "30-minute" are not times."""
     t = Times()
     for c in re.split(r"[.;!?\n]|,?\s+but\s+|,?\s+and\s+(?=not\b|never\b)|,\s*(?=not\b|except\b)", re.sub(r"\b(any (?:other )?(?:day|time)|anything) but\b", "any day except", text.lower().replace("’", "'"))):
-        no = bool(re.search(r"\b(not|no|never|except|can't|cannot|won't|unavailable|apart from|other than|avoid|any (?:other )?day but)\b", c))
+        no = bool(re.search(r"\b(not|no|never|except|can't|cannot|won't|don't|doesn't|unavailable|apart from|other than|avoid|any (?:other )?day but)\b", c))
         days, dows = t.not_days if no else t.days, t.not_dows if no else t.dows
         used = c
         for m in re.finditer(r"\bdays?\s+(\d{1,3}(?:\s*(?:,|or|and|/|&|to|through|-|–|,\s*or|,\s*and)\s*(?:virtual\s+)?(?:day\s+)?\d{1,3}(?!\d|:|\s*(?:am|pm)))*)", c):

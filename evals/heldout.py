@@ -651,7 +651,7 @@ def one(t):
     return {"case": name, "group": H[name][0], "trial": trial, "passed": bool(ok), "observed": seen, "ms": round((time.time() - b) * 1000)}
 
 
-if __name__ == "__main__":
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root"); ap.add_argument("--k", type=int, default=1); ap.add_argument("--live", action="store_true"); ap.add_argument("--out"); ap.add_argument("--workers", type=int, default=4); ap.add_argument("--only")
     a = ap.parse_args()
@@ -666,3 +666,7 @@ if __name__ == "__main__":
     if a.out:
         Path(a.out).write_text(json.dumps({**s, "rows": rows}, indent=1, ensure_ascii=False, default=str) + "\n")
     print(json.dumps(s, indent=1, ensure_ascii=False, default=str))
+
+
+if __name__ == "__main__":
+    main()

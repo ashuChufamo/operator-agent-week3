@@ -4,10 +4,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-OPT = re.compile(r"\b(unsubscribed?|opt(?:ed|ing)?( me| us)?[- ]?out|remove (me|us|my|our)\b|take (me|us|my|our)\b.{0,20}\boff|stop (emailing|writing|contacting|messaging|sending)|"
+OPT = re.compile(r"\b(unsubscribed?|opt(?:ed|ing)?( me| us)?[- ]?out|remov(?:e|ing) (me|us|my|our)\b|tak(?:e|ing) (me|us|my|our)\b.{0,20}\boff|(?:strike|drop|delete|scrub) me from|(?:want|like) (?:to be )?(?:off|out of|removed from) (?:this|your|the) (?:mailing )?list|stop (emailing|writing|contacting|messaging|sending)|"
                  r"(do not|don't|please don't|never) (contact|e-?mail|write|message|call|reach out)|leave (me|us) alone|no more (e-?mails|messages|contact)|(lose|delete|erase) (my|our) (e-?mail|address|details|contact))", re.I)
 NOUN = re.compile(r"\bopt[- ]?out (process|polic\w+|mechanism|option|clause|link|period|rate|rules?|flow|feature|handling|of (the )?(telemetry|training|analytics|data))\b", re.I)
 DENIED = re.compile(r"\b(have not|haven't|has not|hasn't|did not|didn't|never|not) (yet )?(actually )?(opted[- ]out|unsubscribed|asked to be removed)|\b(do not|don't|please don't) (unsubscribe|remove|opt|take) (me|us)|\bby mistake\b|\bno need to (unsubscribe|remove)", re.I)
+NOBODY = re.compile(r"\b(?:no(?:body| one)|none of us) (?:at|in|from|here)\b.{0,60}\b(?:contacted|e-?mailed|messaged|called|written to)\b", re.I)
 COMPANY = re.compile(r"\b(any(one|body) (at|in|from|here|else)|no(body| one) (at|in|from|here)|every(one|body) (at|in|here)|all of us|any of us|(whole|entire) (company|team|organi[sz]ation|firm|business)|"
                      r"(our|the|this) (company|organi[sz]ation|firm|business)|company[- ]wide|organi[sz]ation[- ]wide|any of our (staff|people|team|employees))\b", re.I)
 DID = r"(?:opted[- ]out|unsubscribed|(?:has |have )?asked (?:you |us )?(?:not to be|to be (?:removed|left)|to stop)|do(?:es)?(?: not|n't) want (?:to be|any|your|more)|wants (?:out|to be (?:left|removed))|(?:has |have )?said (?:no more|to stop))"
@@ -35,7 +36,7 @@ def read_consent(body: str, colleagues: tuple[str, ...] = ()) -> Consent:
     other = Consent()
     for s in [x.strip() for x in re.split(r"(?<=[.!?;])\s+|\n+|\s+[-–—]+\s+", own_words(body)) if x.strip()]:
         t = s.replace("’", "'")
-        if not OPT.search(t) and not OTHERS.search(t) or DENIED.search(t):
+        if not OPT.search(t) and not OTHERS.search(t) and not NOBODY.search(t) or DENIED.search(t):
             continue
         if NOUN.search(t) and not re.search(r"\b(me|us)\b", t, re.I):
             continue
