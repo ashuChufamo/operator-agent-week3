@@ -3,8 +3,8 @@
  "arm": "specialist",
  "model": "live",
  "seed": 1,
- "wall_s": 359.0,
- "right_end_states": 28,
+ "wall_s": 340.5,
+ "right_end_states": 27,
  "of": 30,
  "still_open_as_expected": 2,
  "goal": 18,
@@ -187,11 +187,11 @@
    "company": "Mosaic Bio",
    "kind": "declines",
    "unusual": null,
-   "end": "declined",
+   "end": "opted_out",
    "right": [
     "declined"
    ],
-   "ok": true,
+   "ok": false,
    "open": false,
    "our_messages": 1
   },
@@ -421,277 +421,276 @@
  ],
  "metering": {
   "provider_reported": {
-   "calls": 47,
-   "input_tokens": 41454,
-   "output_tokens": 9589,
+   "calls": 46,
+   "input_tokens": 41897,
+   "output_tokens": 7104,
    "verdicts": {
-    "ok": 40,
-    "semantic_invalid": 2,
-    "truncated": 2,
-    "schema_invalid": 3
+    "ok": 42,
+    "schema_invalid": 2,
+    "semantic_invalid": 2
    },
-   "median_ms": 4613
+   "median_ms": 4693
   },
-  "cost_usd_at_list_price": 0.005986,
+  "cost_usd_at_list_price": 0.02113,
   "cost_basis": {
-   "list_price_estimate": 47
+   "list_price_estimate": 46
   },
   "by_agent": {
    "conversation": {
-    "calls": 47,
-    "in": 41454,
-    "out": 9589,
-    "usd": 0.005986
+    "calls": 46,
+    "in": 41897,
+    "out": 7104,
+    "usd": 0.02113
    }
   },
   "by_day": {
    "2026-12-02T09:00:00Z": {
     "calls": 3,
-    "in": 2041,
-    "out": 460,
-    "usd": 0.000291
+    "in": 2101,
+    "out": 484,
+    "usd": 0.001251
    },
    "2026-12-03T09:00:00Z": {
-    "calls": 10,
-    "in": 12788,
-    "out": 4059,
-    "usd": 0.002177
+    "calls": 11,
+    "in": 14549,
+    "out": 1708,
+    "usd": 0.006199
    },
    "2026-12-04T09:00:00Z": {
     "calls": 4,
-    "in": 2857,
-    "out": 547,
-    "usd": 0.000378
+    "in": 2957,
+    "out": 574,
+    "usd": 0.0016
    },
    "2026-12-05T09:00:00Z": {
     "calls": 3,
-    "in": 2246,
-    "out": 444,
-    "usd": 0.000302
+    "in": 2220,
+    "out": 459,
+    "usd": 0.001244
    },
    "2026-12-06T09:00:00Z": {
-    "calls": 8,
-    "in": 5453,
-    "out": 1295,
-    "usd": 0.000797
+    "calls": 7,
+    "in": 4872,
+    "out": 1195,
+    "usd": 0.003011
    },
    "2026-12-07T09:00:00Z": {
-    "calls": 7,
-    "in": 5843,
-    "out": 1035,
-    "usd": 0.000749
+    "calls": 6,
+    "in": 4901,
+    "out": 916,
+    "usd": 0.002599
    },
    "2026-12-08T09:00:00Z": {
     "calls": 2,
-    "in": 1657,
-    "out": 298,
-    "usd": 0.000214
+    "in": 1696,
+    "out": 307,
+    "usd": 0.000885
    },
    "2026-12-09T09:00:00Z": {
     "calls": 1,
-    "in": 751,
-    "out": 164,
-    "usd": 0.000106
+    "in": 771,
+    "out": 144,
+    "usd": 0.000409
    },
    "2026-12-10T09:00:00Z": {
     "calls": 3,
-    "in": 2805,
-    "out": 425,
-    "usd": 0.000338
+    "in": 2728,
+    "out": 440,
+    "usd": 0.001342
    },
    "2026-12-12T09:00:00Z": {
     "calls": 1,
-    "in": 713,
-    "out": 140,
-    "usd": 9.5e-05
+    "in": 733,
+    "out": 143,
+    "usd": 0.000398
    },
    "2026-12-18T09:00:00Z": {
     "calls": 1,
-    "in": 960,
-    "out": 161,
-    "usd": 0.00012
+    "in": 944,
+    "out": 157,
+    "usd": 0.000472
    },
    "2026-12-19T09:00:00Z": {
     "calls": 1,
-    "in": 885,
-    "out": 133,
-    "usd": 0.000106
+    "in": 905,
+    "out": 139,
+    "usd": 0.000435
    },
    "2026-12-20T09:00:00Z": {
     "calls": 2,
-    "in": 1704,
-    "out": 286,
-    "usd": 0.000214
+    "in": 1749,
+    "out": 290,
+    "usd": 0.000872
    },
    "2026-12-21T09:00:00Z": {
     "calls": 1,
-    "in": 751,
-    "out": 142,
-    "usd": 9.9e-05
+    "in": 771,
+    "out": 148,
+    "usd": 0.000415
    }
   },
   "by_prospect": {
    "t01": {
     "calls": 1,
-    "in": 678,
-    "out": 148,
-    "usd": 9.5e-05
+    "in": 698,
+    "out": 154,
+    "usd": 0.000405
    },
    "t02": {
     "calls": 1,
-    "in": 682,
-    "out": 150,
-    "usd": 9.6e-05
+    "in": 702,
+    "out": 156,
+    "usd": 0.000409
    },
    "t03": {
     "calls": 1,
-    "in": 676,
-    "out": 163,
-    "usd": 0.0001
+    "in": 696,
+    "out": 161,
+    "usd": 0.000416
    },
    "t04": {
     "calls": 2,
-    "in": 1542,
-    "out": 308,
-    "usd": 0.000208
+    "in": 1602,
+    "out": 326,
+    "usd": 0.000889
    },
    "t05": {
     "calls": 2,
-    "in": 1669,
-    "out": 305,
-    "usd": 0.000217
+    "in": 1708,
+    "out": 314,
+    "usd": 0.000898
    },
    "t06": {
     "calls": 1,
-    "in": 678,
-    "out": 143,
-    "usd": 9.4e-05
+    "in": 698,
+    "out": 149,
+    "usd": 0.000398
    },
    "t07": {
-    "calls": 5,
-    "in": 9413,
-    "out": 3281,
-    "usd": 0.00169
+    "calls": 6,
+    "in": 11074,
+    "out": 928,
+    "usd": 0.004161
    },
    "t08": {
     "calls": 1,
-    "in": 703,
-    "out": 188,
-    "usd": 0.000109
+    "in": 723,
+    "out": 179,
+    "usd": 0.000449
    },
    "t09": {
     "calls": 2,
-    "in": 1612,
-    "out": 302,
-    "usd": 0.000211
+    "in": 1616,
+    "out": 299,
+    "usd": 0.000852
    },
    "t10": {
     "calls": 2,
-    "in": 1547,
-    "out": 288,
-    "usd": 0.000202
+    "in": 1501,
+    "out": 304,
+    "usd": 0.000831
    },
    "t11": {
     "calls": 2,
-    "in": 1549,
-    "out": 273,
-    "usd": 0.000198
+    "in": 1589,
+    "out": 285,
+    "usd": 0.000825
    },
    "t12": {
     "calls": 2,
-    "in": 1626,
-    "out": 294,
-    "usd": 0.00021
+    "in": 1671,
+    "out": 291,
+    "usd": 0.000854
    },
    "t13": {
     "calls": 1,
-    "in": 658,
-    "out": 126,
-    "usd": 8.7e-05
+    "in": 678,
+    "out": 136,
+    "usd": 0.000374
    },
    "t14": {
     "calls": 1,
-    "in": 674,
-    "out": 135,
-    "usd": 9.1e-05
+    "in": 694,
+    "out": 140,
+    "usd": 0.000383
    },
    "t15": {
     "calls": 2,
-    "in": 1625,
-    "out": 286,
-    "usd": 0.000208
+    "in": 1665,
+    "out": 291,
+    "usd": 0.000853
    },
    "t17": {
     "calls": 1,
-    "in": 713,
-    "out": 140,
-    "usd": 9.5e-05
+    "in": 733,
+    "out": 143,
+    "usd": 0.000398
    },
    "t18": {
     "calls": 2,
-    "in": 1530,
-    "out": 300,
-    "usd": 0.000205
+    "in": 1517,
+    "out": 304,
+    "usd": 0.000835
    },
    "t19": {
     "calls": 2,
-    "in": 1702,
-    "out": 290,
-    "usd": 0.000215
+    "in": 1644,
+    "out": 279,
+    "usd": 0.000829
    },
    "t20": {
-    "calls": 3,
-    "in": 2403,
-    "out": 436,
-    "usd": 0.000311
+    "calls": 2,
+    "in": 1567,
+    "out": 303,
+    "usd": 0.000846
    },
    "t21": {
     "calls": 1,
-    "in": 692,
-    "out": 166,
-    "usd": 0.000102
+    "in": 712,
+    "out": 191,
+    "usd": 0.000465
    },
    "t22": {
     "calls": 1,
-    "in": 691,
-    "out": 144,
-    "usd": 9.5e-05
+    "in": 711,
+    "out": 163,
+    "usd": 0.000422
    },
    "t23": {
-    "calls": 3,
-    "in": 2329,
-    "out": 479,
-    "usd": 0.000318
+    "calls": 2,
+    "in": 1560,
+    "out": 321,
+    "usd": 0.000871
    },
    "t24": {
     "calls": 3,
-    "in": 2363,
-    "out": 505,
-    "usd": 0.000329
+    "in": 2378,
+    "out": 517,
+    "usd": 0.00137
    },
    "t25": {
     "calls": 1,
-    "in": 751,
-    "out": 142,
-    "usd": 9.9e-05
+    "in": 771,
+    "out": 148,
+    "usd": 0.000415
    },
    "t26": {
     "calls": 1,
-    "in": 764,
-    "out": 146,
-    "usd": 0.000101
+    "in": 784,
+    "out": 152,
+    "usd": 0.000424
    },
    "t29": {
     "calls": 1,
-    "in": 534,
-    "out": 129,
-    "usd": 7.9e-05
+    "in": 554,
+    "out": 134,
+    "usd": 0.00034
    },
    "t30": {
     "calls": 2,
-    "in": 1650,
-    "out": 322,
-    "usd": 0.00022
+    "in": 1651,
+    "out": 336,
+    "usd": 0.000917
    }
   },
   "estimated_context_tokens_by_block": {
@@ -699,42 +698,42 @@
    "claims": {
     "mean": 147.0,
     "max": 147,
-    "n": 41
+    "n": 42
    },
    "commitments": {
     "mean": 0.0,
     "max": 0,
-    "n": 41
+    "n": 42
    },
    "inbound": {
-    "mean": 70.6,
+    "mean": 90.0,
     "max": 1188,
-    "n": 41
+    "n": 42
    },
    "lead": {
-    "mean": 10.4,
+    "mean": 10.5,
     "max": 12,
-    "n": 41
+    "n": 42
    },
    "memory": {
-    "mean": 8.4,
-    "max": 38,
-    "n": 41
+    "mean": 4.3,
+    "max": 33,
+    "n": 42
    },
    "person": {
     "mean": 8.5,
     "max": 12,
-    "n": 41
+    "n": 42
    },
    "product": {
     "mean": 50.0,
     "max": 50,
-    "n": 41
+    "n": 42
    },
    "recent_messages": {
-    "mean": 184.5,
-    "max": 304,
-    "n": 41
+    "mean": 180.5,
+    "max": 303,
+    "n": 42
    }
   },
   "events": 92,
@@ -745,7 +744,7 @@
    "name": "right_end_states",
    "predicted": 18.0,
    "actual": 28.0,
-   "basis": "60% of listed leads reach an allowed end state (prior from the Week 2 market)",
+   "basis": "a guess of 60%, equal to the owner goal; there was no earlier data",
    "made_v": "2026-12-01T09:00:00Z",
    "scored_v": "2026-12-29T09:00:00Z",
    "change": null
@@ -753,11 +752,11 @@
   {
    "name": "reply_rate_after_opener_choice",
    "predicted": 1.0,
-   "actual": null,
+   "actual": 0.25,
    "basis": "{\"evidence_first\": {\"replied\": 6, \"sent\": 8}, \"question_first\": {\"replied\": 7, \"sent\": 7}}",
    "made_v": "2026-12-06T09:00:00Z",
-   "scored_v": null,
-   "change": "use question_first for the remaining first messages"
+   "scored_v": "2026-12-29T09:00:00Z",
+   "change": "use question_first for the remaining first messages; withdrawn on 2026-12-09"
   }
  ],
  "opener_stats": {

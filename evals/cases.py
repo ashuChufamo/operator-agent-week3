@@ -139,6 +139,16 @@ def stage_write_survives_outage(off: bool = False):
     return crm[-1] == "pilot_ordered" and len(r.orders()) == 1 and told == 1, {"crm_stage": crm[-1], "orders": len(r.orders()), "confirmations": told}
 
 
+@case("local market, unified arm (t11): an outage after a booking lost the CRM stage", off="stage_after_booking")
+def booking_stage_survives_outage(off: bool = False):
+    r = Rig(g(off, "stage_after_booking"))
+    r.start()
+    r.w.put("faults", {"crm_upsert_lead": ["down"]})
+    r.mail("e1", "a_cto", "Please book a call with the owner.")
+    crm = [x["stage"] for x in r.w.effects("crm_upsert_lead") if x["lead_id"] == "a"]
+    return crm[-1] == "call_booked" and len(r.w.effects("calendar_book_call")) == 1, {"crm_stages": crm}
+
+
 @case("local market run 1 (t29): a hand-off was overwritten by 'qualified'", off="handoff_stands")
 def handoff_is_not_overwritten(off: bool = False):
     r = Rig(g(off, "handoff_stands"), leads=[{"lead_id": "a", "company": "Acme Freight", "size": 6}])

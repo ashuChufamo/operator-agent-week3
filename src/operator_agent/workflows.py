@@ -540,7 +540,10 @@ class Workflows:
         run, op = job["run_id"], self.op
         got = self.s.one("SELECT receipt,args FROM actions WHERE run_id=? AND lead_id=? AND kind='book_call' AND status='done'", run, L["lead_id"])
         if got:
-            return json.loads(got["args"])["slot"]
+            slot = json.loads(got["args"])["slot"]
+            if "stage_after_booking" not in op.disabled:
+                self._stage(job, agent, "call_booked", f"{who['name']} asked for a call; booked {slot}")      # no-op when the CRM already has it
+            return slot
         small = op.size_problem(run, L["lead_id"], "call")
         if small:
             return self._handoff(job, agent, f"wants a call, but {small}")
