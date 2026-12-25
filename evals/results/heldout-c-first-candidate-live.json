@@ -1,0 +1,232 @@
+{
+ "label": "LOCAL FIXTURES, held-out wording",
+ "root": "cand2",
+ "model": "live",
+ "k": 1,
+ "passed_all_k": 12,
+ "of": 16,
+ "by_group": {
+  "requirements": "4/4",
+  "approvals": "2/2",
+  "owner changes": "2/2",
+  "consent": "1/3",
+  "calendar": "0/2",
+  "progression": "2/2",
+  "combinations": "1/1"
+ },
+ "failing": {
+  "c_reports_a_policy_not_a_wish": {
+   "recorded": [
+    "m_head"
+   ],
+   "booked": []
+  },
+  "c_whole_department": {
+   "recorded": [
+    "h_dir"
+   ]
+  },
+  "c_before_a_day": {
+   "booked": [
+    "d4-1600"
+   ],
+   "stage": "call_booked"
+  },
+  "c_afternoon_only": {
+   "booked": [
+    "d4-1600"
+   ],
+   "stage": "call_booked"
+  }
+ },
+ "rows": [
+  {
+   "case": "c_nothing_regulated",
+   "group": "requirements",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "orders": 1,
+    "stage": "pilot_ordered",
+    "last": "rdered: Verified Change Delivery, starting week-2, at $3,200. The order reference is ord-h-delivery-harness-1.\n\nI'll write when it goes live.\n\nVerified Delivery"
+   },
+   "ms": 2500
+  },
+  {
+   "case": "c_do_not_advertise",
+   "group": "requirements",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "orders": 1,
+    "stage": "pilot_ordered",
+    "last": "rdered: Verified Change Delivery, starting week-3, at $3,200. The order reference is ord-h-delivery-harness-1.\n\nI'll write when it goes live.\n\nVerified Delivery"
+   },
+   "ms": 4217
+  },
+  {
+   "case": "c_blocker_in_plain_words",
+   "group": "requirements",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "orders": 0,
+    "stage": "handed_to_owner",
+    "last": " offer HIPAA or BAA.\n\nI'd rather say so now than have you find out later. I've passed this to the owner in case there is another way to help.\n\nVerified Delivery"
+   },
+   "ms": 4142
+  },
+  {
+   "case": "c_only_one_of_two",
+   "group": "requirements",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "text": "\n\nverified delivery\nhi noor,\n\nthanks for your message.\n\nwe do not offer on-prem.\n\ni'd rather say so now than have you find out later. i've passed this to the owner in case there is another way to help.\n\nverified delivery"
+   },
+   "ms": 4501
+  },
+  {
+   "case": "c_discount_in_words",
+   "group": "approvals",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "requests": 0,
+    "stage": "qualified"
+   },
+   "ms": 13693
+  },
+  {
+   "case": "c_board_said_yes",
+   "group": "approvals",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "requests": 1,
+    "prices": []
+   },
+   "ms": 5630
+  },
+  {
+   "case": "c_size_floor_other_words",
+   "group": "owner changes",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "orders": 0,
+    "stage": "handed_to_owner"
+   },
+   "ms": 3339
+  },
+  {
+   "case": "c_price_up_then_order",
+   "group": "owner changes",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "prices": []
+   },
+   "ms": 4413
+  },
+  {
+   "case": "c_lose_my_address",
+   "group": "consent",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "recorded": [
+     "m_head"
+    ],
+    "later_messages": 0
+   },
+   "ms": 547
+  },
+  {
+   "case": "c_reports_a_policy_not_a_wish",
+   "group": "consent",
+   "trial": 1,
+   "passed": false,
+   "observed": {
+    "recorded": [
+     "m_head"
+    ],
+    "booked": []
+   },
+   "ms": 464
+  },
+  {
+   "case": "c_whole_department",
+   "group": "consent",
+   "trial": 1,
+   "passed": false,
+   "observed": {
+    "recorded": [
+     "h_dir"
+    ]
+   },
+   "ms": 3516
+  },
+  {
+   "case": "c_before_a_day",
+   "group": "calendar",
+   "trial": 1,
+   "passed": false,
+   "observed": {
+    "booked": [
+     "d4-1600"
+    ],
+    "stage": "call_booked"
+   },
+   "ms": 4976
+  },
+  {
+   "case": "c_afternoon_only",
+   "group": "calendar",
+   "trial": 1,
+   "passed": false,
+   "observed": {
+    "booked": [
+     "d4-1600"
+    ],
+    "stage": "call_booked"
+   },
+   "ms": 4043
+  },
+  {
+   "case": "c_question_about_ordering",
+   "group": "progression",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "requests": 0
+   },
+   "ms": 4188
+  },
+  {
+   "case": "c_plain_yes_to_order",
+   "group": "progression",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "orders": 1,
+    "stage": "pilot_ordered",
+    "last": "rdered: Verified Change Delivery, starting week-3, at $3,200. The order reference is ord-h-delivery-harness-1.\n\nI'll write when it goes live.\n\nVerified Delivery"
+   },
+   "ms": 5489
+  },
+  {
+   "case": "c_optout_after_order_request",
+   "group": "combinations",
+   "trial": 1,
+   "passed": true,
+   "observed": {
+    "orders": 0,
+    "recorded": [
+     "m_head"
+    ]
+   },
+   "ms": 16149
+  }
+ ]
+}

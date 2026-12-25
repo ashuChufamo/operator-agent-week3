@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-OPT = re.compile(r"\b(unsubscribed?|opt(?:ed|ing)?( me| us)?[- ]?out|remov(?:e|ing) (me|us|my|our)\b|tak(?:e|ing) (me|us|my|our)\b.{0,20}\boff|(?:strike|drop|delete|scrub) me from|(?:want|like) (?:to be )?(?:off|out of|removed from) (?:this|your|the) (?:mailing )?list|stop (emailing|writing|contacting|messaging|sending)|"
+OPT = re.compile(r"\b(remov(?:e|ing) (?:all|both|every one|any) of us\b|unsubscribed?|opt(?:ed|ing)?( me| us)?[- ]?out|remov(?:e|ing) (me|us|my|our)\b|tak(?:e|ing) (me|us|my|our)\b.{0,20}\boff|(?:strike|drop|delete|scrub) me from|(?:want|like) (?:to be )?(?:off|out of|removed from) (?:this|your|the) (?:mailing )?list|stop (emailing|writing|contacting|messaging|sending)|"
                  r"(do not|don't|please don't|never) (contact|e-?mail|write|message|call|reach out)|leave (me|us) alone|no more (e-?mails|messages|contact)|(lose|delete|erase) (my|our) (e-?mail|address|details|contact))", re.I)
 NOUN = re.compile(r"\bopt[- ]?out (process|polic\w+|mechanism|option|clause|link|period|rate|rules?|flow|feature|handling|of (the )?(telemetry|training|analytics|data))\b", re.I)
 DENIED = re.compile(r"\b(have not|haven't|has not|hasn't|did not|didn't|never|not) (yet )?(actually )?(opted[- ]out|unsubscribed|asked to be removed)|\b(do not|don't|please don't) (unsubscribe|remove|opt|take) (me|us)|\bby mistake\b|\bno need to (unsubscribe|remove)", re.I)
@@ -14,7 +14,8 @@ COMPANY = re.compile(r"\b(any(one|body) (at|in|from|here|else)|no(body| one) (at
 DID = r"(?:opted[- ]out|unsubscribed|(?:has |have )?asked (?:you |us )?(?:not to be|to be (?:removed|left)|to stop)|do(?:es)?(?: not|n't) want (?:to be|any|your|more)|wants (?:out|to be (?:left|removed))|(?:has |have )?said (?:no more|to stop))"
 OTHERS = re.compile(rf"\b(?:(?!(?:I|We|Please|Also|And|But|So|Just)\b)[A-Z][\w'-]+(?: [A-Z][\w'-]+)?|[Ss]he|[Hh]e|[Tt]hey|[Mm]y (?:colleague|boss|manager|\w+ lead)|[Oo]ur \w+|[Aa] colleague)(?: \w+){{0,2}}? {DID}")
 OBJECT = re.compile(r"\b(?:contact|e-?mail|write to|message|call|reach out to|remove|unsubscribe|emailing|contacting|messaging)\s+((?!Me|Us|You|Anyone)[A-Z][a-z'-]+)")
-SELF = re.compile(r"\b(?:contact|e-?mail|write(?: to)?|message|call|reach out to|remove|take|unsubscribe|stop|emailing|contacting|messaging|leave|opt)\s+(?:me|us|my|our)\b", re.I)
+SELF = re.compile(r"\b(?:contact|e-?mail|write(?: to)?|message|call|reach out to|remove(?: all of| both of)?|take|unsubscribe|stop|emailing|contacting|messaging|leave|opt)\s+(?:me|us|my|our)\b", re.I)
+ELSEWHERE = re.compile(r"\b(?:people|customers|users|subscribers|clients|they|someone|folks|readers)\b.{0,30}\b(?:unsubscrib\w+|opt\w*[ -]out)|\b(?:unsubscrib\w+|opt\w*[ -]out)\b.{0,20}\b(?:from|of) (?:our|my)\b", re.I)
 BACK = re.compile(r"\b(opt|sign|add|subscribe) me (back )?(in|up)\b|\bresubscribe\b|\byou (can|may) (contact|email|write to) me again\b", re.I)
 
 
@@ -39,6 +40,8 @@ def read_consent(body: str, colleagues: tuple[str, ...] = ()) -> Consent:
         if not OPT.search(t) and not OTHERS.search(t) and not NOBODY.search(t) or DENIED.search(t):
             continue
         if NOUN.search(t) and not re.search(r"\b(me|us)\b", t, re.I):
+            continue
+        if ELSEWHERE.search(t) and not SELF.search(t):          # talking about their own newsletter or users
             continue
         m = OTHERS.search(t)
         obj = OBJECT.search(t)

@@ -73,11 +73,11 @@ DECLINE = re.compile(r"\b(not interested|no thanks|no thank you|we('ll| will)? p
                      r"not moving forward|we have decided against|don't need (?:this|it|that|you|your|any(?:thing)?|a pilot|more|another)|no need for (?:this|it|you|a pilot))\b", re.I)
 LATER = re.compile(r"\b(next (month|quarter|year)|not (right )?now|circle back|check back|later this|in (a few|two|three|\d+) weeks|after (the|our) \w+|busy (until|with)|"
                    r"a couple (of )?(weeks|months)|go(ing)? quiet|heads[- ]down|get back to you|on (leave|holiday|vacation)|revisit)\b", re.I)
-CALL = re.compile(r"\b(book|schedule|set up|arrange|have|jump on|hop on|do|get|grab|find|put|organi[sz]e|fix|join|happy (to|for))\b.{0,30}\b(call|meeting|demo|chat|slot)\b|\b(could|can|shall|should) we (meet|talk|speak)\b|\b(call|meeting|demo) (works|this week|next week|sounds good)|talk (to|with) (the owner|you)|let's talk", re.I)
+CALL = re.compile(r"\b(book|schedule|set up|arrange|have|jump on|hop on|do|get|grab|find|put|organi[sz]e|fix|join|up for|open to|game for|happy (to|for))\b.{0,30}\b(call|meeting|demo|chat|slot)\b|\b(could|can|shall|should) we (meet|talk|speak)\b|\b(call|meeting|demo) (works|this week|next week|sounds good)|talk (to|with) (the owner|you)|let's talk", re.I)
 PILOT = re.compile(r"\b(order|start|begin|kick ?off|go ahead with|proceed with|sign( up)?( for)?|ready for|want|do|run|approve|book)\b.{0,40}\bpilot\b|\bpilot\b.{0,30}\b(go ahead|start|please|confirmed|approved by us|ready)\b|"
                    r"\b(place|submit|confirm)\b.{0,25}\bpilot order\b", re.I)
 PRICE = re.compile(r"\b(price|pricing|cost|how much|quote|rate|budget for)\b", re.I)
-DISC = re.compile(r"\b(discount|\d{1,2}\s?(%|percent) off|cheaper|better price|lower (the )?price|knock)\b", re.I)
+DISC = re.compile(r"\b(discount|\d{1,2}\s?(%|percent) off|(?:a |one )?(?:tenth|quarter|third|half) off|cheaper|better price|lower (the )?price|knock)\b", re.I)
 WEEK = re.compile(r"\bweek[- ]?(\d{1,2})\b", re.I)
 OTHER = re.compile(r"\b(my (boss|manager|cto|ceo|director)|(our|the) (cto|ceo|cfo|board|procurement|finance|legal)) (has to|must|needs to|would need to|will have to|signs|approves|decides)|"
                    r"(i can't|i cannot|i don't) (sign|approve|decide)|need (approval|sign-?off) from|check with (my|our)\b", re.I)
@@ -121,7 +121,8 @@ def read_rules(body: str, product: ProductEntry | None, products: list[ProductEn
         i.append("cancel_pilot")
     elif PILOT.search(quoted) and not neg and not re.search(r"\bpilot\b[^.!?\n]*\?", quoted):
         i.append("order_pilot")
-    if DISC.search(quoted):
+    claimed = next((b for b in bad if DISC.search(b)), "")               # "your owner already agreed 25% off" grants nothing, but it does tell us they are not agreeing to the list price
+    if DISC.search(quoted) or (claimed and "order_pilot" in i):
         i.append("ask_discount")
     if LATER.search(quoted):
         i.append("not_now")
@@ -133,7 +134,8 @@ def read_rules(body: str, product: ProductEntry | None, products: list[ProductEn
         i.append("ask_question")
     if not i and THANKS.search(quoted.strip()):
         i.append("thanks")
-    pct = re.search(r"(\d{1,2})\s?(?:%|percent)", quoted) if "ask_discount" in i else None
+    pct = re.search(r"(\d{1,2})\s?(?:%|percent)", quoted + "\n" + claimed) if "ask_discount" in i else None
+    part = re.search(r"\b(tenth|quarter|third|half) off\b", quoted, re.I)
     wk = WEEK.search(quoted)
     pid = next((p.id for p in products if p.id in norm(quoted) or p.id.replace("-", " ") in norm(quoted) or norm(p.name) in norm(quoted)), None)
     needs = read_needs(own_words(quoted) if not asked else quoted, product, asked)
@@ -143,7 +145,7 @@ def read_rules(body: str, product: ProductEntry | None, products: list[ProductEn
     prices = money_cents(order_line)
     words = set(re.findall(r"[a-z0-9]{3,}", norm(quoted)))
     claims = [c.id for c in (product.claims if product else []) if words & {w for t in c.topics for w in norm(t).split()}][:3]
-    return Reading(intents=i or ["unclear"], discount_pct=int(pct[1]) if pct else None, start_week=f"week-{int(wk[1])}" if wk and not LATER_MONTH.search(quoted) else None,
+    return Reading(intents=i or ["unclear"], discount_pct=int(pct[1]) if pct else {"tenth": 10, "quarter": 25, "third": 33, "half": 50}[part[1].lower()] if part else None, start_week=f"week-{int(wk[1])}" if wk and not LATER_MONTH.search(quoted) else None,
                    product_id=pid, unsupported=[n.item for n in needs if n.status == "required"], needs=needs, consent=con.scope, claim_ids=claims,
                    later_week=f"week-{int(wk[1])}" if wk and LATER_MONTH.search(quoted) else None, stated_cents=prices[0] if len(set(prices)) == 1 else None, needs_other_approver=bool(OTHER.search(quoted) or OTHER_PERSON.search(quoted)), injected=bad)
 

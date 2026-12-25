@@ -27,12 +27,12 @@ NEEDS = re.compile(r"\b(needs?|needed|requires?|required|requirements?|must(?:-h
                    r"only (?:buy|sign|work|proceed|go ahead|consider)|(?:can|could|will|would) only)\b|\bbefore\b.{0,40}\b(?:proceed|start|sign|go ahead|move|begin)|\bor (?:else )?we (?:can't|cannot|walk|won't)|\botherwise we\b", re.I)
 DOUBLE = re.compile(rf"\b(?:can't|cannot|can not|could not|couldn't|won't|will not|would not|wouldn't|unable to|never|impossible to|not able to|no way (?:we|to))\b.{{0,50}}\b(?:without|unless|skip|waive|do without|drop)\b|"
                     r"\bunless\b.{0,60}\b(?:can't|cannot|won't|no deal|not)\b|\bnot (?:optional|negotiable|something we can (?:skip|waive|drop))\b|\bno way around\b|\bnothing (?:moves|happens|starts) without\b|"
-                    r"\b(?:isn't|is not|not) (?:un\w+|something we don't need)\b|(?:not true|wrong|incorrect|untrue) that we (?:don't|do not) (?:need|require)", re.I)
+                    r"\b(?:isn't|is not|not) (?:un\w+|something we don't need)\b|\bwithout\b.{3,60}\b(?:won't|can't|cannot|will not|not able|unable|impossible|no deal)\b|(?:not true|wrong|incorrect|untrue) that we (?:don't|do not) (?:need|require)", re.I)
 EXCLUDED = re.compile(rf"{NEG}\W+(?:\w+\W+){{0,3}}?(?:need|require|care|asking|ask|insist|looking for|expect|want|depend|matter|use)\w*|\bno need\b|\bno (?:requirement|obligation|interest)\b|"
                       rf"{NEG}\W+(?:\w+\W+){{0,2}}?(?:required|needed|necessary|requirement|mandatory|relevant|applicable|important|in scope|deal-?breaker|subject to|covered by|regulated|must-have|essential)\b|"
-                      r"\bmeans? (?:nothing|little) to\b|\bcouldn't care less\b|\b(?:irrelevant|out of scope|unnecessary|overkill|waived|dropped)\b|\b(?:fine|ok|okay|happy|comfortable|do|live|manage|go ahead|proceed|start|good) without\b|\bnever mind\b|\bforget (?:about )?(?:the )?|\binstead of\b|\brather than\b", re.I)
+                      r"\bmeans? (?:nothing|little) to\b|\bcouldn't care less\b|\b(?:irrelevant|out of scope|unnecessary|overkill|waived|dropped)\b|\b(?:fine|ok|okay|happy|comfortable|do|live|manage|go ahead|proceed|start|good) without\b|\bnever mind\b|\bskip (?:the|all|any|that)\b|\bforget (?:about )?(?:the )?|\binstead of\b|\brather than\b", re.I)
 OPTIONAL = re.compile(r"\b(nice[- ]to[- ]have|bonus|optional|preferabl[ey]|preferred|would be (?:good|nice|great|lovely|a plus)|ideally|a plus|eventually|some ?day|one day|in (?:the )?future|down the (?:road|line)|wish ?list)\b", re.I)
-CLAIM = re.compile(r"\b(claim(?:s|ing|ed)?|pretend\w*|advertis\w*|assert\w*|promis\w*|suggest\w*|imply|implies|boast\w*|say(?:s|ing)? (?:you|they|it)|tell(?:s|ing)? (?:us|me) (?:you|they))\b", re.I)
+CLAIM = re.compile(r"\b(claim(?:s|ing|ed)?|pretend\w*|advertis\w*|assert\w*|promis\w*|suggest\w*|imply|implies|boast\w*|(?:put|list|print|show|write|mention) .{0,40}\bon your|say(?:s|ing)? (?:you|they|it)|tell(?:s|ing)? (?:us|me) (?:you|they))\b", re.I)
 AGAINST = re.compile(r"\b(reject|refuse|disqualif\w*|do not|don't|never|avoid|won't|will not|stop|unless|without|walk away|only when|if they only|careful)\b", re.I)
 HEARSAY = re.compile(r"\b(told|heard|read somewhere|sa(?:ys?|id)|claim(?:s|ed)|mentioned|according to|apparently|rumou?r|wrote|reckons?|thinks?|believes?)\b", re.I)
 ABOUT_US = re.compile(r"\b(you|your|yours|the product|the vendor|verified)\b", re.I)
@@ -49,7 +49,7 @@ def _status(clause: str, term: str, sentence: str, asked: str) -> tuple[Status, 
     at = n.find(norm(term))
     pre = n[:at] if at >= 0 else n
     said = next((q for q in QUOTED.findall(sentence) if has_term(q, term)), None)
-    if CLAIM.search(pre) and AGAINST.search(n):
+    if (CLAIM.search(pre) or re.search(r"\bon your (?:web ?site|page|deck|brochure|slides)\b", n)) and AGAINST.search(n):
         return "claim_warning", "us"
     if said and HEARSAY.search(sentence):
         return "reported", "someone else"
@@ -90,6 +90,8 @@ def read_needs(text: str, product: ProductEntry | None, asked: str = "", extra: 
                 continue
             for t in [*unsupported_in(c, product), *[x for x in extra if has_term(c, x)]]:
                 st, who = _status(c, t, s, asked)
+                if st == "mention" and re.search(r"\b(?:does|do|is|are)\W*(?::.*)?$", c.strip(), re.I) and any(v.status == "excluded" and v.quote == s[:300] for v in out.values()):
+                    st = "required"                   # "X doesn't matter, but Y does"
                 old = out.get(t)
                 if old and old.status == "required" and st in ("question", "mention", "optional", "conditional"):
                     continue                          # "we need X. Do you have X?" is one requirement, not a doubt about it
