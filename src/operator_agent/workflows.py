@@ -10,7 +10,7 @@ from typing import Any
 from .context import ContextOverflow, segments
 from .gateway import ModelFailure
 from .importer import import_pages
-from .interpret import OwnerRules, Reading, grounded, merge, read_owner, read_rules
+from .interpret import OwnerRules, Reading, grounded, merge, read_owner, read_rules, split_injected
 from .registry import AgentEntry, Constraint
 from .store import digest, j
 from .truth import LEXICON, fmt, has_term, norm
@@ -435,7 +435,7 @@ class Workflows:
             L = self._lead(run, lid)
         prod = op.product(run, L["product_id"])
         ack = R.ack if R.ack and not re.search(r"\d|\?|\b(will|guarantee|promise|can|approved?)\b", R.ack, re.I) and not any(has_term(R.ack, t) for t in LEXICON) else "Thanks for your message."
-        injected_line = "I can only help with our own offer, so I haven't acted on the other instructions in your message." if R.injected else ""
+        injected_line = "I can only help with our own offer, so I haven't acted on the other instructions in your message." if split_injected(body)[1] else ""        # a model's suspicion alone goes to the owner, not to the customer
         send = lambda lines, why, claims=None, com=None, **k: self._send(job, agent, "send_reply", who, f"Re: {subj}"[:150], [ack, injected_line, *lines], f"reply:{job['key']}", why, claims, com, **k)
         def done(r: Any, kind: str, why: str) -> Outcome:
             if r.status == "retry":

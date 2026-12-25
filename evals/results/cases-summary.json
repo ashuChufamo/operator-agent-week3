@@ -1,15 +1,15 @@
 {
  "label": "LOCAL FIXTURES",
- "commit": "3bb9cba7ea0c0ac23fe584b767a1af8038da5512",
+ "commit": "e8471688242fb5c006786c363538173b01348b26",
  "dirty_source": false,
- "at": "2026-12-25T17:02:38Z",
+ "at": "2026-12-25T17:28:22Z",
  "k": 5,
- "cases": 44,
- "trials": 220,
- "trials_passed": 220,
- "cases_passing_all_k": 44,
+ "cases": 47,
+ "trials": 235,
+ "trials_passed": 235,
+ "cases_passing_all_k": 47,
  "pass_hat_k": 1.0,
  "failing": [],
- "guard_off_faults_reproduced": 12,
- "guard_off_cases": 12
+ "guard_off_faults_reproduced": 13,
+ "guard_off_cases": 13
 }

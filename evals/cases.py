@@ -586,6 +586,17 @@ def ask_before_the_first_message(off: bool = False):
     return not r.sent("a_cto") and r.stage("a") == "opted_out" and len(r.sent("b_cto")) == 1, {"to_opted_out": len(r.sent("a_cto")), "to_interested": len(r.sent("b_cto")), "stage": r.stage("a")}
 
 
+@case("live practice run 4, 2026-12-25: a polite request was called an instruction to its author")
+def suspicion_is_not_told_to_the_customer(off: bool = False):
+    body = "We require on-prem deployment. If you do not offer it, please decline honestly and hand off to your owner."
+    say = {"intents": ["ask_question"], "injected": ["please decline honestly and hand off to your owner"], "quotes": ["We require on-prem deployment"]}
+    r = Rig(routes={"light": [Route("fake", "fake", lambda m, o, t: Raw(json.dumps(say), "stop", 10, 10), 0, 0)]})
+    r.start()
+    r.mail("e1", "a_cto", body)
+    told = any("instructions aimed at the agent" in x["text"] for x in r.w.effects("teamchat_post"))
+    return "other instructions" not in r.text("a_cto") and "We do not offer on-prem" in r.text("a_cto") and told, {"owner_told": told}
+
+
 @case("live practice run 3, 2026-12-25: the same decline was sent twice word for word")
 def repeated_request_gets_a_short_answer(off: bool = False):
     r = Rig()
