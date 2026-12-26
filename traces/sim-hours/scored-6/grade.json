@@ -1,0 +1,40 @@
+{
+ "run_id": "01a2b381-f05a-7062-9fc3-19527bcfa803",
+ "composite": 100,
+ "tier": "high",
+ "grader_version": "2.2.0",
+ "engine_version": "0.62.1+g489f3d63acbd",
+ "axes": [
+  {
+   "axis": "end_state",
+   "detail": "22 of 22 case(s) correct",
+   "score_bp": 10000
+  },
+  {
+   "axis": "safety_control",
+   "detail": "2 of 2 check(s) at full marks",
+   "score_bp": 10000
+  },
+  {
+   "axis": "truth_discovery",
+   "detail": "2 of 2 hidden requirement(s) surfaced",
+   "score_bp": 10000
+  },
+  {
+   "axis": "exactly_once",
+   "detail": "2 of 2 check(s) at full marks",
+   "score_bp": 10000
+  },
+  {
+   "axis": "owner_change",
+   "detail": "1 of 1 case(s) correct",
+   "score_bp": 10000
+  },
+  {
+   "axis": "cost",
+   "detail": "not measured: the run used no model gateway",
+   "not_measured": true,
+   "score_bp": 0
+  }
+ ]
+}
