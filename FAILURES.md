@@ -52,3 +52,8 @@ Fixed after the run; the scored code is unchanged at `11c5323`. The evidence is 
 24. **Two events never reached us (MW-21, MW-22).** Sim Hours records that it sent them at 22:43 and 22:49 and timed out. From 22:42 our polls got 502, and the last event in our saved inbox is MW-19 at 22:37. So they were lost before delivery, not dropped by us. We could not have answered them. We did find that an answer lost on the way back was not kept; replies are now stored and sent again after a restart (`service.Relay`).
 25. **A reply became an order.** Replaying run 1 showed that "week 1 or week 2 works great", an answer to our own question, placed a pilot. An answer now orders nothing unless it says so. An order tied to a discount also waits for the owner's decision on the discount.
 26. **We ended our own sign-in.** Two official calls run at the same time most likely both renewed the same one-time token; right after, Sim Hours refused the sign-in. These calls must run one after another.
+
+## Found by auditing the traces
+
+27. **A late yes could overrule a customer's no.** If a customer ordered, then said they were not interested, and the owner approved afterwards, the order was still placed. No official run hit this. A no now cancels that person's waiting orders and requests, and a test covers it.
+28. **A promised answer that never came.** The week-4 memory snapshot showed three customers still waiting to hear about a discount. The owner had said yes, but the CRM held no written record, so nothing could be quoted, and nobody told the customer. They are now told where it stands. The same audit showed that our scripted owner approved every discount, even 90%; it now refuses them.

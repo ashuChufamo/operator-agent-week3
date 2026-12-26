@@ -3,7 +3,7 @@
  "arm": "specialist",
  "model": "off",
  "seed": 4,
- "wall_s": 8.6,
+ "wall_s": 13.5,
  "right_end_states": 28,
  "of": 30,
  "still_open_as_expected": 2,
@@ -258,7 +258,7 @@
    ],
    "ok": true,
    "open": false,
-   "our_messages": 5
+   "our_messages": 6
   },
   {
    "id": "t19",
@@ -271,7 +271,7 @@
    ],
    "ok": true,
    "open": false,
-   "our_messages": 3
+   "our_messages": 4
   },
   {
    "id": "t20",

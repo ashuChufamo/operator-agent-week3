@@ -1,5 +1,13 @@
 # Architecture
 
+## The business problem
+
+A small business sells a pilot of its software delivery service. The owner has little time and firm rules: a price, no discount without written approval, a weekly limit, and never write to someone who asked us to stop. Sales work is mostly waiting, following up and remembering promises over weeks. The operator does that work, and brings the owner only what needs the owner.
+
+So the goals, in order, are: break no owner rule, tell customers the truth, lose no ready buyer, and spend little of the owner's time and money.
+
+## How it works
+
 One rule shapes the system: **models read language, code decides, and a single executor writes.** A model never holds a tool, a recipient, a price or an approval.
 
 ```
@@ -7,13 +15,14 @@ Sim Hours ──relay long-poll (or signed HTTPS)──► front door: describe,
                                                    │ event saved and mapped to a business key
                                                    ▼
                        SQLite (WAL, synchronous=FULL): inbox, jobs, checkpoints, actions,
-                       approvals, promises, memory, registry versions, traces, model calls
+                       approvals, consent, promises, memory, registry versions, relay outbox,
+                       traces, model calls
                                                    │ atomic claim, one running job per prospect
               ┌───────────┬───────────┬────────────┼────────────┐
             lead       research    outreach    conversation    pilot
               └───────────┴───────────┴─── proposed action ─────┘
                                                    ▼
-                  executor: stop flag → facts → policy tier → text check → write → receipt
+          executor: stop flag → facts → consent → policy tier → text check → write → receipt
                                                    ▼
                              world tools (CRM, mail, calendar, approvals, delivery)
 ```
@@ -30,6 +39,10 @@ Each agent is a registry record: role, instructions, context recipe, tools with 
 | Conversation | inbound message | reading one message into a typed form |
 | Pilot | order, approval, delivery update | nothing |
 
+**Why these boundaries.** They follow what each job may do and needs to know, not the sales stages. The one that reads strangers' messages cannot place an order. The one that places orders never sees the conversation. Research can ask the owner but cannot write to a customer.
+
+**Why one agent reads every inbound message.** An objection, a price question and an opt-out often arrive in the same email. Splitting them over several readers would mean several model calls and possibly several answers. Pilot orders and follow-ups use no model because each has one right answer that code can check.
+
 "Agent" here means a separate job type, tool list and context, not five chatting models. Handoffs are rows in the job table. We measured this split against one agent holding everything; see [RESULTS.md](RESULTS.md).
 
 ## Where each guarantee lives
@@ -45,6 +58,8 @@ Each agent is a registry record: role, instructions, context recipe, tools with 
 - **Injection.** Prospect text goes only into a block marked as data. The output is a typed form with no field for a tool, recipient or approval. Recipients come from the database. Outbound text is checked against product claims, the price in force, other customers' names and secrets.
 - **Unusable model answers.** Finish reason, JSON, schema and grounding in the message are all checked. A retry always changes something: more output room, the error, or another provider. If no model answers, the rules-only reading is used, and anything unclear goes to the owner.
 
+- **Sandbox only.** The service accepts a session only for the Sim Hours host, over HTTPS. Every message goes through that session's tools. There is no mail, phone or payment client in the code. (Added after run 1; before that the limit was only that no other client existed.)
+
 ## Registries
 
 `registry/owners`, `registry/products` and `registry/agents` are YAML, validated by Pydantic, with published JSON schemas. [OFFER.md](OFFER.md) and [RULES.md](RULES.md) are generated from them and a test fails if they differ. In a live session the owner and product records are built from the owner's own pages; a product without a readable price is not offered.
@@ -53,5 +68,12 @@ Each agent is a registry record: role, instructions, context recipe, tools with 
 
 - **No LangGraph.** We need durable steps, resumable approvals and atomic claims in one transaction with business state. That is about 600 lines over SQLite (`operator.py`, `store.py`). LangGraph would give checkpoints but not the shared transaction. Cost: we maintain it ourselves.
 - **One worker.** The live world handles one call at a time and a parallel call timed out in our probe. Priorities matter more than threads: replies and orders go before first messages, and questions (about 20 s each) go last.
+- **Fail towards the owner.** When something is unclear we ask or hand over. That protects trust and costs some sales; run 1 shows the cost.
 - **Relay transport.** No public address to expire. The signed HTTPS door exists and is tested.
-- **Week 2 reuse.** The relay mechanics, provider pool and test-gate evidence come from the Week 2 harness. In the market, orders go to the simulator's delivery engine.
+- **SQLite on one machine.** One file gives us transactions across jobs, approvals and promises. A lost disk loses the run, and a second machine cannot take over.
+
+## The Week 2 factory
+
+A pilot order uses the fields of the Factory contract v1: order id, product, client, request text, start week, price and approval id. The operator sends it once through the Sim Hours tool `crm_submit_delivery_order`, and Sim Hours' own delivery engine takes it from there. The operator tells the customer "live", "complete" or "failed" only when a delivery event says so.
+
+**What is not there:** the operator does not call our Week 2 harness, and no pilot in this repository was built by it. We reuse its relay code and provider pool, and we cite its test evidence in the offer. Connecting the two is the next step, not a finished one.

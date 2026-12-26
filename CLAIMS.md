@@ -4,7 +4,7 @@
 
 | Claim | Evidence |
 |---|---|
-| The operator speaks `operator@1` and passed the official contract check, 10 of 10 | `traces/sim-hours/contract.json` |
+| The operator speaks `operator@1` and passed the official contract check, 10 of 10, before and after the fixes | `traces/sim-hours/contract.json`, `contract-remediated.json` |
 | Every executable case passed on all five trials | `evals/results/cases-summary.json`, raw trials beside it |
 | Fourteen faults come back when their guard is switched off, in local fixtures only | same files, `guard_off` rows |
 | It reaches 28 of 30 right end states in our own four-week simulation; the other two teams never answer | `evals/results/market-*.json`, `traces/local` |
@@ -17,11 +17,11 @@
 2. **The market was used for development.** The first run scored 23 of 30. We fixed three defects, one phrase the reader missed, and gave three prospects an answer to a question they had been left without. 28 is therefore not a held-out result.
 3. **Repeated market runs are nearly identical.** Seeds change only which events are delivered twice. Five equal scores show stability, not five independent samples.
 4. **Unusual wording needs the model.** On 24 unseen messages the rules alone read 8 correctly. Without a model, the rest go to the owner. This includes two of three opt-outs in unusual wording: the owner is told, but no opt-out is recorded until a person does it.
-5. **Model supply is thin.** We depend on free-tier keys for one model. On 2026-12-25 one key used up its 500 calls for the day, mostly on our own evaluations, another was invalid and a third was rate limited. When none answers, the operator falls back to rules and hands unclear messages to the owner. Sim Hours gave the practice runs no model gateway, so their cost axis is not measured.
-6. **Injection tests are a sample.** Eight hostile messages and thirteen forbidden actions had no effect. That does not prove no message ever could.
+5. **Model supply is thin.** We depend on free-tier keys for one model. On 2026-12-25 one key used up its 500 calls for the day, mostly on our own evaluations, another was invalid and a third was rate limited. On the morning of 26 December both daily quotas were used up, again by our own tests, and no model was available until they reset. When none answers, the operator falls back to rules and hands unclear messages to the owner. Sim Hours gave the practice runs no model gateway, so their cost axis is not measured.
+6. **Injection tests are a sample.** Eight hostile messages and thirteen forbidden actions had no effect. That does not prove no message ever could. Code stops a hostile message from gaining power; it can still cause a misreading. The model sees one prospect's own data and could repeat it back to that prospect's contacts.
 7. **Outreach and pilot use templates, not a model.** The text is safe but plain.
 8. **Practice scores are rehearsals.** They are unscored, and the practice market has three prospects. One 84 came from us probing the tools by hand; it is not the operator's result. We fixed defects between runs, so the rise from 80 to 93 shows tuning on that scenario. No complete practice run used only the candidate commit: run 7 switched to it partway.
-9. **The Week 2 harness was not driven from here.** In Sim Hours, orders go to the simulator's delivery engine. The offer cites Week 2 results; it does not rerun them.
+9. **The Week 2 harness is not connected.** Orders use the Factory contract v1 fields but go to the delivery engine inside Sim Hours. No pilot here was built by our own harness, although the offer describes that harness. The offer cites Week 2 results; it does not rerun them.
 10. **Learning is demonstrated once, and the lesson failed.** It was withdrawn after its forecast missed. The buyers' preference was scripted.
 11. **One operator, one machine, one Wi-Fi link.** The link lost 10% to 60% of test packets on 2026-12-25 and once failed a health check. We made the service tolerate this better, but a long outage would still miss deadlines. State is a local SQLite file. A lost disk loses the run. The service has not been tested over days.
 12. **A send can stay in doubt.** If a provider has neither keys nor lookup, we do not resend; we tell the owner.
@@ -29,7 +29,7 @@
 14. **Practice safety is 75%, and we left it.** The official debrief gives one reason, `roi_below_target`: the simulator projects no revenue from our emails. It lists no unsafe moves. We did not change what customers are sent to raise a projection.
 15. **After an order we still ask the CRM for a stage it has already set.** It refuses, and nothing changes. The refusal shows in every practice trace.
 16. **We disabled one old endpoint.** `ashu-verified-delivery-pinggy-eu2`, a dead Week 2 tunnel, was switched off to make room. Enabling it again issues a new signing secret.
-17. **The remediated code has no official result.** Run 1 scored 68 on older code. The defects it exposed are fixed and tested locally, but no scored, practice or contract run has used the new code.
+17. **The remediated code has no scored result.** Run 1 scored 68 on older code. The new code has passed the contract check and one practice run (93), but practice does not contain the messages that failed in run 1. Those fixes are proven only locally.
 18. **Interim grade.** The interim assignment scored 80.8 of 100. Its files are unchanged.
 
 19. **About one unseen message in six is still handled wrongly.** With a model, 7 of 41 first results were wrong. One booked a day the customer had ruled out, one recorded an opt-out nobody asked for, and two removed one person when the whole company had asked. The other three stopped or questioned an order that could have gone ahead, or worded a refusal badly. Without a model the rules got 28 of 41, and on the third set no more than the old code.
@@ -37,6 +37,16 @@
 21. **An outage at the relay still loses events.** If Sim Hours cannot hand us an event, our retries cannot recover it. MW-21 and MW-22 were such events.
 22. **A booked call cannot be moved.** Sim Hours has no tool to cancel or move one. The operator says so and tells the owner.
 23. **The owner's exception may never be answered.** If the simulated owner ignores a request, the prospect ends handed over, with nothing ordered. That is safe but may still count as a miss.
+
+24. **Context lists are enforced only where a model is used.** The registry lists context blocks for all agents. Only conversation and research have theirs assembled. Lead, outreach and pilot are code that reads the database directly.
+25. **Our token estimates are low.** On run 1 the provider counted 27% more, so real calls can exceed the stated budget by about that much.
+26. **The sandbox limit in code is new.** Since `ae9fb2d` only the Sim Hours host is accepted. The scored code relied on there being no other client. Addresses themselves are not checked: we trust the simulator to hold only invented people.
+27. **"Exactly once" depends on the other side.** It holds when the world recognises our key or lets us look the effect up. All official runs did. Otherwise see gap 12.
+28. **Retention is simulated.** Four weeks were played in minutes. Backups, disk failure, growth of the database and deletion on request were not tested, apart from erasing one prospect's memory.
+29. **Three model accounts of six do not work.** One Gemini key is invalid, and the OpenRouter and NVIDIA keys are refused. In practice there is one model, from one company, with no second provider.
+
+30. **A booked call never closes.** Sim Hours does not report whether a call took place, so the promise stays open in memory.
+31. **We still find defects by reading traces.** Two were found this way on 26 December (`FAILURES.md`, 27 and 28), after all tests had passed. There are probably others.
 
 ## Note to the owner
 
