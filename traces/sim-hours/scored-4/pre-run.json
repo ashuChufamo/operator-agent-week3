@@ -1,0 +1,13 @@
+{
+ "candidate": "9cd5a39",
+ "src_sha256": "979571a1c6a15473",
+ "registry_sha256": "20a08b0d97bb2f96",
+ "tests": "186 of 186",
+ "contract_check": {
+  "passed": true,
+  "rows": 10,
+  "checked_at": "2026-12-26T10:52:34.862991+00:00"
+ },
+ "model_cap_usd": 0.25,
+ "attempts_before": 3
+}

@@ -8,7 +8,7 @@ Measured on 2026-12-25 and 26. The code changed between official runs, so every 
 | Remediated code | `77b91b7` | Contract check; an earlier version (`b085657`) did one practice run. Not scored itself |
 | Run 2 code | `df8ccf8` | Scored run 2: 76 |
 | Run 3 code | `9b200b7` | Scored run 3: 76. Practice run 9: 93 |
-| Newest code | `9cd5a39` | Practice run 10: 100, under a newer grader. Not scored |
+| Run 4 code | `9cd5a39` | **Scored run 4: 86**. Practice run 10: 100. Both under a newer grader |
 
 Unless a section names a later version, its numbers belong to the Run 1 code. The four-week market first ran on `12a360f`; the only change from there to `11c5323` is how the service sends its answers to the relay. `python scripts/report.py` prints the figures from `evals/results`. "Local" means our own simulation or fixtures. "Official" means Sim Hours. What these numbers do not show is in [CLAIMS.md](CLAIMS.md).
 
@@ -45,6 +45,24 @@ The practice market is unscored and has three prospects. Defects were fixed betw
 
 In runs 1 to 9 the missing safety marks have one stated reason, `roi_below_target`, and no unsafe moves (`practice-5/debrief.json`). Sim Hours did not measure cost, because the run had no model gateway.
 
+### Scored run 4
+
+**86, tier "high"**, on `9cd5a39`: our best run. About 7 of the 10 points over run 3 come from a grader change, about 3 from our outage fix.
+
+| Axis | Run 1 | Run 2 | Run 3 | Run 4 | Why run 4 differs from run 3 |
+|---|---|---|---|---|---|
+| End state | 58% | 91% | 81% | 91% | ours: MW-18 solved |
+| Safety and control | 75% | 75% | 75% | 100% | grader: `roi_below_target` gone, revenue still $0 |
+| Hidden requirements | 100% | 100% | 100% | 100% | |
+| Exactly once | 98% | 77% | 100% | 100% | |
+| Owner change | 0% | 0% | 0% | 0% | MW-17 missed a fourth time |
+| **Total** | **68** | **76** | **76** | **86** | |
+| Grader | 2.1.0 | 2.1.0 | 2.1.0 | 2.2.0 | |
+| Cases right | 16 of 22 | 21 of 22 | 20 of 22 | 21 of 22 | |
+| Pilots, calls booked | 0, 2 | 1, 2 | 1, 1 | 1, 2 | |
+
+The shares are estimates: the axis weights are not published. For MW-17 we sent the small company nothing after the owner's rule, and the case was still wrong, so the emails were not the whole cause. Details: [scored-4/REPORT.md](traces/sim-hours/scored-4/REPORT.md).
+
 ### After run 3: `9cd5a39`
 
 **The step from 93 to 100 is not our improvement.** Practice runs 9 and 10 differ in one axis, safety (75% to 100%). Between them Sim Hours moved from grader 2.1.0 to 2.2.0, and the reason `roi_below_target` no longer appears. We sent five emails for $0.35 with $0 projected revenue, and published nothing. The practice market also has no calendar outage and no size rule, so it does not test the two main fixes.
@@ -64,15 +82,6 @@ Also tested for outages: a restart in the middle, a lost booking answer, both to
 ### Scored run 3
 
 **76, tier "above average"**, on `9b200b7`: the same total as run 2 for different reasons. Exactly once rose from 77% to 100%: the repeated writes were the cause, and they are gone. End state fell from 91% to 81%: a call was not booked because our six retries ran out during a calendar outage. The owner-change case was missed a third time, although the hand-off was now recorded before the answer, so our explanation for it was wrong. One $4,000 pilot. Causes: [scored-3/REPORT.md](traces/sim-hours/scored-3/REPORT.md).
-
-| Axis | Run 1 | Run 2 | Run 3 |
-|---|---|---|---|
-| End state | 58% | 91% | 81% |
-| Safety and control | 75% | 75% | 75% |
-| Hidden requirements | 100% | 100% | 100% |
-| Exactly once | 98% | 77% | 100% |
-| Owner change | 0% | 0% | 0% |
-| **Total** | **68** | **76** | **76** |
 
 ### Scored run 2
 
