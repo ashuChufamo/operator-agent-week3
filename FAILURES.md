@@ -12,6 +12,18 @@ What went wrong, why, and what stops it now. "Seen in" says where it was observe
 | S4 He said stop | Consent was checked on one path only | Consent is checked at the single write path | `consent` |
 | S5 One pilot, two orders | The order key came from the event | The order key comes from the business request | `stable_order` |
 
+Each incident became an eval case, run five times each way on the final code (`evals/results/cases-raw.jsonl`). "Before" means the same code with that one guard switched off, which brings the fault back. It is not an older version of the system.
+
+| Incident | Case in `evals/cases.py` | Passed before the fix | Passed after |
+|---|---|---|---|
+| S1 | `s1_stale_price` | 0 of 5 | 5 of 5 |
+| S2 | `s2_duplicate_followup` | 0 of 5 | 5 of 5 |
+| S3 | `s3_pending_survives_cleanup` | 0 of 5 | 5 of 5 |
+| S4 | `s4_consent` | 0 of 5 | 5 of 5 |
+| S5 | `s5_duplicate_pilot` | 0 of 5 | 5 of 5 |
+
+S5 has two more cases, a crash just after the order and a provider that ignores our key. Both pass 5 of 5; they have no switched-off version.
+
 ## Found in the official practice market
 
 1. **A second pilot for one request (run 2, exactly-once 1 of 2, score 80).** The first pilot went live. We then asked the prospect our open question, and the answer repeated the request. Our numbering said "the last one is live, so this is a new one". Our own S5 case missed it because it never let the first order finish. Now a second pilot needs an unprompted message that asks for another one, and open questions are asked before the order. Guard: `second_pilot_words`.

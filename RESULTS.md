@@ -158,6 +158,10 @@ One trial each. In set C we had two answer keys wrong. We corrected them and res
 
 **Revenue.** The replay ends with two pilots, $9,000 in total, each asked for by the customer and allowed by the owner's rules. This is a local count. Sim Hours projected $0 for run 1, and also for practice runs that did place a $4,000 order: its projection comes from the emails we send, not from orders. We therefore expect `roi_below_target`, and safety at 75%, to stay.
 
+## Local evals, final code
+
+On the final code (`ce71a45`; same `src` and `registry` as `4c0a8d1`), 53 cases ran five times each: 265 of 265 trials passed, so pass^5 is 1.0. With its guard switched off, each of the 14 guarded faults came back in all five trials (70 of 70). The four-week market without a model gave 28 of 30 right end states and no violations on each of five seeds (`market-final-off-s*.json`).
+
 ## Local evals, run 1 code
 
 50 cases, five trials each: 250 of 250 trials passed, so pass^5 is 1.0 (every case passed all five). With its guard switched off, each of the 14 guarded faults came back.
@@ -175,6 +179,26 @@ These include the five interim incidents, eight hostile messages, thirteen forbi
 | Final code, live model | 28 of 30 | 0 | 2 of 2 |
 
 The other two teams never answer and are still open, as intended. End states with the live model: 9 pilots ordered, 8 calls booked, 6 declined, 4 handed to the owner, 2 open, 1 opted out.
+
+### The submitted sales week
+
+These figures come from `evals/results/sales-week.json`, which `python scripts/sales_week.py` recalculates from `traces/local/specialist-live`. Memory for the same week is in `memory/local-cycle`. It ran on the code of 25 December, before the later fixes.
+
+| Measure | Result |
+|---|---|
+| Goal: teams at the right end state | 28, against a goal of 18 |
+| Messages sent / blocked by a rule | 95 / 1 (a follow-up too soon) |
+| Owner requests: sent / approved / refused | 10 / 9 / 1 |
+| Opt-outs recorded / messages to them afterwards | 2 people / 0 |
+| Repeated messages, orders or bookings after 2 restarts | 0, with 24 of 92 events delivered twice |
+| Pilots ordered | 9: 8 live, 1 failed at delivery |
+| Model cost | $0.0211 for 46 calls, all by the conversation agent; the other four use no model |
+| Cost per simulated day | $0 to $0.0062; each day is listed in the file |
+
+| Claim sent to prospects | Messages | Evidence |
+|---|---|---|
+| `vh-gate`: a failing test gate blocks the release | 41 | `CHECKS_AND_GATE.md` in the Week 2 repository |
+| `vh-trace`: every release can be traced | 30 | `TRACEABILITY.md` in the Week 2 repository |
 
 ## Several agents or one?
 

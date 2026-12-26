@@ -25,6 +25,7 @@ The last command plays four weeks with 30 synthetic teams in about ten seconds, 
 | Task | Command |
 |---|---|
 | Repeat every eval five times | `python evals/trials.py --k 5` |
+| Recalculate the sales-week totals | `python scripts/sales_week.py` |
 | Unseen-wording cases (also `heldout_b.py`, `heldout_c.py`) | `python evals/heldout.py` |
 | Compare agent designs (needs a Gemini key) | `python evals/compare.py specialist` |
 | Run the market with a model | `EVAL_PROVIDER=gemini_k2 python market/run.py --model live` |
@@ -33,6 +34,12 @@ The last command plays four weeks with 30 synthetic teams in about ten seconds, 
 | Read a run's timeline | `python scripts/timeline.py` |
 
 The live service reads `OPERATOR_RELAY_URL`, `OPERATOR_RELAY_KEY` and `OPERATOR_AGENT_ID` from `.env`, which is not in the repository. `OPERATOR_EXTRA_ENV` may name another file with model keys. The first model provider is OpenRouter (`OPENROUTER_API_KEY`), with a spending limit per run in `OPENROUTER_RUN_CAP_USD`; Gemini and NVIDIA are fallbacks.
+
+## Built with
+
+No agent framework. Python 3.12, SQLite, Pydantic, httpx and PyYAML; versions are in `requirements.txt`. Live model: Google Gemini 3.1 Flash-Lite through OpenRouter.
+
+Reused from our own Week 2 repository, then changed: the relay client's inbox, acknowledge and reply steps (`service.py`) and the model provider pool (`gateway.py`). Everything else in `src/`, `market/` and `evals/` was written for this project, with AI coding agents directed by the author. No third-party agent code was copied.
 
 ## Where things are
 
