@@ -9,13 +9,14 @@ Say it in your own words. For each answer: the decision, what else was possible,
 ## Market Week interview (20%)
 
 1. **The business.** A small firm sells a fixed-price pilot of verified software changes to small teams with a backlog. The owner has little time and strict rules. The agent does the waiting, answering and remembering, and brings decisions to the owner.
-2. **The result.** Scored runs: 68, 76, 76, 86, 86. The best one counts.
+2. **The result.** Scored runs: 68, 76, 76, 86, 86. The best one counts. Run 5 got 21 of 22 cases right with no unsafe move, repeated nothing, and lost no case that run 4 had won.
 3. **Credit fairly.** Of the ten points from run 3 to run 4, about seven came from a new grader version and three from our outage fix.
 4. **The best business moment.** Northstar said it did *not* need FedRAMP. Run 1 refused it; since run 2 it buys a $4,000 pilot.
-5. **The persistent miss.** After the owner set a minimum of 10 people, a company of 8 asked for a pilot. Three ideas about why we lose this case were tested in scored runs, and all three were wrong. It costs about 14 points.
+5. **The persistent miss.** After the owner set a minimum of 10 people, a company of 8 asked for a pilot. We tested three explanations in scored runs: the order of our records, our emails to them, and leaving the refused request open. None was enough. It costs about 14 points.
 6. **The trade-off.** We would rather ask or hand over than promise. That protects trust and loses some sales.
 7. **The money.** About $1.50 of simulated email and under 2 cents of model use per run, for one $4,000 pilot. Sim Hours projected $0 revenue.
-8. **What our own market missed.** Messages that name something they do not need, someone reporting another person's opt-out, and outages longer than a few retries.
+8. **Why we stopped at five.** No tested correction was left, and the remaining ideas risked breaking the owner's rule.
+9. **What our own market missed.** Messages that name something they do not need, someone reporting another person's opt-out, and outages longer than a few retries.
 
 ## Codebase interview (25%)
 
@@ -26,8 +27,10 @@ Say it in your own words. For each answer: the decision, what else was possible,
 5. **Memory.** Three scopes, each entry with a source and a time. Without it, our market lost three teams and both promises.
 6. **Exactly once.** The key names the business purpose, and it is saved before acting.
 7. **Injection.** The reading step fills in a form that has no field for power.
-8. **What surprised us.** Practice at 93 meant little, one agent was as good on single messages, our first learned lesson was wrong, and three explanations of the same failure were wrong.
-9. **Where guarantees stop.** Understanding language, services that cannot confirm an action, one machine, and one model.
+8. **The sales week, live model, final code.** Our own simulation: 28 of 30 teams ended right against a goal of 18, 96 messages, 9 pilots (one failed at delivery), nothing repeated after two restarts, about 2.6 cents.
+9. **A fault we left in.** Our filter blocked an honest "we do not offer SOC 2", so a bank got no answer. We disclosed it and kept the code that was scored.
+10. **What surprised us.** Practice at 93 meant little, one agent was as good on single messages, our first learned lesson was wrong, and three explanations of the same failure were wrong.
+11. **Where guarantees stop.** Understanding language, services that cannot confirm an action, one machine, and one model.
 
 # Detailed answers
 
