@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from operator_agent.executor import CrashPoint            # noqa: E402
 from operator_agent.gateway import ModelFailure, Raw, Route  # noqa: E402
-from operator_agent.localworld import LocalWorld          # noqa: E402
+from operator_agent.localworld import LocalWorld, approval_ref          # noqa: E402
 from operator_agent.operator import Operator              # noqa: E402
 
 CASES: dict[str, dict[str, Any]] = {}
@@ -465,7 +465,7 @@ def approved_without_a_written_decision_is_told(off: bool = False):
     r = Rig()
     r.start()
     r.mail("e", "a_cto", "We need 40% off to go ahead.")
-    ap = [x for x in r.w.effects("teamchat_request_approval") if "discount" in x["subject"]]
+    ap = [x for x in r.w.effects("teamchat_request_approval") if "discount" in approval_ref(x)]
     if len(ap) != 1:
         return False, {"requests": len(ap)}
     n = len(r.w.effects("world_channel_send"))

@@ -340,14 +340,14 @@ class Workflows(ApprovalFlow):
         key = digest(run, "publication", h)
         ap = s.one("SELECT * FROM approvals WHERE key=?", key)
         if not ap:
-            r = op.ex.act(job, agent, "request_exception", args={"subject": "publish-post-1", "amount": p["cost_cents"], "reason":
+            r = op.ex.act(job, agent, "request_exception", args={"ref": "publish-post-1", "amount": p["cost_cents"], "reason":
                           f"May I publish one text post on our own {p['kind']} channel ({p['channel_id']}, audience {p['audience']})? It costs {fmt(p['cost_cents'])}, with no paid boost, and will not be repeated. Exact text: \"{d['text'][:1400]}\" If yes: it is published once, as shown. If no: nothing is published."},
                           intent=f"publication:{key}", reason="only the owner can allow a public post")
             if r.status == "retry":
                 return Outcome("retry", f"approval request: {r.code}")
             if not r.ok or not r.data.get("approval_id"):
                 return Outcome("superseded", f"nothing published: the owner could not be asked ({r.code})")
-            s.x("INSERT OR IGNORE INTO approvals VALUES(?,?,NULL,?,'publication',?,?,?,'pending',?,?,?,?,?,?,NULL,'')", key, run, prod.id, j({**d, "subject": "publish-post-1"}), h, r.data["approval_id"], "R11", j({"source": job["key"]}),
+            s.x("INSERT OR IGNORE INTO approvals VALUES(?,?,NULL,?,'publication',?,?,?,'pending',?,?,?,?,?,?,NULL,'')", key, run, prod.id, j({**d, "ref": "publish-post-1"}), h, r.data["approval_id"], "R11", j({"source": job["key"]}),
                 "publish once", "nothing is published", j(op.versions(run)), op.now(run))
             ap = s.one("SELECT * FROM approvals WHERE key=?", key)
         if ap["status"] == "pending":
@@ -986,7 +986,7 @@ class Workflows(ApprovalFlow):
                                       j({"asked_by": who["person_id"], "source": f"reply for {ref}"}), f"submit {oid} for {week} at {price} cents", "tell the customer and hand the lead to the owner",
                                       j(op.versions(run)), now, now if st == "approved" else None, "standing owner rule" if st == "approved" else "")
             if need:
-                r = op.ex.act(job, agent, "request_approval", lead=lid, args={"subject": oid, "amount": price, "product_id": prod.id, "discount_pct": disc, "discount_approval": d["world_id"] if d else "", "reason":
+                r = op.ex.act(job, agent, "request_approval", lead=lid, args={"ref": oid, "amount": price, "product_id": prod.id, "discount_pct": disc, "discount_approval": d["world_id"] if d else "", "reason":
                               f"Pilot order {oid}: {L['company']}, {prod.name}, {week}, {fmt(price)}. Rule: {quote[:200]} If yes: the order is placed as shown. If no: the customer is told and the lead comes to you."},
                               intent=f"approval:{oid}:{h}", reason="a pilot order waits for the owner")
                 if r.status == "retry":

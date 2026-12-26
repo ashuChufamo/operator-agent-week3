@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cases import approval_ref  # noqa: E402
 from test_contact_rule import ORDER, asks, contacts, decide, rig, rule, who  # noqa: E402
 
 CALL = "Please book a call with the owner."
@@ -55,8 +56,8 @@ def test_an_approval_still_ends_in_one_order():
     r.mail("m1", who(r, "b"), ORDER, 4)
     decide(r, True)
     for a in r.w.effects("teamchat_request_approval"):
-        if a["subject"].startswith("ord-"):
-            r.ev("o" + a["subject"], "approval.decided", {"approval_id": a["_resp"]["approval_id"], "approved": True}, 7)
+        if approval_ref(a).startswith("ord-"):
+            r.ev("o" + approval_ref(a), "approval.decided", {"approval_id": a["_resp"]["approval_id"], "approved": True}, 7)
     assert len(r.orders()) == 1 and r.stage("b") == "pilot_ordered" and "declined" not in stages(r)
 
 

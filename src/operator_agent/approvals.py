@@ -40,13 +40,13 @@ class ApprovalFlow:
             return rows[0]
         n = len(rows) + 1
         key = digest(run, "exception", lid, what, detail, n)
-        subject = f"exc-{lid}-{what}" + (f"-{n}" if n > 1 else "")
-        r = op.ex.act(job, agent, "request_exception", lead=lid, args={"subject": subject, "amount": amount, "reason": why[:1900]}, intent=f"exception:{key}", reason=f"only the owner can allow this: {what}")
+        ref = f"exc-{lid}-{what}" + (f"-{n}" if n > 1 else "")
+        r = op.ex.act(job, agent, "request_exception", lead=lid, args={"ref": ref, "amount": amount, "reason": why[:1900]}, intent=f"exception:{key}", reason=f"only the owner can allow this: {what}")
         if r.status == "retry":
             raise WorldUnavailable(f"approval request: {r.code}")
         if not r.ok or not r.data.get("approval_id"):
             return None
-        s.x("INSERT OR IGNORE INTO approvals VALUES(?,?,?,?,'exception',?,?,?,'pending',?,?,?,?,?,?,NULL,'')", key, run, lid, L["product_id"], j({"what": what, "subject": subject, "amount": amount, **detail}), digest(detail), r.data["approval_id"],
+        s.x("INSERT OR IGNORE INTO approvals VALUES(?,?,?,?,'exception',?,?,?,'pending',?,?,?,?,?,?,NULL,'')", key, run, lid, L["product_id"], j({"what": what, "ref": ref, "amount": amount, **detail}), digest(detail), r.data["approval_id"],
             str(detail.get("rule") or "")[:400], j({"asked_by": who["person_id"], "source": job["key"]}), f"carry on: {what}", "tell the customer; nothing changes", j(op.versions(run)), op.now(run))
         self._waiting_stage(job, agent, r.data["approval_id"], why)
         return s.one("SELECT * FROM approvals WHERE key=?", key)
@@ -79,11 +79,13 @@ class ApprovalFlow:
     def approval(self, job: Any, agent: AgentEntry, deadline: float, p: dict[str, Any]) -> Any:
         from .workflows import Outcome
         run, op, s = job["run_id"], self.op, self.s
-        ap = s.one("SELECT * FROM approvals WHERE run_id=? AND action IN ('pilot_order','exception','publication') AND (world_id=? OR ?!='' AND ? IN (json_extract(payload,'$.order_id'),json_extract(payload,'$.subject'))) ORDER BY (world_id IS ?) DESC, rowid DESC LIMIT 1",
-                   run, p.get("approval_id"), p.get("subject") or "", p.get("subject") or "", p.get("approval_id"))
+        if not p.get("approval_id"):                         # the subject names a customer, not a request: only the id says which one was decided
+            back = self.sync_approvals(run)
+            return Outcome("done", "a decision without an approval id; every open request was read back" if back else "a decision without an approval id grants nothing")
+        ap = s.one("SELECT * FROM approvals WHERE run_id=? AND action IN ('pilot_order','exception','publication') AND world_id=? ORDER BY rowid DESC LIMIT 1", run, p["approval_id"])
         if not ap:
             return Outcome("no_reply_needed", "a decision for an approval we did not ask for")
-        what = json.loads(ap["payload"]).get("order_id") or json.loads(ap["payload"]).get("subject")
+        what = json.loads(ap["payload"]).get("order_id") or json.loads(ap["payload"]).get("ref")
         if ap["action"] == "publication":
             if ap["status"] == "pending":
                 s.x("UPDATE approvals SET status=?,decided_v=?,note=? WHERE key=? AND status='pending'", "approved" if said_yes(p) else "rejected", op.now(run), str(p.get("note") or "")[:400], ap["key"])
@@ -126,7 +128,7 @@ class ApprovalFlow:
         with s.tx():
             s.x("UPDATE approvals SET status=?,decided_v=?,note=? WHERE key=? AND status='pending'", "approved" if yes else "rejected", op.now(run), note[:400], ap["key"])
             s.step_put(job["job_id"], "decided", True, 0)
-            self._remember(agent, run, "business", "owner_decisions", ap["world_id"], {"approved": yes, "note": note, "exception": d["subject"]}, "approval.decided", op.now(run))
+            self._remember(agent, run, "business", "owner_decisions", ap["world_id"], {"approved": yes, "note": note, "exception": d["ref"]}, "approval.decided", op.now(run))
         told = lambda lines, tag: self._send(sub, agent, "send_update", who, "Your request: the owner's decision", lines, f"decision:{ap['key']}:{tag}", "tell them what the owner decided")
         if not yes:
             r = None if who["opted_out"] or op.held(run, lid) else told(["The owner has decided against an exception, so I can't go ahead with it. " + (f"The pilot price stays {fmt(op.product(run, L['product_id']).price.pilot_cents)}." if d["what"].startswith("discount") else "Nothing has been ordered.")], "no")
@@ -139,9 +141,9 @@ class ApprovalFlow:
                 if out.kind == "retry":
                     return out
             else:
-                self._stage(sub, agent, "handed_to_owner", f"The owner refused {d['subject']}: {(note or 'no reason given')[:200]}")
+                self._stage(sub, agent, "handed_to_owner", f"The owner refused {d['ref']}: {(note or 'no reason given')[:200]}")
             self.wake_pilots(run, lid)
-            return Outcome("done", f"owner refused {d['subject']}", [ap["key"]])
+            return Outcome("done", f"owner refused {d['ref']}", [ap["key"]])
         if d["what"].startswith("discount"):
             out = self._discount_approved(sub, agent, ap, d, L, who, told)
             if out is not None:
@@ -152,7 +154,7 @@ class ApprovalFlow:
             self._answer_now(run, lid, ap)
         s.x("UPDATE commitments SET status='kept',evidence=? WHERE run_id=? AND related=? AND status='open'", ap["key"], run, ap["key"])
         self.wake_pilots(run, lid)
-        return Outcome("done", f"owner approved {d['subject']}", [ap["key"]])
+        return Outcome("done", f"owner approved {d['ref']}", [ap["key"]])
 
     def _answer_now(self, run: str, lid: str, ap: Any) -> None:
         """The message that had to wait is read again and answered under the rules in force."""
@@ -174,7 +176,7 @@ class ApprovalFlow:
                 if r.status == "retry":
                     return Outcome("retry", r.code)
             s.x("UPDATE commitments SET status='closed',evidence=? WHERE run_id=? AND related=? AND status='open'", ap["key"], run, ap["key"])
-            self._notify(job, agent, f"unwritten:{ap['key']}", f"You approved {d['subject']}, but the CRM holds no written decision for {d['pct']}% on {prod.name}. Nothing was quoted.")
+            self._notify(job, agent, f"unwritten:{ap['key']}", f"You approved {d['ref']}, but the CRM holds no written decision for {d['pct']}% on {prod.name}. Nothing was quoted.")
             self._stage(job, agent, "handed_to_owner", f"{d['pct']}% was approved in chat, but the CRM has no written discount decision, so no price was quoted")
             self.wake_pilots(run, lid)
             return Outcome("handed_to_owner", "approved in chat without the written decision the CRM needs", [ap["key"]])
@@ -214,7 +216,7 @@ class ApprovalFlow:
             if (days_between(a["requested_v"], self.op.now(run)) or 0) < EXPIRES_DAYS or self.s.one("SELECT 1 FROM jobs WHERE run_id=? AND key=? AND status IN ('queued','running')", run, f"approval:{a['world_id']}"):
                 continue
             d = json.loads(a["payload"])
-            what = d.get("order_id") or d.get("subject")
+            what = d.get("order_id") or d.get("ref")
             self.s.x("UPDATE approvals SET status='expired',note=? WHERE key=? AND status='pending'", f"no decision in {EXPIRES_DAYS} days", a["key"])
             self.s.x("UPDATE commitments SET status='closed',evidence=? WHERE run_id=? AND related=? AND status='open'", a["key"], run, a["key"])
             if not a["lead_id"]:
@@ -243,7 +245,7 @@ class ApprovalFlow:
                 if a["status"] == "pending":                       # the customer still wants it: asked again as it stands now, before the old request is closed
                     self._ask_again(job, agent, a, d, pr)
                 s.x("UPDATE approvals SET status='superseded',note='the rule or price changed' WHERE key=?", a["key"])
-                out.append(f"request {d['subject']} is void")
+                out.append(f"request {d['ref']} is void")
         self.wake_pilots(run)                                 # each waiting order checks size, week, capacity, price and approval again
         cur = {p.id: p.price.pilot_cents for p in op.products(run)}
         for q in s.all("SELECT lead_id,args FROM actions WHERE run_id=? AND kind='create_quote' AND status='done'", run):

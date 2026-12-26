@@ -317,7 +317,7 @@ class Operator:
                 self.enqueue(run, "reply", key, lead, {**p, "body": body, "from_person": person, "soft": bool(p.get("soft"))})
             return [key]
         if kind == "approval.decided":
-            key = f"approval:{p.get('approval_id') or p.get('subject')}"
+            key = f"approval:{p.get('approval_id') or digest(p)}"
             self.enqueue(run, "approval", key, None, p)
             return [key]
         if kind == "chat.message":

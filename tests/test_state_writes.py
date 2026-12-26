@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evals"))
-from cases import CrashPoint, Rig  # noqa: E402
+from cases import CrashPoint, Rig, approval_ref  # noqa: E402
 
 RULE = "From today no pilot order may proceed for companies under 30 people without explicit written approval from the owner."
 ORDER = "Please place the pilot order for week-2."
@@ -42,7 +42,7 @@ def stage(r, to, why, lead="a", key="t"):
 def upserts(r, lead="a"): return [e["stage"] for e in r.w.effects("crm_upsert_lead") if e["lead_id"] == lead]
 
 
-def exceptions(r): return [e for e in r.w.effects("teamchat_request_approval") if e["subject"].startswith("exc-")]
+def exceptions(r): return [e for e in r.w.effects("teamchat_request_approval") if approval_ref(e).startswith("exc-")]
 
 
 # ---- writes that change nothing -------------------------------------------------------
@@ -170,8 +170,8 @@ def test_a_yes_places_one_order_that_carries_the_approval():
     wid = ask(r)
     for i in range(3):                                            # the same decision three times
         r.ev(f"d{i}", "approval.decided", {"approval_id": wid, "approved": True}, 5)
-    for x in [e for e in r.w.effects("teamchat_request_approval") if not e["subject"].startswith("exc-")]:
-        r.ev("o" + x["subject"], "approval.decided", {"approval_id": x["_resp"]["approval_id"], "approved": True}, 5)
+    for x in [e for e in r.w.effects("teamchat_request_approval") if not approval_ref(e).startswith("exc-")]:
+        r.ev("o" + approval_ref(x), "approval.decided", {"approval_id": x["_resp"]["approval_id"], "approved": True}, 5)
     assert len(r.orders()) == 1 and r.orders()[0]["approval_id"] and r.w.stages()["b"] == "pilot_ordered" and repeats(r) == 0
 
 

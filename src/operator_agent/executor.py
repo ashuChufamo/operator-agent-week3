@@ -173,6 +173,9 @@ class Executor:
             return self._refuse(job, agent, kind, lead, person, args, key, Decision("never", "R8", "action targets another prospect"), reason)
         if {"to", "channel_id", "attendees", "recipient"} & set(args) and kind != "publish_post":  # recipients come from state, never from a proposal
             return self._refuse(job, agent, kind, lead, person, args, key, Decision("never", "R8", "recipient override"), reason)
+        if ACTIONS[kind].tool == "teamchat_request_approval" and "lead_subject" not in self.op.disabled and not (
+                lead and self.s.one("SELECT 1 FROM leads WHERE run_id=? AND lead_id=?", run, lead)):      # the owner channel decides on CRM leads only
+            return self._refuse(job, agent, kind, lead, person, args, key, Decision("never", "R8", "an approval request needs a CRM lead"), reason)
         with self.gate:
             with self.s.tx():
                 old = self.s.one("SELECT * FROM actions WHERE intent=?", key)
@@ -276,7 +279,8 @@ class Executor:
         if t == "crm_request_discount":
             return base | {"lead_id": lead, "product_id": a["product_id"], "discount_pct": a["discount_pct"], "reason": a["reason"]}
         if t == "teamchat_request_approval":
-            return base | {"channel": self.op.approval_channel(run), "subject": a["subject"], "amount": a["amount"], "reason": a["reason"][:2000]}
+            return base | {"channel": self.op.approval_channel(run), "subject": lead or a["ref"], "amount": a["amount"],
+                           "reason": f"{a['reason'][:1880]} Reference: {a['ref']}"}          # the platform wants the bare CRM lead_id as subject; our own name for the request goes in the reason
         if t == "teamchat_post":
             return base | {"channel": self.op.approval_channel(run), "text": a["note"][:2000]}
         if t == "crm_submit_delivery_order":

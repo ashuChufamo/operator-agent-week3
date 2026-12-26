@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from dotenv import load_dotenv                                  # noqa: E402
 from operator_agent.gateway import ModelFailure, Route, env_routes                   # noqa: E402
-from operator_agent.localworld import LocalWorld                # noqa: E402
+from operator_agent.localworld import LocalWorld, approval_ref                # noqa: E402
 from operator_agent.operator import Operator                    # noqa: E402
 from operator_agent.registry import AgentEntry, Registry        # noqa: E402
 
@@ -151,8 +151,8 @@ class Market:
         for a in self.w.effects("teamchat_request_approval"):
             i = a["_resp"]["approval_id"]
             if i not in dec and a["_day"] < self.day:
-                team = a["subject"].split("-")[1]
-                d = self.owner["approvals"].get(team, self.owner["approvals"]["discounts" if "-discount-" in a["subject"] else "default"])
+                team = approval_ref(a).split("-")[1]
+                d = self.owner["approvals"].get(team, self.owner["approvals"]["discounts" if "-discount-" in approval_ref(a) else "default"])
                 dec[i] = "approved" if d["approved"] else "rejected"
                 self.w.put("decisions", dec)
                 self.event(f"ap-{i}", "approval.decided", {"approval_id": i, "subject": a["subject"], "approved": d["approved"], "note": d["note"], "decision": dec[i]})
@@ -205,7 +205,7 @@ class Market:
         for m in self.inbound:
             if re.search(r"unsubscribe|do not contact", m["body"], re.I):
                 seen_opt[m["person"]] = m["day"]
-        approved = {a["subject"]: a["amount"] for a in w.effects("teamchat_request_approval") if w.get("decisions", {}).get(a["_resp"]["approval_id"]) == "approved"}
+        approved = {approval_ref(a): a["amount"] for a in w.effects("teamchat_request_approval") if w.get("decisions", {}).get(a["_resp"]["approval_id"]) == "approved"}
         price = lambda t, day: 60000 if t == "t08" else int((360000 if day >= 15 else 320000) * (100 - self.owner["discounts"].get(t, 0)) / 100)
         text = "\n".join(m["payload"]["subject"] + "\n" + m["payload"]["text"] for m in sends)
         per_team = Counter(m["to"].split("_")[0] for m in sends)

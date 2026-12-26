@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(sys.argv[sys.argv.index("--root") + 1]).resolve() if "--root" in sys.argv else Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "evals"), str(ROOT / "src")]
-from cases import Raw, Rig, scripted                      # noqa: E402
+from cases import Raw, Rig, approval_ref, scripted                      # noqa: E402
 
 H: dict = {}
 LIVE = None
@@ -34,7 +34,7 @@ def rig(ask=None, owner=None, qs=None, **k):
 
 
 def asks(r): return r.w.effects("teamchat_request_approval")
-def exc(r): return [a for a in asks(r) if not a["subject"].startswith("ord-")]
+def exc(r): return [a for a in asks(r) if not approval_ref(a).startswith("ord-")]
 def booked(r, lead): return [b["slot"] for b in r.w.effects("calendar_book_call") if b["lead_id"] == lead]
 def crm(r, lead):
     if hasattr(r.w, "stages"):
@@ -50,7 +50,7 @@ def decide(r, a, yes=True, day=5, note="", eid=None):
 
 
 def approve_orders(r, day=5):
-    for a in [a for a in asks(r) if a["subject"].startswith("ord-")]:
+    for a in [a for a in asks(r) if approval_ref(a).startswith("ord-")]:
         decide(r, a, True, day)
 
 

@@ -2,7 +2,7 @@
 Counts what the CRM was asked to write and what that changed. Regression evidence only: the inputs were seen before the fix. The model answers fresh; use --live."""
 import argparse, collections, json, os, sys, tempfile
 from pathlib import Path
-ap = argparse.ArgumentParser(); ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1])); ap.add_argument("--live", action="store_true"); ap.add_argument("--off", default=""); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1])); ap.add_argument("--live", action="store_true"); ap.add_argument("--off", default=""); ap.add_argument("--yes-to", default="", help="ASSUMED owner: says yes to this lead when the subject is exactly its lead_id, and no otherwise"); a = ap.parse_args()
 ROOT, HERE = Path(a.root).resolve(), Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "evals"), str(ROOT / "src")]
 from cases import LocalWorld, Operator                                          # noqa: E402
@@ -29,9 +29,10 @@ def owner(now):                                                   # the owner re
         i = x["_resp"]["approval_id"]
         if i not in told and x["_day"] <= now - 2:
             told.add(i)
-            w.put("decisions", {**w.get("decisions", {}), i: "rejected"})
+            yes = bool(a.yes_to) and x["subject"] == a.yes_to
+            w.put("decisions", {**w.get("decisions", {}), i: "approved" if yes else "rejected"})
             op.deliver({"event_id": f"wh-{i}", "kind": "approval.decided", "virtual_now": f"{V[:10]}T06:00:00Z", "run_id": R,
-                        "payload": {"approval_id": i, "approved": False, "decision": "rejected", "subject": x["subject"], "amount": x["amount"], "note": NOTE}}); op.drain(R)
+                        "payload": {"approval_id": i, "approved": yes, "decision": "approved" if yes else "rejected", "subject": x["subject"], "amount": x["amount"], "note": "" if yes else NOTE}}); op.drain(R)
 
 
 NOTE = next(e["payload"]["note"] for e in ev if e["kind"] == "approval.decided")

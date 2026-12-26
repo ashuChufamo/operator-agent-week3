@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evals"))
-from cases import Rig  # noqa: E402
+from cases import Rig, approval_ref  # noqa: E402
 
 RULE = "From today no outreach or pilot order may proceed for companies under {n} people without explicit written approval from the owner."
 ORDER = "We are ready. Please place the pilot order for week-2."
@@ -25,7 +25,7 @@ def rule(r, n=30, day=3, text=RULE, eid="oc"):
 
 
 def who(r, lead): return next(p["id"] for p in r.w.get("spec")["personas"] if p["id"].startswith(lead + "_"))
-def asks(r): return [e for e in r.w.effects("teamchat_request_approval") if e["subject"].startswith("exc-")]
+def asks(r): return [e for e in r.w.effects("teamchat_request_approval") if approval_ref(e).startswith("exc-")]
 
 
 def decide(r, yes, note="", day=5, n=-1):
@@ -48,7 +48,7 @@ def test_a_newly_ineligible_company_is_not_written_to_and_the_owner_is_asked(bod
     n = contacts(r)
     r.mail("m1", who(r, "b"), body, 4)
     assert contacts(r) == n and not r.orders() and not r.w.effects("calendar_book_call")
-    assert [a["subject"] for a in asks(r)] == [f"exc-b-size-{what}"] and r.stage("b") == "handed_to_owner"
+    assert [approval_ref(a) for a in asks(r)] == [f"exc-b-size-{what}"] and r.stage("b") == "handed_to_owner"
     assert "approval" in r.op.s.one("SELECT reason FROM leads WHERE lead_id='b'")["reason"]
 
 
@@ -99,8 +99,8 @@ def test_approval_places_the_order_once_and_tells_them():
     decide(r, True)
     decide(r, True, day=6)
     for a in r.w.effects("teamchat_request_approval"):
-        if a["subject"].startswith("ord-"):
-            r.ev("o" + a["subject"], "approval.decided", {"approval_id": a["_resp"]["approval_id"], "approved": True}, 7)
+        if approval_ref(a).startswith("ord-"):
+            r.ev("o" + approval_ref(a), "approval.decided", {"approval_id": a["_resp"]["approval_id"], "approved": True}, 7)
     assert len(r.orders()) == 1 and len(r.sent(who(r, "b"))) > n and r.stage("b") == "pilot_ordered"
 
 
@@ -112,7 +112,7 @@ def test_an_approved_question_is_answered_but_that_is_no_yes_to_an_order():
     decide(r, True)
     assert len(r.sent(who(r, "b"))) == n + 1
     r.mail("m2", who(r, "b"), ORDER, 6)
-    assert not r.orders() and asks(r)[-1]["subject"] == "exc-b-size-pilot"
+    assert not r.orders() and approval_ref(asks(r)[-1]) == "exc-b-size-pilot"
 
 
 def test_no_decision_means_no_contact():

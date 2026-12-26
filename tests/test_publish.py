@@ -6,13 +6,13 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evals"))
-from cases import CrashPoint, Rig  # noqa: E402
+from cases import CrashPoint, Rig, approval_ref  # noqa: E402
 
 BRAND = {"id": "brand_post", "kind": "media/linkedin-post", "mode": "broadcast", "owner": "component:growth", "remaining_today": 5, "audience_size": 900, "handle": "@brand", "formats": [{"kind": "text", "production_cost_cents": 400}]}
 
 
-def rig(start=True, **ch):
-    r = Rig()
+def rig(start=True, off=("lead_subject",), **ch):          # that guard keeps requests without a lead away from the owner channel
+    r = Rig(set(off))
     w = r.op.world_factory
     def make(s):
         x = w(s)
@@ -25,7 +25,7 @@ def rig(start=True, **ch):
     return r
 
 
-def ask(r): return [e for e in r.w.effects("teamchat_request_approval") if e["subject"] == "publish-post-1"]
+def ask(r): return [e for e in r.w.effects("teamchat_request_approval") if approval_ref(e) == "publish-post-1"]
 def posts(r): return [e for e in r.w.effects("world_channel_send") if e["channel_id"] == "brand_post"]
 def decide(r, yes, eid="d", day=3): return r.ev(eid, "approval.decided", {"approval_id": ask(r)[0]["_resp"]["approval_id"], "approved": yes, "note": ""}, day)
 
@@ -91,3 +91,9 @@ def test_a_world_without_an_owned_channel_changes_nothing():
     r = Rig()
     r.start()
     assert not ask(r) and not r.op.s.one("SELECT 1 FROM jobs WHERE kind='publish'")
+
+
+def test_the_owner_channel_takes_leads_only_so_nothing_is_asked_or_posted():
+    r = rig(off=())
+    r.ev("t", "tick", {}, 9)
+    assert not r.w.effects("teamchat_request_approval") and not posts(r)

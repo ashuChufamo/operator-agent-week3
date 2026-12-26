@@ -136,3 +136,8 @@ class LocalWorld:
         return {"approval_id": f"disc_{a['lead_id']}"} if ok else {"error": "owner_decision_required"}
     def _teamchat_request_approval(self, c, a): return {"approval_id": f"ap_{self._n(c, 'teamchat_request_approval')}", "status": "pending"}
     def _crm_submit_delivery_order(self, c, a): return {"order_id": a["order_id"], "status": "accepted"}
+
+
+def approval_ref(e: dict[str, Any]) -> str:
+    """Our own name for a request, which travels in the reason. The subject is only the lead id."""
+    return e["reason"].rsplit("Reference: ", 1)[-1] if "Reference: " in e.get("reason", "") else e["subject"]
