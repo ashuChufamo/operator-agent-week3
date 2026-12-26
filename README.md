@@ -32,7 +32,7 @@ The last command plays four weeks with 30 synthetic teams in about ten seconds, 
 | Run the live service | `scripts/service.sh start`, then `status` or `stop` |
 | Read a run's timeline | `python scripts/timeline.py` |
 
-The live service reads `OPERATOR_RELAY_URL`, `OPERATOR_RELAY_KEY` and `OPERATOR_AGENT_ID` from `.env`, which is not in the repository. `OPERATOR_EXTRA_ENV` may name another file with model keys.
+The live service reads `OPERATOR_RELAY_URL`, `OPERATOR_RELAY_KEY` and `OPERATOR_AGENT_ID` from `.env`, which is not in the repository. `OPERATOR_EXTRA_ENV` may name another file with model keys. The first model provider is OpenRouter (`OPENROUTER_API_KEY`), with a spending limit per run in `OPENROUTER_RUN_CAP_USD`; Gemini and NVIDIA are fallbacks.
 
 ## Where things are
 

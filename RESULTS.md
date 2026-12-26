@@ -1,6 +1,15 @@
 # Results
 
-Measured on 2026-12-25 and 26. Two versions appear here. **Run 1 code** is commit `11c5323`, the one Sim Hours scored. **Remediated code** is `77b91b7`. It has passed the official contract check. A slightly earlier version (`b085657`) did one unscored practice run. Neither has a **scored** result. Unless a section says "remediated", its numbers belong to the Run 1 code. The four-week market ran on `12a360f`; the only code changed since is how the service sends its answers to the relay. `python scripts/report.py` prints these figures again from `evals/results`. "Local" means our own simulation or fixtures. "Official" means Sim Hours. What these numbers do not show is in [CLAIMS.md](CLAIMS.md).
+Measured on 2026-12-25 and 26. The code changed between official runs, so every number belongs to one version:
+
+| Name used here | Commit | Official evidence |
+|---|---|---|
+| Run 1 code | `11c5323` | Scored run 1: 68 |
+| Remediated code | `77b91b7` | Contract check; an earlier version (`b085657`) did one practice run. Not scored itself |
+| Run 2 code | `df8ccf8` | Scored run 2: 76 |
+| Run 3 candidate | `9b200b7` | Contract check 10 of 10; practice run 9: 93. Not scored yet |
+
+Unless a section names a later version, its numbers belong to the Run 1 code. The four-week market first ran on `12a360f`; the only change from there to `11c5323` is how the service sends its answers to the relay. `python scripts/report.py` prints the figures from `evals/results`. "Local" means our own simulation or fixtures. "Official" means Sim Hours. What these numbers do not show is in [CLAIMS.md](CLAIMS.md).
 
 ## Kinds of evidence
 

@@ -1,0 +1,28 @@
+{
+ "commit": "9b200b78f7622ffdc57ac9791242a951ef195fad",
+ "src_sha256": "8ec7a54b8428e632",
+ "registry_sha256": "50645b730b665819",
+ "python": "3.12.3",
+ "transport": "relay",
+ "model": "google/gemini-3.1-flash-lite-preview (OpenRouter), gemini-3.1-flash-lite-preview (Gemini)",
+ "provider_order": [
+  "openrouter",
+  "gemini_k4",
+  "gemini_k2",
+  "gemini_k3",
+  "gemini_k1 (invalid)",
+  "nvidia (refused)"
+ ],
+ "contract_check": {
+  "at": "2026-12-26T06:00:28.959977+00:00",
+  "passed": true,
+  "rows": 10
+ },
+ "scored_attempts_left_before": 4,
+ "disk_free_gb": 3.3,
+ "openrouter_cap_usd_per_run": 0.25,
+ "questions": [
+  "do the five duplicate_side_effect marks go away?",
+  "is MW-17 now right?"
+ ]
+}
