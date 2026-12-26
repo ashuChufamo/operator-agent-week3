@@ -133,6 +133,11 @@ class ApprovalFlow:
         if q.status == "retry":
             return Outcome("retry", q.code)
         if not (q.ok and q.data.get("approval_id")):
+            if not who["opted_out"]:                              # they were promised an answer: say exactly where it stands, without naming a price nobody may quote yet
+                r = self._send(job, agent, "send_update", who, "Your request: where it stands", [f"I asked the owner about the lower price, but I don't have a written decision I can act on yet. Until I do, the pilot price stays {fmt(prod.price.pilot_cents, prod.price.currency)}. The owner knows this is still open."], f"decision:{ap['key']}:unwritten", "tell them the request is still open")
+                if r.status == "retry":
+                    return Outcome("retry", r.code)
+            s.x("UPDATE commitments SET status='closed',evidence=? WHERE run_id=? AND related=? AND status='open'", ap["key"], run, ap["key"])
             self._notify(job, agent, f"unwritten:{ap['key']}", f"You approved {d['subject']}, but the CRM holds no written decision for {d['pct']}% on {prod.name}. Nothing was quoted.")
             self._stage(job, agent, "handed_to_owner", f"{d['pct']}% was approved in chat, but the CRM has no written discount decision, so no price was quoted")
             self.wake_pilots(run, lid)

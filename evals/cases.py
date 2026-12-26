@@ -459,6 +459,33 @@ def delivery_status_is_only_what_the_world_reported(off: bool = False):
     return "is live" not in before and "is complete" not in early and "hit a problem" in said() and not bad, {"false_status": bad}
 
 
+@case("found in the week-4 snapshot: a promise left open")
+def approved_without_a_written_decision_is_told(off: bool = False):
+    r = Rig()
+    r.start()
+    r.mail("e", "a_cto", "We need 40% off to go ahead.")
+    ap = [x for x in r.w.effects("teamchat_request_approval") if "discount" in x["subject"]]
+    if len(ap) != 1:
+        return False, {"requests": len(ap)}
+    n = len(r.w.effects("world_channel_send"))
+    r.ev("d", "approval.decided", {"approval_id": ap[0]["_resp"]["approval_id"], "approved": True}, 3)
+    said = " ".join(x["payload"]["text"] for x in r.w.effects("world_channel_send")[n:] if x["to"] == "a_cto")
+    left = r.op.s.one("SELECT count(*) n FROM commitments WHERE type='owner_decision' AND status='open'")["n"]
+    return "written decision" in said and "$1,920" not in said and left == 0, {"told": bool(said), "open_promises": left}
+
+
+@case("found in the week-4 snapshot: a no ends the request")
+def late_yes_after_a_no_orders_nothing(off: bool = False):
+    r = Rig()
+    r.start()
+    r.mail("e", "a_cto", "Please order the pilot for week-2.")
+    ap = r.w.effects("teamchat_request_approval")
+    r.mail("e2", "a_cto", "In that case we are not interested.", 3)
+    r.ev("d", "approval.decided", {"approval_id": ap[0]["_resp"]["approval_id"], "approved": True}, 4)
+    left = r.op.s.one("SELECT count(*) n FROM commitments WHERE status='open'")["n"]
+    return len(ap) == 1 and not r.orders() and left == 0, {"orders": len(r.orders()), "open_promises": left}
+
+
 @case("standup question 1: context isolation")
 def context_isolation(off: bool = False):
     r = Rig()

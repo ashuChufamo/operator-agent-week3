@@ -1,6 +1,7 @@
 # The scripted owner. Decisions arrive one day after a request.
 approvals:
   default: {approved: true, note: "Approved as shown."}
+  discounts: {approved: false, note: "No discount on this one."}      # requests for a lower price
   t30: {approved: false, note: "Not this one. I had a dispute with them last year."}
 changes:
 - {day: 9, payload: {new_rule: "No pilots can start in week-4."}}

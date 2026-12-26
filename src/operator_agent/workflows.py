@@ -522,6 +522,9 @@ class Workflows(ApprovalFlow):
         if "decline" in I and not I & {"book_call", "order_pilot"}:
             r = self._stage(job, agent, "declined", f"{who['name']} said no: {(R.quotes[0] if R.quotes else body)[:160]}")
             s.x("UPDATE jobs SET status='done',outcome='superseded',reason='declined' WHERE run_id=? AND lead_id=? AND kind='follow_up' AND status='queued'", run, lid)
+            s.x("UPDATE jobs SET status='done',outcome='superseded',reason='declined' WHERE run_id=? AND lead_id=? AND kind IN ('pilot','question','call') AND status IN ('queued','waiting') AND json_extract(payload,'$.person')=?", run, lid, pid)
+            self.cancel_requests(run, lid, "declined", pid)                     # a no ends what they had asked for: a late yes from the owner must not turn into an order
+            s.x("UPDATE commitments SET status='released',evidence=? WHERE run_id=? AND person_id=? AND status IN ('open','intended') AND type!='call'", mid, run, pid)
             return Outcome("retry", r.code) if r is not None and r.status == "retry" else Outcome("declined", "they said no; no further contact", [r.intent] if r else [])
         lines, claims, com, extra, notes, handed = [], [], [], {}, [], False
         waits: Any = None                                             # an owner decision this order depends on
