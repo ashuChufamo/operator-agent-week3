@@ -76,3 +76,15 @@ def test_generated_docs_match_the_registry():
     import subprocess, sys
     from pathlib import Path
     assert subprocess.run([sys.executable, str(Path(__file__).parents[1] / "scripts/render_docs.py"), "--check"]).returncode == 0
+
+
+@pytest.mark.parametrize("where", ["https://mail.real-company.com/mcp", "http://simhours.10academy.org/mcp", "https://simhours.10academy.org.evil.example/mcp", "https://user@evil.example/simhours.10academy.org"])
+def test_only_the_sandbox_world_is_accepted(tmp_path, where):
+    op = Operator(tmp_path)
+    r = op.start_session({"run_id": "r", "virtual_now": "2026-12-01T09:00:00Z", "world": {"mcp_url": where, "operator_token": "t", "expires_at": None}})
+    assert r["accepted"] is False and not op.s.one("SELECT 1 FROM runs") and not list(tmp_path.glob("secrets/*"))
+
+
+def test_the_sandbox_world_is_accepted(tmp_path):
+    op = Operator(tmp_path)
+    assert op.start_session({"run_id": "r", "virtual_now": "2026-12-01T09:00:00Z", "world": {"mcp_url": "https://simhours.10academy.org/api/mcp/world", "operator_token": "t", "expires_at": None}})["accepted"]

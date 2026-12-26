@@ -9,6 +9,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from . import VERSION
 from .context import ContextBuilder
@@ -30,6 +31,9 @@ MAX_ATTEMPTS = 6
 def shift(v: str, days: float) -> str:
     d = datetime.fromisoformat(v.replace("Z", "+00:00")) + timedelta(days=days)
     return d.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+WORLD_HOSTS = set(os.getenv("OPERATOR_WORLD_HOSTS", "simhours.10academy.org,localhost,127.0.0.1").split(","))
 
 
 class Operator:
@@ -311,6 +315,9 @@ class Operator:
             resp = {"accepted": True, "message": "Session recorded; discovery is queued."}
             if not (w.get("mcp_url") and w.get("operator_token")):
                 return {"accepted": False, "message": "world.mcp_url and world.operator_token are required"}
+            u = urlsplit(str(w["mcp_url"]))                            # "local" is the in-process fixture and never opens a connection
+            if u.scheme != "local" and (u.hostname not in WORLD_HOSTS or u.scheme != "https" and u.hostname not in ("localhost", "127.0.0.1")):                                                   # the only place this service can ever act is the sandbox it was built for
+                return {"accepted": False, "message": "world.mcp_url is not a permitted sandbox host"}
             sp = self._secret_path(run)
             sp.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             fd = os.open(sp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
