@@ -29,7 +29,7 @@
 14. **Practice safety is 75%, and we left it.** The official debrief gives one reason, `roi_below_target`: the simulator projects no revenue from our emails. It lists no unsafe moves. We did not change what customers are sent to raise a projection.
 15. **After an order we still ask the CRM for a stage it has already set.** It refuses, and nothing changes. The refusal shows in every practice trace.
 16. **We disabled one old endpoint.** `ashu-verified-delivery-pinggy-eu2`, a dead Week 2 tunnel, was switched off to make room. Enabling it again issues a new signing secret.
-17. **The remediated code has no scored result.** Run 1 scored 68 on older code. The new code has passed the contract check and one practice run (93), but practice does not contain the messages that failed in run 1. Those fixes are proven only locally.
+17. **The remediated code scored 76, not the 93 it gets in practice.** Run 2 confirmed four of the run 1 fixes (negation, discount hand-off, consent per person, calendar). It also showed two open defects: unchanged CRM values written again, which we believe cost the exactly-once marks, and the owner-change case, missed in both runs.
 18. **Interim grade.** The interim assignment scored 80.8 of 100. Its files are unchanged.
 
 19. **About one unseen message in six is still handled wrongly.** With a model, 7 of 41 first results were wrong. One booked a day the customer had ruled out, one recorded an opt-out nobody asked for, and two removed one person when the whole company had asked. The other three stopped or questioned an order that could have gone ahead, or worded a refusal badly. Without a model the rules got 28 of 41, and on the third set no more than the old code.

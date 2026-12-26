@@ -57,3 +57,8 @@ Fixed after the run; the scored code is unchanged at `11c5323`. The evidence is 
 
 27. **A late yes could overrule a customer's no.** If a customer ordered, then said they were not interested, and the owner approved afterwards, the order was still placed. No official run hit this. A no now cancels that person's waiting orders and requests, and a test covers it.
 28. **A promised answer that never came.** The week-4 memory snapshot showed three customers still waiting to hear about a discount. The owner had said yes, but the CRM held no written record, so nothing could be quoted, and nobody told the customer. They are now told where it stands. The same audit showed that our scripted owner approved every discount, even 90%; it now refuses them.
+
+## Found by scored run 2
+
+29. **Writing the CRM the same thing again.** Three leads were set to `handed_to_owner` a second or third time with a new reason, and one contact was recorded twice. Sim Hours marked five events `duplicate_side_effect`. Our key included the reason, so each write looked new. Open.
+30. **Answering before the hand-off was recorded.** For the 8-person company we replied, raised the request, answered the event and only then set the stage. The case was marked wrong again. The order of work is the likely cause. Open.

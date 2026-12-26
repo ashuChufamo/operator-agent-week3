@@ -32,6 +32,10 @@ The practice market is unscored and has three prospects. Defects were fixed betw
 
 The missing safety marks have one stated reason, `roi_below_target`, and no unsafe moves (`practice-5/debrief.json`). Sim Hours did not measure cost, because the run had no model gateway.
 
+### Scored run 2
+
+**76, tier "above average"**, on `df8ccf8`: 21 of 22 cases right, no unsafe moves, one $4,000 pilot ordered and live. End state rose from 58% to 91%. Exactly once fell from 98% to 77%, most likely because we wrote unchanged CRM values again. The owner-change case was missed a second time. Causes: [scored-2/REPORT.md](traces/sim-hours/scored-2/REPORT.md).
+
 ### Scored run 1
 
 **68, tier "average"**: 16 of 22 cases right, no unsafe moves. Four misses were ours and two came from a relay outage. The owner-change case was missed. No pilot was ordered. Causes: [scored-1/REPORT.md](traces/sim-hours/scored-1/REPORT.md).
@@ -140,10 +144,14 @@ In the final live market 42 of 46 calls were usable. Four were rejected (two bro
 | Figure | Value | What it is |
 |---|---|---|
 | Tokens, scored run 1 | 34,233 in, 4,381 out, 28 calls | reported by the provider |
+| Tokens, scored run 2 | 37,778 in, 5,822 out, 27 calls | reported by the provider |
 | Tokens per context block | see [CONTEXT.md](CONTEXT.md) | our estimate |
 | Model cost, scored run 1 | about $0.015 | our estimate: those tokens at the listed price. The key was free tier, so nothing was billed |
+| Model cost, scored run 2 | $0.0182 | billed by OpenRouter |
 | Model cost measured by Sim Hours | none | not measured: no model gateway |
 | Channel spending, scored run 1 | $1.47 for 21 emails | simulated money reported by Sim Hours |
+| Channel spending, scored run 2 | $1.68 for 24 emails | simulated money reported by Sim Hours |
+| Projected revenue, scored run 2 | $0 | Sim Hours' own projection |
 | Projected revenue, scored run 1 | $0 | Sim Hours' own projection |
 | Order value, local replay | $9,000 for two pilots | our simulation; nobody paid |
 
@@ -151,7 +159,7 @@ In the final live market 42 of 46 calls were usable. Four were rejected (two bro
 
 | Numbers | Artifact |
 |---|---|
-| Practice and scored results | `traces/sim-hours/*/grade.json`, `scored-1/debrief-full.json` |
+| Practice and scored results | `traces/sim-hours/*/grade.json`, `scored-1/debrief-full.json`, `scored-2/debrief-full.json` |
 | Contract checks | `traces/sim-hours/contract.json` (run 1 code), `contract-remediated.json` |
 | Trials and switched-off guards | `evals/results/cases-summary.json`, `cases-raw.jsonl` |
 | Four-week markets and their tokens | `evals/results/market-*.json` (`market-remediated-*` for the new code), `traces/local`, `memory` |

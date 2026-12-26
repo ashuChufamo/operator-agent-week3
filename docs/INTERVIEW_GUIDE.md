@@ -60,6 +60,9 @@ A paid model account with a second provider, a database backup, and a connection
 2. **The process dies just after an email leaves.** On restart we repeat with the same key, or look first. If neither is possible, we do not resend; we tell the owner.
 3. **The price changes while an order waits.** The old approval no longer fits. The customer confirms the new price and approval is asked again if the rules require it.
 
+**Run 2 scored 76. What did it show?**
+The repairs worked on the official market: end state went from 58% to 91%, and the same customer who said "we do NOT need FedRAMP" got his pilot. It also showed a gap in our idea of a duplicate. We protected emails, orders and bookings with keys, but we wrote the same CRM stage again whenever the reason changed. Our tests counted duplicate keys, not writes that change nothing. Say that this cause is inferred: it fits all ten runs, but the grader's rule is not published.
+
 ## Market interview
 
 Use the scored run you submit, not practice and not local tests. Prepare from its trace: where each prospect ended, what you learned only by asking, what the owner changed, what was refused or handed over and why, and one thing the score does not show. Say clearly which behaviour was in the scored code and which came later.
@@ -67,7 +70,7 @@ Use the scored run you submit, not practice and not local tests. Prepare from it
 ## Do not say
 
 - "It cannot be injected." Say what was tested.
-- "We fixed it, so it will score 90." Only a scored run can show that.
+- "We fixed it, so it will score 90." Only a scored run can show that. Run 2 gave 76.
 - "It scored 93" without saying practice: three prospects, unscored, fixes between runs, earlier scores 84 and 80.
 - "28 of 30" without "in our own simulation".
 - "Our Week 2 factory delivers the pilots." It does not yet.
