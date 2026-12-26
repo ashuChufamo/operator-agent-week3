@@ -52,6 +52,9 @@ Each agent is a registry record: role, instructions, context recipe, tools with 
 - **Crash safety.** Every step is saved before the next begins. A new process requeues work whose owner died and skips finished steps.
 - **Approvals.** An approval is bound to a hash of the exact order. On resume the executor checks again: consent, price, week, capacity, stop flag. A changed order needs a new approval.
 - **Owner exceptions.** A discount or a company under the size limit becomes a written request (`approvals.py`) with its terms and rule version. Only the authenticated owner channel can answer it; a prospect's words never can. It lapses after ten days, and a changed price or rule voids it and asks again.
+- **No contact without approval.** If the owner's size rule covers contact, the send gate refuses every message to that company, replies included, until a written yes to that exact rule exists. Existing orders and booked calls are still served.
+- **Outages.** A job waits up to 20 minutes for a service, with growing, spread pauses of at most 20 seconds. The start of the outage is stored, so a restart does not reset it. Other prospects are served meanwhile. A lost booking or order answer is looked up before anything is repeated.
+- **Publishing.** One post at most, on an owned channel in the sandbox, up to $5, with cited evidence and no paid boost. It waits for the owner's yes to the exact text.
 - **Needs and consent.** Code and model each read whether a capability is required (`needs.py`) and whose opt-out is meant (`consent.py`). Disagreement becomes a question to the customer.
 - **Relay.** Events and answers are saved before they are acknowledged, so a restart can finish or resend them (`service.py`).
 - **Stop.** The flag is written first, then the write gate drains. The executor checks the flag inside the gate, so work already running cannot write.

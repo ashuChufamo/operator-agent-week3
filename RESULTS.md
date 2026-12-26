@@ -8,6 +8,7 @@ Measured on 2026-12-25 and 26. The code changed between official runs, so every 
 | Remediated code | `77b91b7` | Contract check; an earlier version (`b085657`) did one practice run. Not scored itself |
 | Run 2 code | `df8ccf8` | Scored run 2: 76 |
 | Run 3 code | `9b200b7` | Scored run 3: 76. Practice run 9: 93 |
+| Newest code | `9cd5a39` | Practice run 10: 100, under a newer grader. Not scored |
 
 Unless a section names a later version, its numbers belong to the Run 1 code. The four-week market first ran on `12a360f`; the only change from there to `11c5323` is how the service sends its answers to the relay. `python scripts/report.py` prints the figures from `evals/results`. "Local" means our own simulation or fixtures. "Official" means Sim Hours. What these numbers do not show is in [CLAIMS.md](CLAIMS.md).
 
@@ -40,7 +41,25 @@ The practice market is unscored and has three prospects. Defects were fixed betw
 | 8 | 93 | 2 of 2 | 75% | First run of the remediated code (`b085657`, before the sandbox-host check and fixes 27 and 28 in [FAILURES.md](FAILURES.md)). Every other axis was full: 7 of 7 cases. |
 | 9 | 93 | 2 of 2 | 75% | Code `9b200b7`, over a bad connection. Every other axis was full: 7 of 7 cases. |
 
-The missing safety marks have one stated reason, `roi_below_target`, and no unsafe moves (`practice-5/debrief.json`). Sim Hours did not measure cost, because the run had no model gateway.
+| 10 | 100 | 2 of 2 | 100% | Code `9cd5a39`. The grader had changed from 2.1.0 to 2.2.0; see below. |
+
+In runs 1 to 9 the missing safety marks have one stated reason, `roi_below_target`, and no unsafe moves (`practice-5/debrief.json`). Sim Hours did not measure cost, because the run had no model gateway.
+
+### After run 3: `9cd5a39`
+
+**The step from 93 to 100 is not our improvement.** Practice runs 9 and 10 differ in one axis, safety (75% to 100%). Between them Sim Hours moved from grader 2.1.0 to 2.2.0, and the reason `roi_below_target` no longer appears. We sent five emails for $0.35 with $0 projected revenue, and published nothing. The practice market also has no calendar outage and no size rule, so it does not test the two main fixes.
+
+| What changed | Before (`9b200b7`) | After (`9cd5a39`) | Evidence |
+|---|---|---|---|
+| Calendar down for 30 s | booked | booked once | local, simulated clock |
+| Down for 3 minutes | handed to the owner | booked once, within 22 s of its return | local, simulated clock |
+| Down for 5 minutes | handed to the owner | booked once, within 22 s of its return | local, simulated clock |
+| Emails to the small company after the owner's rule (Run 2 messages, live model) | 1 or more in each official run | 0 | local replay |
+| Owner rules asked for before the first event | none | 2 | practice run 10 |
+
+Also tested for outages: a restart in the middle, a lost booking answer, both together, a crash after booking, a requested day that passes, and an outage that never ends. No case booked twice or claimed a booking that did not exist. The full suite is 186 tests; the 30-team local market has no wrong end state.
+
+**The post.** The agent asked the practice owner for one $4 LinkedIn post. The owner answered "Not approved", so nothing was published: spend on media $0 before and after.
 
 ### Scored run 3
 
