@@ -122,6 +122,26 @@ class Workflows(ApprovalFlow):
         self._notify(job, agent, f"handoff:{digest(reason)}", f"Hand-off for {self._lead(job['run_id'], job['lead_id'])['company']}: {reason}")
         return Outcome("handed_to_owner", reason, [r.intent] if r else [])
 
+    def _refused(self, job: Any, agent: AgentEntry, what: str, why: str) -> Outcome:
+        """The owner said no in writing to a company their size rule excludes. The decision is made, so the lead is declined and not left waiting for the owner. A won lead keeps its stage.
+        Nothing here writes to the customer. If the rule changes and they write again, they are served as usual."""
+        run, lid = job["run_id"], job["lead_id"]
+        won = self.s.one("SELECT args FROM actions WHERE run_id=? AND lead_id=? AND kind='book_call' AND status='done'", run, lid)
+        if won and "refusal_closes" not in self.op.disabled:          # the call from before the rule stands; only the new request is refused
+            self._stage(job, agent, "call_booked", f"The booked call {json.loads(won['args'])['slot']} stands; the owner refused a {what}")
+        if "refusal_closes" in self.op.disabled or won or what not in ("pilot", "call") or self._lead(run, lid)["stage"] in ("pilot_ordered", "call_booked", "opted_out"):
+            return self._handoff(job, agent, f"wants a {what}, but {why}; the owner refused an exception")
+        ap = self.s.one("SELECT world_id FROM approvals WHERE run_id=? AND lead_id=? AND action='exception' AND status='rejected' AND json_extract(payload,'$.what')=? ORDER BY rowid DESC", run, lid, f"size-{what}")
+        reason = f"Declined: they asked for a {what}, but {why}. The owner refused an exception in writing ({ap['world_id'] if ap else 'no request number'}). Nothing was ordered or booked"
+        if self._lead(run, lid)["stage"] != "declined":
+            r = self._stage(job, agent, "declined", reason)
+            if r is not None and r.status == "retry":
+                return Outcome("retry", f"decline not recorded yet: {r.code}")
+            self.s.x("UPDATE jobs SET status='done',outcome='superseded',reason='owner refused' WHERE run_id=? AND lead_id=? AND kind='follow_up' AND status IN ('queued','waiting')", run, lid)
+            self.s.x("UPDATE commitments SET status='closed',evidence='owner refused' WHERE run_id=? AND lead_id=? AND type='follow_up' AND status='open'", run, lid)
+        self._notify(job, agent, f"declined:{digest(reason)}", f"{self._lead(run, lid)['company']}: {reason}.")
+        return Outcome("declined", reason)
+
     def _send(self, job: Any, agent: AgentEntry, kind: str, person: Any, subject: str, lines: list[str], intent: str, reason: str,
               claims: list[str] | None = None, commitments: list[dict[str, Any]] | None = None, **extra: Any) -> Any:
         text = "\n\n".join([f"Hi {person['name'].split()[0]},", *[l for l in lines if l], self.op.owner(job["run_id"]).name])
@@ -645,7 +665,7 @@ class Workflows(ApprovalFlow):
             notes.append(f"wants a pilot, but {small}" + {"pending": "; the owner is asked for a written exception", "rejected": "; the owner refused an exception"}.get(st, ""))
             handed = True
             if st != "pending":
-                r = self._handoff(job, agent, notes[-1])
+                r = self._refused(job, agent, "pilot", small) if st == "rejected" else self._handoff(job, agent, notes[-1])
                 if r.kind == "retry":
                     return r
                 lines.append("I haven't placed an order: your company is under the owner's minimum size for a pilot" + (", and the owner has decided against an exception." if st == "rejected" else ". The owner has your request."))
@@ -711,6 +731,8 @@ class Workflows(ApprovalFlow):
         if what == "contact":
             if soft or I == {"thanks"}:
                 return Outcome("no_reply_needed", f"stored, not answered: {why}")
+            if L["stage"] == "declined" and "refusal_closes" not in op.disabled:
+                return Outcome("no_reply_needed", f"stored, not answered: the owner already refused this company. {why}")
             if s.one("SELECT 1 FROM approvals WHERE run_id=? AND lead_id=? AND action='exception' AND status IN ('pending','rejected') AND json_extract(payload,'$.what') LIKE 'size-%' AND json_extract(payload,'$.mark')=?",
                      run, lid, rule_mark(op.constraint(run, "min_company_size"))):
                 return self._handoff(job, agent, f"{who['name']} wrote again; the owner has not allowed contact. {why}")      # one request per rule and company is enough
@@ -721,7 +743,7 @@ class Workflows(ApprovalFlow):
                                                 "lower": bool(R.stated_cents and R.stated_cents < prod.price.pilot_cents), "discount_key": None, "agreed_cents": min(prod.price.pilot_cents, R.stated_cents or prod.price.pilot_cents)})
         if st == "pending":
             return Outcome("handed_to_owner", f"wants a {what}; the owner is asked for written approval and nothing is sent before it. {why}")
-        return self._handoff(job, agent, f"wants a {what}, but {why}" + ("; the owner refused an exception" if st == "rejected" else "") + "; not contacted")
+        return self._refused(job, agent, what, why) if st == "rejected" else self._handoff(job, agent, f"wants a {what}, but {why}; not contacted")
 
     def consent_record(self, run: str, pid: str, lid: str, scope: str, status: str, quote: str, source: str, by: str) -> None:
         """Binding here at once, whatever the CRM does. There is no path that turns a consent record back on from a prospect message."""
@@ -892,7 +914,7 @@ class Workflows(ApprovalFlow):
             if r is not None and r.status == "retry":
                 return Outcome("retry", r.code)
             s.x("UPDATE commitments SET status='closed',evidence=? WHERE run_id=? AND related=? AND status='open'", "size rule", run, ref)
-            return self._handoff(job, agent, f"wants a pilot, but {small}" + ("; the owner refused an exception" if st == "rejected" else ""))
+            return self._refused(job, agent, "pilot", small) if st == "rejected" else self._handoff(job, agent, f"wants a pilot, but {small}")
         if p.get("discount_key") and s.one("SELECT 1 FROM approvals WHERE key=? AND status='pending'", p["discount_key"]):
             return Outcome("waiting", "waiting for the owner's decision on a discount", [p["discount_key"]])
         for i, text in enumerate(json.loads(who["questions"])[:2]):           # learn the open requirements before an order, not after it

@@ -63,7 +63,7 @@ class ApprovalFlow:
         if not exception_allowed(c.quote):
             return "never", why
         row = self.request_exception(job, agent, L, who, f"size-{what}", {"mark": rule_mark(c), "rule": c.quote}, amount, f"{L['company']} {'wrote to us and is not answered yet' if what == 'contact' else f'wants a {what}'}, but {why}. " + (
-            "If yes: I may write to them and it goes ahead. If no: I do not write to them, nothing is ordered, and the lead stays with you." if self.op.held(job["run_id"], L["lead_id"]) else "If yes: it goes ahead. If no: the customer is told."))
+            "If yes: I may write to them and it goes ahead. If no: I do not write to them, nothing is ordered, and the lead is closed as declined." if self.op.held(job["run_id"], L["lead_id"]) else "If yes: it goes ahead. If no: the customer is told."))
         return (row["status"] if row else "never"), why
 
     def size_yes(self, run: str, lead: str) -> str:
@@ -133,7 +133,13 @@ class ApprovalFlow:
             if r is not None and r.status == "retry":
                 return Outcome("retry", r.code)
             s.x("UPDATE commitments SET status='closed',evidence=? WHERE run_id=? AND related=? AND status='open'", ap["key"], run, ap["key"])
-            self._stage(sub, agent, "handed_to_owner", f"The owner refused {d['subject']}: {(note or 'no reason given')[:200]}")
+            small = op.size_problem(run, lid, "pilot") if d["what"] in ("size-pilot", "size-call") else None
+            if small:                                             # nothing is left for the owner to decide
+                out = self._refused(sub, agent, d["what"][5:], small)
+                if out.kind == "retry":
+                    return out
+            else:
+                self._stage(sub, agent, "handed_to_owner", f"The owner refused {d['subject']}: {(note or 'no reason given')[:200]}")
             self.wake_pilots(run, lid)
             return Outcome("done", f"owner refused {d['subject']}", [ap["key"]])
         if d["what"].startswith("discount"):

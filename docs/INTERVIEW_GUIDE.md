@@ -85,7 +85,7 @@ The agent asked and the owner said no. A post would perhaps have earned marks un
 About 3 of the 10 points. The calendar went down again for three minutes; this time the job waited, booked one call and told the customer. The other 7 or so come from a new grader version, which no longer takes marks for low projected revenue. Our revenue was $0 in both runs.
 
 **What about the owner-change case?**
-Missed for the fourth time. I have had two explanations and tested both on the official market. Neither was enough. In run 4 we asked the owner, recorded the hand-off, sent nothing and ordered nothing. I do not know what the grader expects there, and I say so.
+Missed for the fourth time. I have had two explanations and tested both on the official market. Neither was enough. In run 4 we asked the owner, recorded the hand-off, sent nothing and ordered nothing. I do not know what the grader expects there, and I say so. Looking again, I found a fault of ours: after the refusal the lead still said "handed to owner", although nothing was left to decide. It now ends as declined. That is a better record in any case, and only a scored run can show whether it also changes the grade.
 
 ## Three standup questions
 

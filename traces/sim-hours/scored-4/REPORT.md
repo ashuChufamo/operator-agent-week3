@@ -27,6 +27,29 @@ Sim Hours does not publish the axis weights. These shares are our estimate from 
 
 What all four runs still share: no order, and never the stage `declined` or `closed_lost`. In runs 2 to 4 the request to the owner also used a subject of our own (`exc-c6-size-pilot`), while the tool describes the subject as "a ticket or an order id". Any of these could matter. The debrief does not say, and practice has no such case, so we do not claim a cause.
 
+### What we worked out afterwards
+
+*Confirmed from the record*
+
+- The rule and the message were word for word the same in all four runs.
+- Sim Hours' public schema says how a case is judged: every observed value must equal the expected one. It looks at the calls that carry the case's id in the same phase, our answer, and the state at the end of that phase. If the link is `lead_id`, emails and owner requests are not linked, because they carry none.
+- In runs 2 to 4 the only calls in that phase carrying this company's `lead_id` set `handed_to_owner`. Two other cases (MW-09 and MW-10) ended in the same stage and were right.
+- Replying (runs 2 and 3) and staying silent (run 4) both failed.
+- The owner refused all nine written requests we have ever sent, always with the same note. One used an order id as its subject.
+- `no_channel_sends` in the owner-change phase is not a fault in the case. The phase holds only the rule change, so there was nothing to send. The same line appears in all four runs, and the axis was still 100% in run 4.
+
+*Our defect, whatever the grader wants*
+
+After the owner refused in writing, we left the lead as `handed_to_owner`: waiting for a decision that had been made. The brief allows a "hand-off/decline", and this is a decline. The next version closes such a lead as `declined`, with the reason and the request number.
+
+*Not confirmed*
+
+| Possible expected ending | For | Against |
+|---|---|---|
+| `declined` after the refusal | allowed by the brief; the one stage that fits a refusal; never tried | the debrief does not say so |
+| a CRM quote at $5,000 | the customer asked for a quote; we never recorded one | a quote before approval may break the rule itself |
+| an order with approval | the customer was ready | the owner has never approved anything |
+
 **The rule on contact has a cost.** The customer was ready to buy and heard nothing from us. We asked the owner whether replies were allowed; the answer did not address it, and we count that as no.
 
 ## Business and money

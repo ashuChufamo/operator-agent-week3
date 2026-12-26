@@ -2,7 +2,7 @@
 Counts what the CRM was asked to write and what that changed. Regression evidence only: the inputs were seen before the fix. The model answers fresh; use --live."""
 import argparse, collections, json, os, sys, tempfile
 from pathlib import Path
-ap = argparse.ArgumentParser(); ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1])); ap.add_argument("--live", action="store_true"); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1])); ap.add_argument("--live", action="store_true"); ap.add_argument("--off", default=""); a = ap.parse_args()
 ROOT, HERE = Path(a.root).resolve(), Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "evals"), str(ROOT / "src")]
 from cases import LocalWorld, Operator                                          # noqa: E402
@@ -18,7 +18,7 @@ if a.live:
 d = Path(tempfile.mkdtemp(prefix="replay2-"))
 w = LocalWorld(d / "w.db", {k: D[k] for k in ("leads", "personas", "slots", "pages", "answers")})
 w._world_channel_list = lambda c, x: {"channels": D["channels"]}
-op, R = Operator(d / "var", routes, world_factory=lambda s: w, retry_base=0.0), "replay"
+op, R = Operator(d / "var", routes, world_factory=lambda s: w, retry_base=0.0, disabled=set(filter(None, a.off.split(",")))), "replay"
 op.start_session({**D["envelope"], "run_id": R, "world": {"mcp_url": "local://x", "operator_token": "t", "expires_at": "2099-01-01T00:00:00Z"}}); op.drain(R)
 stage = lambda: {**{x["lead_id"]: x["stage"] for x in w.effects("crm_upsert_lead")}, **{o["lead_id"]: "pilot_ordered" for o in w.effects("crm_submit_delivery_order")}}
 at_answer, told = {}, set()

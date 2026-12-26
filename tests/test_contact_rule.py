@@ -86,7 +86,7 @@ def test_refusal_means_no_contact_no_order_and_a_recorded_reason():
     decide(r, False, "Not approved.")
     r.ev("t", "tick", {}, 12)
     r.mail("m2", who(r, "b"), "Any news?", 13)
-    assert contacts(r) == n and not r.orders() and len(asks(r)) == 1 and r.stage("b") == "handed_to_owner"
+    assert contacts(r) == n and not r.orders() and len(asks(r)) == 1 and r.stage("b") == "declined"
     ap = r.op.s.one("SELECT status,note,rule FROM approvals WHERE action='exception'")
     assert (ap["status"], ap["note"]) == ("rejected", "Not approved.") and "written approval" in ap["rule"]
 

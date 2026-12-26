@@ -31,7 +31,7 @@
 16. **We disabled one old endpoint.** `ashu-verified-delivery-pinggy-eu2`, a dead Week 2 tunnel, was switched off to make room. Enabling it again issues a new signing secret.
 17. **One case has failed in all four scored runs, and we do not know why.** In the owner-change case (MW-17) a company of 8 wants a pilot after the owner sets a minimum of 10.
     - *Ruled out as sufficient causes:* the order of work (run 3) and our emails to the company (run 4 sent none after the rule).
-    - *Not tested:* another final CRM stage, or another subject on the request to the owner. The debrief says only `wrong_outcome`.
+    - *Changed since, not yet scored:* a company the owner refuses in writing now ends as `declined`. We left it waiting for a decision already made. That was wrong in itself; whether it is what the grader expects is a guess.
     - *Cost of our reading:* a customer who was ready to buy heard nothing, because the owner refused and did not say whether replies are allowed.
     - The other fix in that version, waiting out outages by time (MW-18), did work in run 4. An outage longer than 20 minutes still ends with the owner.
 18. **Interim grade.** The interim assignment scored 80.8 of 100. Its files are unchanged.

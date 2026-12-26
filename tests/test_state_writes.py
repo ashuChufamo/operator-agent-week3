@@ -180,7 +180,7 @@ def test_a_no_places_nothing_and_is_told_once():
     wid = ask(r)
     r.ev("d", "approval.decided", {"approval_id": wid, "approved": False, "note": "Too small for us."}, 5)
     r.ev("d2", "approval.decided", {"approval_id": wid, "approved": True}, 6)            # the first decision stands
-    assert not r.orders() and r.w.stages()["b"] == "handed_to_owner" and sum("decided against" in m["payload"]["text"] for m in r.sent("b_cto")) == 1 and repeats(r) == 0
+    assert not r.orders() and r.w.stages()["b"] == "declined" and sum("decided against" in m["payload"]["text"] for m in r.sent("b_cto")) == 1 and repeats(r) == 0
 
 
 def test_no_answer_places_nothing():
