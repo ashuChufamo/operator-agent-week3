@@ -1,0 +1,24 @@
+{
+ "commit": "df8ccf8699005c04104eba0e55fd9e157071c882",
+ "src_sha256": "26700b27fdd55a34",
+ "registry_sha256": "50645b730b665819",
+ "python": "3.12.3",
+ "transport": "relay",
+ "model": "google/gemini-3.1-flash-lite-preview (OpenRouter), gemini-3.1-flash-lite-preview (Gemini)",
+ "provider_order": [
+  "openrouter",
+  "gemini_k4",
+  "gemini_k2",
+  "gemini_k3",
+  "gemini_k1 (invalid)",
+  "nvidia (refused)"
+ ],
+ "contract_check": {
+  "at": "2026-12-26T04:39:59.127832+00:00",
+  "passed": true,
+  "rows": 10
+ },
+ "scored_attempts_left_before": 5,
+ "disk_free_gb": 3.7,
+ "openrouter_cap_usd_per_run": 0.25
+}
