@@ -6,7 +6,7 @@ run, name = sys.argv[1], sys.argv[2]
 c = sqlite3.connect(f"file:{ROOT}/var/live/operator.db?mode=ro", uri=True); c.row_factory = sqlite3.Row
 d = ROOT / "traces/sim-hours" / name; d.mkdir(parents=True, exist_ok=True)
 T = {"events": "event_id,kind,virtual_now,payload,response", "jobs": "job_id,kind,lead_id,status,outcome,reason,attempts,created_v", "actions": "agent,kind,lead_id,person_id,args,tier,rule,status,code,receipt,attempts,reason,created_v",
-     "llm_calls": "agent,lead_id,stage,provider,model,attempt,verdict,finish,in_tokens,out_tokens,est_context,ms,at_v,detail", "traces": "at_v,trigger,agent,step,lead_id,context,model,tier,rule,reason,outcome"}
+     "llm_calls": "agent,lead_id,stage,provider,model,attempt,verdict,finish,in_tokens,out_tokens,est_context,ms,at_v,detail,cost_usd,cost_basis", "traces": "at_v,trigger,agent,step,lead_id,context,model,tier,rule,reason,outcome"}
 def val(v):
     try:
         return json.loads(v) if isinstance(v, str) and v[:1] and v[0] in "{[" else v

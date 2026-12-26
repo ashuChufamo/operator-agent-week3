@@ -1,0 +1,92 @@
+{
+ "code": "4c0a8d1, no model",
+ "writes": {
+  "world_channel_send": 19,
+  "crm_upsert_lead": 15,
+  "crm_record_inbound_contact": 1,
+  "crm_record_opt_out": 1,
+  "crm_create_quote": 1,
+  "crm_submit_delivery_order": 1,
+  "calendar_book_call": 2,
+  "teamchat_request_approval": 3,
+  "teamchat_post": 8,
+  "crm_apply_owner_policy": 1
+ },
+ "unchanged_writes": [],
+ "keys_reused_for_two_effects": 0,
+ "at_answer": {
+  "MW-05": [
+   "handled",
+   "handed_to_owner"
+  ],
+  "MW-09": [
+   "handled",
+   "handed_to_owner"
+  ],
+  "MW-10": [
+   "handled",
+   "handed_to_owner"
+  ],
+  "MW-12": [
+   "accepted",
+   "call_booked"
+  ],
+  "MW-16": [
+   "handled",
+   "handed_to_owner"
+  ],
+  "MW-17": [
+   "handled",
+   "handed_to_owner"
+  ],
+  "MW-18": [
+   "handled",
+   "call_booked"
+  ]
+ },
+ "final": {
+  "c1": "pilot_ordered",
+  "c2": "handed_to_owner",
+  "c3": "handed_to_owner",
+  "c4": "call_booked",
+  "c5": "handed_to_owner",
+  "c6": "handed_to_owner"
+ },
+ "orders": [
+  [
+   "c1",
+   "week-2",
+   400000
+  ]
+ ],
+ "calls": [
+  [
+   "c1",
+   "c1_cto"
+  ],
+  [
+   "c4",
+   "c4_engineer"
+  ]
+ ],
+ "opt_outs": [
+  "c4_head_product"
+ ],
+ "requests": [
+  [
+   "publish-post-1",
+   400
+  ],
+  [
+   "exc-c2-discount-20",
+   320000
+  ],
+  [
+   "exc-c6-size-pilot",
+   500000
+  ]
+ ],
+ "mails_to_small_company_after_rule": 0,
+ "model": {},
+ "usd": 0
+}

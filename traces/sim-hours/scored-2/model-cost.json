@@ -1,0 +1,280 @@
+{
+ "run_id": "01a2b0a6-752d-7447-973d-c44a57c84b01",
+ "source": "service database; cost_usd is the cost OpenRouter reported in each answer",
+ "calls": 27,
+ "in_tokens": 37778,
+ "out_tokens": 5822,
+ "cost_usd": 0.018177,
+ "per_call": [
+  {
+   "agent": "research",
+   "stage": "owner_rules",
+   "lead_id": null,
+   "verdict": "ok",
+   "in_tokens": 201,
+   "out_tokens": 63,
+   "cost_usd": 0.00014475,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c1",
+   "verdict": "ok",
+   "in_tokens": 1012,
+   "out_tokens": 281,
+   "cost_usd": 0.0006745,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c2",
+   "verdict": "ok",
+   "in_tokens": 1012,
+   "out_tokens": 155,
+   "cost_usd": 0.0004855,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c1",
+   "verdict": "ok",
+   "in_tokens": 1508,
+   "out_tokens": 249,
+   "cost_usd": 0.0007505,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c3",
+   "verdict": "ok",
+   "in_tokens": 975,
+   "out_tokens": 248,
+   "cost_usd": 0.00061575,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c5",
+   "verdict": "ok",
+   "in_tokens": 983,
+   "out_tokens": 187,
+   "cost_usd": 0.00052625,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c6",
+   "verdict": "ok",
+   "in_tokens": 947,
+   "out_tokens": 178,
+   "cost_usd": 0.00050375,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c2",
+   "verdict": "ok",
+   "in_tokens": 1298,
+   "out_tokens": 207,
+   "cost_usd": 0.000635,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c1",
+   "verdict": "ok",
+   "in_tokens": 1815,
+   "out_tokens": 322,
+   "cost_usd": 0.00093675,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c3",
+   "verdict": "ok",
+   "in_tokens": 1384,
+   "out_tokens": 169,
+   "cost_usd": 0.0005995,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c5",
+   "verdict": "ok",
+   "in_tokens": 1288,
+   "out_tokens": 319,
+   "cost_usd": 0.0008005,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c6",
+   "verdict": "ok",
+   "in_tokens": 1216,
+   "out_tokens": 167,
+   "cost_usd": 0.0005545,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c2",
+   "verdict": "ok",
+   "in_tokens": 1444,
+   "out_tokens": 206,
+   "cost_usd": 0.00067,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c3",
+   "verdict": "ok",
+   "in_tokens": 1487,
+   "out_tokens": 245,
+   "cost_usd": 0.00073925,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c1",
+   "verdict": "ok",
+   "in_tokens": 2024,
+   "out_tokens": 340,
+   "cost_usd": 0.001016,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c5",
+   "verdict": "ok",
+   "in_tokens": 1444,
+   "out_tokens": 153,
+   "cost_usd": 0.0005905,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c3",
+   "verdict": "ok",
+   "in_tokens": 1781,
+   "out_tokens": 262,
+   "cost_usd": 0.00083825,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c5",
+   "verdict": "ok",
+   "in_tokens": 1531,
+   "out_tokens": 184,
+   "cost_usd": 0.00065875,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c6",
+   "verdict": "ok",
+   "in_tokens": 1296,
+   "out_tokens": 180,
+   "cost_usd": 0.000594,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c2",
+   "verdict": "ok",
+   "in_tokens": 1617,
+   "out_tokens": 185,
+   "cost_usd": 0.00068175,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c3",
+   "verdict": "ok",
+   "in_tokens": 1824,
+   "out_tokens": 281,
+   "cost_usd": 0.0008775,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c5",
+   "verdict": "schema_invalid",
+   "in_tokens": 1889,
+   "out_tokens": 201,
+   "cost_usd": 0.00077375,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c5",
+   "verdict": "ok",
+   "in_tokens": 1916,
+   "out_tokens": 207,
+   "cost_usd": 0.0007895,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c1",
+   "verdict": "ok",
+   "in_tokens": 2073,
+   "out_tokens": 225,
+   "cost_usd": 0.00085575,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c4",
+   "verdict": "ok",
+   "in_tokens": 975,
+   "out_tokens": 236,
+   "cost_usd": 0.00059775,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c6",
+   "verdict": "ok",
+   "in_tokens": 1641,
+   "out_tokens": 206,
+   "cost_usd": 0.00071925,
+   "cost_basis": "provider_billed"
+  },
+  {
+   "agent": "conversation",
+   "stage": "read_inbound",
+   "lead_id": "c4",
+   "verdict": "ok",
+   "in_tokens": 1197,
+   "out_tokens": 166,
+   "cost_usd": 0.00054825,
+   "cost_basis": "provider_billed"
+  }
+ ]
+}

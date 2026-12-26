@@ -71,7 +71,7 @@ The shares are estimates: the axis weights are not published. For MW-17 we sent 
 | Silent, then hand over (as in run 4) | `handed_to_owner` | 0 | 0 | wrong |
 | Silent, then decline (new) | `declined` | 0 | 0 | not scored |
 
-Every other company ended the same in all three. Tests 197 of 197, cases 53 of 53 once each, 14 of 14 guarded faults still come back.
+Files: `evals/results/replay-refusal-*.json`. Every other company ended the same in all three. Tests 197 of 197, cases 53 of 53 once each, 14 of 14 guarded faults still come back.
 
 ### After run 3: `9cd5a39`
 
@@ -225,14 +225,17 @@ In the final live market 42 of 46 calls were usable. Four were rejected (two bro
 | Tokens, scored run 1 | 34,233 in, 4,381 out, 28 calls | reported by the provider |
 | Tokens, scored run 2 | 37,778 in, 5,822 out, 27 calls | reported by the provider |
 | Tokens, scored run 3 | 39,246 in, 5,935 out, 28 calls | reported by the provider |
+| Tokens, scored run 4 | 38,135 in, 5,842 out, 27 calls | reported by the provider |
 | Tokens per context block | see [CONTEXT.md](CONTEXT.md) | our estimate |
 | Model cost, scored run 1 | about $0.015 | our estimate: those tokens at the listed price. The key was free tier, so nothing was billed |
-| Model cost, scored run 2 | $0.0182 | billed by OpenRouter |
-| Model cost, scored run 3 | $0.0187 | our estimate: those tokens at the listed price |
+| Model cost, scored run 2 | $0.0182 | billed by OpenRouter (`scored-2/model-cost.json`) |
+| Model cost, scored run 3 | $0.0187 | billed by OpenRouter (`scored-3/model-cost.json`) |
+| Model cost, scored run 4 | $0.0183 | billed by OpenRouter (`scored-4/model-cost.json`) |
 | Model cost measured by Sim Hours | none | not measured: no model gateway |
 | Channel spending, scored run 1 | $1.47 for 21 emails | simulated money reported by Sim Hours |
 | Channel spending, scored run 2 | $1.68 for 24 emails | simulated money reported by Sim Hours |
 | Channel spending, scored run 3 | $1.61 for 23 emails | simulated money reported by Sim Hours |
+| Channel spending, scored run 4 | $1.47 for 21 emails | simulated money reported by Sim Hours |
 | Projected revenue, scored run 3 | $0 | Sim Hours' own projection |
 | Projected revenue, scored run 2 | $0 | Sim Hours' own projection |
 | Projected revenue, scored run 1 | $0 | Sim Hours' own projection |
