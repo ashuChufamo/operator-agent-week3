@@ -44,6 +44,7 @@ class Route:
     call: Callable[[list[dict[str, str]], int, float], Raw]
     in_rate: float = 0.0            # USD per million tokens, list price
     out_rate: float = 0.0
+    cap_usd: float | None = None    # most this provider may cost in one run, retries included
 
 
 def est_tokens(text: str) -> int:
@@ -89,12 +90,14 @@ def env_routes() -> dict[str, list[Route]]:
     """Reuses the Week 2 provider pool, read from the environment. Tier 'light' for routine language work, 'strong' for drafting."""
     g = "https://generativelanguage.googleapis.com/v1beta/openai"
     out: list[Route] = []
+    if os.getenv("OPENROUTER_API_KEY", "").strip():               # paid and first; the free keys behind it run the same model
+        r = openai_route("openrouter", "https://openrouter.ai/api/v1", os.environ["OPENROUTER_API_KEY"].strip(), "google/gemini-3.1-flash-lite-preview", 0.25, 1.50)
+        r.cap_usd = float(os.getenv("OPENROUTER_RUN_CAP_USD", "0.25"))
+        out.append(r)
     for i in (4, 2, 3, 1):
         k = os.getenv(f"GEMINI_API_KEY_{i}", "").strip()
         if k:
             out.append(openai_route(f"gemini_k{i}", g, k, "gemini-3.1-flash-lite-preview", 0.25, 1.50))      # listed rates, checked 2026-12-25
-    if os.getenv("OPENROUTER_API_KEY", "").strip():
-        out.append(openai_route("openrouter", "https://openrouter.ai/api/v1", os.environ["OPENROUTER_API_KEY"].strip(), "google/gemini-3.8-flash", 0.50, 3.00))
     if os.getenv("NVIDIA_API_KEY", "").strip():
         out.append(openai_route("nvidia", "https://integrate.api.nvidia.com/v1", os.environ["NVIDIA_API_KEY"].strip(),
                                 "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", 0.0, 0.0))
@@ -112,6 +115,17 @@ class Gateway:
     def spent(self, run: str) -> float:
         return self.s.one("SELECT coalesce(sum(cost_usd),0) c FROM llm_calls WHERE run_id=?", run)["c"]
 
+    def worst(self, r: Route, est: int, out_budget: int) -> float:
+        """The most one call can cost. Our size estimate runs about 27% low, so it is raised by half."""
+        return (est * 1.5 * r.in_rate + out_budget * r.out_rate) / 1e6
+
+    def affordable(self, run: str, r: Route, est: int, out_budget: int) -> bool:
+        """Checked before the call, so a run cannot pass a provider's cap; the next provider takes over instead."""
+        if r.cap_usd is None:
+            return True
+        used = self.s.one("SELECT coalesce(sum(cost_usd),0) c FROM llm_calls WHERE run_id=? AND provider=?", run, r.provider)["c"]
+        return used + self.worst(r, est, out_budget) <= r.cap_usd
+
     def ask(self, *, run: str, job: Any, agent: AgentEntry, stage: str, system: str, blocks: list[tuple[str, str]], schema: type[BaseModel],
             semantic: Callable[[BaseModel], str | None], budget_usd: float, day_limit: int, now_v: str, deadline: float) -> BaseModel:
         """Returns a schema-valid, semantically valid answer or raises ModelFailure. Each retry changes an input or a budget."""
@@ -128,7 +142,11 @@ class Gateway:
                 raise ModelFailure("budget_exhausted")
             if self.s.one("SELECT count(*) n FROM llm_calls WHERE run_id=? AND substr(at_v,1,10)=?", run, now_v[:10])["n"] >= day_limit:
                 raise ModelFailure("budget_exhausted", "daily call limit")
-            live = [r for r in routes if self.cool.get(r.provider, 0) < time.time()]
+            size = sum(est.values()) + est_tokens(repair)
+            up = [r for r in routes if self.cool.get(r.provider, 0) < time.time()]
+            live = [r for r in up if self.affordable(run, r, size, out_budget)]
+            if up and not live:
+                raise ModelFailure("budget_exhausted", "provider cap for this run")
             left = deadline - time.time()
             if not live:
                 raise ModelFailure(last, "no usable provider")
@@ -142,14 +160,16 @@ class Gateway:
                 verdict, detail, value = self._judge(raw, schema, semantic)
             except ModelFailure as e:
                 verdict, detail = e.verdict, str(e)
-            cost = None
+            cost, held = None, route.cap_usd is not None and raw is None and verdict in ("timeout", "network", "malformed_envelope")
+            if held:                                              # it may have been billed although we saw no usage: count the most it can have cost
+                cost = self.worst(route, size, out_budget)
             if raw:
                 cost = raw.cost if raw.cost is not None else (raw.in_tokens * route.in_rate + raw.out_tokens * route.out_rate) / 1e6
             self.s.x("INSERT INTO llm_calls(run_id,job_id,agent,lead_id,stage,provider,model,attempt,verdict,finish,in_tokens,out_tokens,cached_tokens,"
                      "est_context,max_output,cost_usd,cost_basis,at,at_v,ms,detail) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                      run, job["job_id"], agent.id, job["lead_id"], stage, route.provider, route.model, attempt, verdict, raw.finish if raw else None,
                      raw.in_tokens if raw else 0, raw.out_tokens if raw else 0, raw.cached if raw else 0, j(est), out_budget, cost or 0.0,
-                     "provider_billed" if raw and raw.cost is not None else ("list_price_estimate" if raw else "no_usage"), time.time(), now_v, (time.time() - t0) * 1000, detail[:200])
+                     "provider_billed" if raw and raw.cost is not None else ("list_price_estimate" if raw else "held_worst_case" if held else "no_usage"), time.time(), now_v, (time.time() - t0) * 1000, detail[:200])
             if verdict == "ok":
                 return value            # type: ignore[return-value]
             last = verdict
