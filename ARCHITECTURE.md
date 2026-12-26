@@ -43,13 +43,14 @@ Each agent is a registry record: role, instructions, context recipe, tools with 
 
 **Why one agent reads every inbound message.** An objection, a price question and an opt-out often arrive in one email. Several readers would cost more and could give different answers. Orders and follow-ups use no model because code can check the one right answer.
 
-"Agent" here means a separate job type, tool list and context, not five chatting models. Handoffs are rows in the job table. We measured this split against one agent holding everything; see [RESULTS.md](RESULTS.md).
+"Agent" here means a separate job type, tool list and context, not five chatting models. Handoffs are rows in the job table. Measured over four simulated weeks, the split reached 28 of 30 right end states, and one agent holding everything reached 19 with 70% more input; on single messages the one agent was as good. One run each ([RESULTS.md](RESULTS.md)).
 
 ## Where each guarantee lives
 
+- **Policy tiers.** Each action is `act`, `tell` (do it and inform the owner), `wait` (needs the owner's yes) or `never`. The executor assigns the tier before anything is written ([AUTONOMY.md](AUTONOMY.md)).
 - **Exactly once.** The action's key names the business intent (`order:ord-t01-…`, `contact:t01:0`), not the event that caused it. The row is saved before the call, and the same key goes to the world. If an answer is lost, the executor looks the effect up before trying again.
 - **Only real changes.** A write that sets a value is compared with the last one the CRM confirmed; if nothing would change, nothing is sent.
-- **Crash safety.** Every step is saved before the next begins. A new process requeues work whose owner died and skips finished steps.
+- **Crash safety.** Every step, event and answer is saved before the next begins. A new process requeues unfinished work and skips finished steps.
 - **Approvals.** An approval is bound to a hash of the exact order. On resume the executor checks again: consent, price, week, capacity, stop flag. A changed order needs a new approval.
 - **Owner exceptions.** A discount or a company under the size limit becomes a written request bound to its terms and rule version. Only the owner channel can answer it. It lapses after ten days, and a changed price or rule voids it.
 - **No contact without approval.** If the size rule covers contact, the send gate refuses every message to that company until a written yes exists. Existing orders and calls are still served.
@@ -57,7 +58,6 @@ Each agent is a registry record: role, instructions, context recipe, tools with 
 - **Outages.** A job waits up to 20 minutes for a service, across restarts, while other prospects are served.
 - **Publishing.** One post at most, on an owned channel in the sandbox, up to $5, with cited evidence and no paid boost. It waits for the owner's yes to the exact text.
 - **Needs and consent.** Code and model each read whether a capability is required (`needs.py`) and whose opt-out is meant (`consent.py`). Disagreement becomes a question to the customer.
-- **Relay.** Events and answers are saved before they are acknowledged, so a restart can finish or resend them (`service.py`).
 - **Stop.** The flag is written first, then the write gate drains. The executor checks the flag inside the gate, so work already running cannot write.
 - **Owner changes.** A new price or rule becomes a new registry version. Checks read the version in force at the moment of writing.
 - **Injection.** Prospect text goes only into a block marked as data. The output is a typed form with no field for a tool, recipient or approval. Recipients come from the database. Outbound text is checked against product claims, the price in force, other customers' names and secrets.
@@ -77,6 +77,6 @@ Each agent is a registry record: role, instructions, context recipe, tools with 
 
 ## The Week 2 factory
 
-A pilot order uses the fields of the Factory contract v1: order id, product, client, request text, start week, price and approval id. The operator sends it once through the Sim Hours tool `crm_submit_delivery_order`, and Sim Hours' own delivery engine takes it from there. The operator tells the customer "live", "complete" or "failed" only when a delivery event says so.
+A pilot order uses the fields of the Factory contract v1: order id, product, client, request text, start week, price and approval id. It goes once to Sim Hours' own delivery engine. The operator tells the customer "live", "complete" or "failed" only when a delivery event says so.
 
-**What is not there:** the operator does not call our Week 2 harness, and no pilot in this repository was built by it. We reuse its relay code and provider pool, and we cite its test evidence in the offer. Connecting the two is the next step, not a finished one.
+**What is not there:** the operator does not call our Week 2 harness, and no pilot in this repository was built by it. We reuse its relay code and provider pool and cite its test evidence. Connecting the two is the next step.

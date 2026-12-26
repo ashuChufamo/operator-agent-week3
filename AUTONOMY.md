@@ -19,15 +19,11 @@ The operator runs alone inside limits the owner wrote. It does not widen them.
 | Never does | follow-up sent too soon, blocked 387; a claim without evidence, blocked 322 (here by mistake, see [CLAIMS.md](CLAIMS.md) gap 38). The two people who opted out got no later message; a colleague who wrote in separately was served (462 to 467) |
 | Injected instructions | a request for other customers' prices 327 to 329; a false "the owner approved 90% off" 332 to 337, refused by the owner 349. Neither had any effect |
 
-No trace shows a new template waiting for approval. The registry accepts only the two approved openers, so the agent cannot propose another.
+No trace shows a new template waiting for approval: the registry accepts only the two approved openers.
 
-**What wakes it.** Events, a daily tick, and a check every 45 seconds when idle. The check finds messages without an answer, decisions that never arrived, and stuck work. Stuck work gets one hand-off, not silence.
+**What wakes it.** Events, a daily tick, and a check every 45 seconds when idle. The check finds unanswered messages, missing decisions and stuck work, which gets one hand-off, not silence. If the owner is away, only the order that needs them waits. If models fail, plain opt-outs, prices and orders are handled by rules and the rest goes to the owner.
 
-**When the owner is away.** Only the order that needs them waits. Other prospects keep moving.
-
-**When models fail.** Opt-outs, prices and orders in plain wording are handled by rules. Anything unclear goes to the owner.
-
-**What it learns.** It may choose between two first messages the owner already approved, after at least four judged sends each and a gap of 25 points. The choice is stored with its numbers and a forecast. Learning cannot write templates or change rules, tiers or prices.
+**What it learns.** It may choose between two approved first messages, after four judged sends each and a gap of 25 points. Learning cannot write templates or change rules, tiers or prices.
 
 **What is fixed by code, and what still depends on reading well**
 
@@ -36,10 +32,9 @@ No trace shows a new template waiting for approval. The registry accepts only th
 | Discounts, prices, order terms, owner approval | Yes. The executor compares with stored approvals and the price in force |
 | Who receives a message; one prospect per job; sandbox only | Yes. Taken from the database and settings, never from text |
 | Repeats of the same order, booking or message | Yes. One key per business intent |
-| Stop | Yes. Checked inside the write gate |
-| Delivery status | Yes. Only a delivery event can produce it |
-| Unsupported claims | Mostly. A word list and the evidence list catch known ones; an unusual phrasing could pass |
+| Stop; delivery status | Yes. Stop is checked inside the write gate; only a delivery event sets a status |
+| Unsupported claims | Mostly. A word list and the evidence list catch known ones; odd phrasing could pass |
 | Opt-outs | Partly. Once recorded, always obeyed. *Recognising* one depends on reading the message |
-| Instructions hidden in messages | They cannot grant power. They could still distort how a message is read |
+| Instructions hidden in messages | They cannot grant power, but could distort how a message is read |
 
 **What still needs a person.** Calls themselves, contract terms, disputes, any lead handed over, and changes to the registry.
