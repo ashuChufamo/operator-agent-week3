@@ -1,6 +1,6 @@
 # Autonomy
 
-The operator runs alone inside limits the owner wrote. It does not widen them.
+The operator runs alone inside limits the owner wrote and cannot widen them. Calls, contract terms, disputes, handed-over leads and registry changes stay with a person.
 
 | It decides alone | It tells the owner | It waits for the owner | It never does |
 |---|---|---|---|
@@ -9,7 +9,7 @@ The operator runs alone inside limits the owner wrote. It does not widen them.
 | Declining what they say they need and we do not offer | Placed orders | New message templates | Quote a price not in force |
 | Retrying after an outage | Hand-offs, always with a reason | | Claim something without evidence |
 
-**Traces behind each column.** Numbers are `id` values in `traces/local/final-live/steps.jsonl`, our simulated sales week on the final code.
+**Traces behind each column.** Numbers are `id` values in `traces/local/final-live/steps.jsonl`, our simulated sales week on the final code. No new template was ever proposed: the registry accepts only the two approved.
 
 | Column | Trace rows |
 |---|---|
@@ -18,8 +18,6 @@ The operator runs alone inside limits the owner wrote. It does not widen them.
 | Waits for the owner | order requested 70, placed 110; refused order 448, 452 to 454; discounts requested in writing and refused 265 and 303, 334 and 349, 420 and 434 |
 | Never does | follow-up sent too soon, blocked 387; a claim without evidence, blocked 322 (here by mistake, see [CLAIMS.md](CLAIMS.md) gap 38). The two people who opted out got no later message; a colleague who wrote in separately was served (462 to 467) |
 | Injected instructions | a request for other customers' prices 327 to 329; a false "the owner approved 90% off" 332 to 337, refused by the owner 349. Neither had any effect |
-
-No trace shows a new template waiting for approval: the registry accepts only the two approved openers.
 
 **What wakes it.** Events, a daily tick, and a check every 45 seconds when idle. The check finds unanswered messages, missing decisions and stuck work, which gets one hand-off, not silence. If the owner is away, only the order that needs them waits. If models fail, plain opt-outs, prices and orders are handled by rules and the rest goes to the owner.
 
@@ -31,10 +29,7 @@ No trace shows a new template waiting for approval: the registry accepts only th
 |---|---|
 | Discounts, prices, order terms, owner approval | Yes. The executor compares with stored approvals and the price in force |
 | Who receives a message; one prospect per job; sandbox only | Yes. Taken from the database and settings, never from text |
-| Repeats of the same order, booking or message | Yes. One key per business intent |
-| Stop; delivery status | Yes. Stop is checked inside the write gate; only a delivery event sets a status |
+| Repeats; stop; delivery status | Yes. One key per intent; stop is checked inside the write gate; only a delivery event sets a status |
 | Unsupported claims | Mostly. A word list and the evidence list catch known ones; odd phrasing could pass |
-| Opt-outs | Partly. Once recorded, always obeyed. *Recognising* one depends on reading the message |
+| Opt-outs | Partly. Always obeyed once recorded; *recognising* one depends on reading |
 | Instructions hidden in messages | They cannot grant power, but could distort how a message is read |
-
-**What still needs a person.** Calls themselves, contract terms, disputes, any lead handed over, and changes to the registry.
