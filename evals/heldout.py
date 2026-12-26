@@ -36,7 +36,10 @@ def rig(ask=None, owner=None, qs=None, **k):
 def asks(r): return r.w.effects("teamchat_request_approval")
 def exc(r): return [a for a in asks(r) if not a["subject"].startswith("ord-")]
 def booked(r, lead): return [b["slot"] for b in r.w.effects("calendar_book_call") if b["lead_id"] == lead]
-def crm(r, lead): return ([x["stage"] for x in r.w.effects("crm_upsert_lead") if x["lead_id"] == lead] or ["new"])[-1]
+def crm(r, lead):
+    if hasattr(r.w, "stages"):
+        return r.w.stages().get(lead, "new")
+    return ([x["stage"] for x in r.w.effects("crm_upsert_lead") if x["lead_id"] == lead] or ["new"])[-1]      # older code versions
 def change(r, text, day=3, **p): r.ev(f"oc{day}{len(text)}", "owner.changed", {"new_rule": text, **p}, day)
 
 

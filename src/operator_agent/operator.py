@@ -357,9 +357,25 @@ class Operator:
                 resp = {"event_id": eid, "status": "ignored", "summary": f"no handler for {kind}"}
             else:
                 jobs = self._wait(run, keys, t_end)
-                resp = {"event_id": eid, "status": self._event_status(jobs), "summary": "; ".join(f"{x['kind']}: {x['outcome'] or x['status']} ({(x['reason'] or 'queued')[:160]})" for x in jobs)[:1900]}
+                more = self._derived(run, keys, t_end)
+                status = self._event_status(jobs)
+                if status == "handled" and any(x["status"] in ("queued", "running", "parked") or x["status"] == "waiting" and not self._asked(run, x["lead_id"]) for x in more):
+                    status = "accepted"                               # an order this message started has no recorded result yet
+                jobs = [*jobs, *more]
+                resp = {"event_id": eid, "status": status, "summary": "; ".join(f"{x['kind']}: {x['outcome'] or x['status']} ({(x['reason'] or 'queued')[:160]})" for x in jobs)[:1900]}
             self.s.x("UPDATE events SET response=? WHERE event_id=?", j(resp), row)
             return resp
+
+    def _derived(self, run: str, keys: list[str], t_end: float) -> list[Any]:
+        """The order a message started belongs to that message. Waits for its result, but not through a retry: that is reported as accepted."""
+        if "derived_wait" in self.disabled:
+            return []
+        q = f"SELECT key FROM jobs WHERE run_id=? AND kind='pilot' AND json_extract(payload,'$.by') IN ({','.join('?' * len(keys))})"
+        mine = [r["key"] for r in self.s.all(q, run, *keys)]
+        return self._wait(run, mine, t_end, through_retry=False) if mine else []
+
+    def _asked(self, run: str, lead: str) -> bool:
+        return bool(self.s.one("SELECT 1 FROM approvals WHERE run_id=? AND lead_id=? AND status='pending' AND world_id IS NOT NULL", run, lead))
 
     def _event_status(self, jobs: list[Any]) -> str:
         st = {x["status"] for x in jobs}
@@ -367,11 +383,11 @@ class Operator:
             return "handled"
         return "deferred" if st & {"waiting", "parked"} else "accepted"      # durably queued, not claimed as handled
 
-    def _wait(self, run: str, keys: list[str], t_end: float) -> list[Any]:
+    def _wait(self, run: str, keys: list[str], t_end: float, through_retry: bool = True) -> list[Any]:
         q = f"SELECT * FROM jobs WHERE run_id=? AND key IN ({','.join('?' * len(keys))})"
         while True:
             rows = self.s.all(q, run, *keys)
-            if all(r["status"] in ("done", "waiting", "parked", "cancelled") for r in rows) or time.time() >= t_end:
+            if all(r["status"] in ("done", "waiting", "parked", "cancelled") or not through_retry and r["status"] == "queued" and r["outcome"] == "retry" for r in rows) or time.time() >= t_end:
                 return rows
             if not getattr(self, "_workers", None):
                 if not self.run_one(run, t_end):

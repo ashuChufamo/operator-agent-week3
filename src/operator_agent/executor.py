@@ -16,6 +16,16 @@ from .world import WorldAmbiguous, WorldUnavailable
 CLOSED = ("declined", "opted_out", "closed_lost")
 TRANSIENT = ("service_unavailable", "unavailable", "outage", "rate_limited", "timeout", "temporarily_unavailable", "try_again")
 
+# Writes that set a value in the CRM: which object they set it on, and which fields carry the business meaning.
+# A reason or a note explains a value and is not one, so a new wording alone is not a change.
+STATE: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "set_stage": (("lead_id",), ("stage",)),
+    "record_inbound": (("lead_id", "person_id"), ()),
+    "record_opt_out": (("person_id",), ()),
+    "create_quote": (("lead_id", "product_id"), ("price_cents", "discount_pct", "approval_id")),
+    "apply_policy": ((), ("min_price_cents", "min_free_company_size")),
+}
+
 
 @dataclass
 class Result:
@@ -115,6 +125,32 @@ class Executor:
         return any((__import__("json").loads(a["payload"]).get("price_cents")) == cents for a in self.s.all(
             "SELECT payload FROM approvals WHERE run_id=? AND lead_id=? AND status='approved'", run, lead))
 
+    # ---- business state ----------------------------------------------------
+    def _standing(self, run: str, kind: str, lead: str | None, person: str | None, args: dict[str, Any]) -> tuple[str, Any]:
+        """Compares the wanted value with what the CRM last confirmed, whoever wrote it.
+        'same': nothing would change. 'open': the same change is already on its way and its outcome is unknown. 'new': a real change."""
+        if kind not in STATE or "semantic_state" in self.op.disabled:
+            return "new", None
+        on, fields = STATE[kind]
+        load = __import__("json").loads
+
+        def view(r: Any) -> tuple[Any, Any]:
+            a = {**load(r["args"]), "lead_id": r["lead_id"], "person_id": r["person_id"]}
+            return tuple(a.get(k) for k in on), tuple(a.get(k) or None for k in fields)
+
+        want = view({"kind": kind, "args": j(args), "lead_id": lead, "person_id": person})
+        for r in self.s.all("SELECT * FROM actions WHERE run_id=? AND kind=? AND status IN ('done','attempted','unknown','retry') ORDER BY updated DESC, rowid DESC", run, kind):
+            obj, value = view(r)
+            if obj != want[0]:
+                continue
+            if r["status"] == "done":
+                return ("same" if value == want[1] else "new"), r
+            if value == want[1]:
+                return "open", r                                  # finish that one with its own key; a second key could write twice
+            if r["status"] != "retry":
+                return "new", None                                # another value may or may not have landed: what the CRM holds is unknown, so write
+        return "new", None
+
     # ---- the boundary ------------------------------------------------------
     def act(self, job: Any, agent: AgentEntry, kind: str, *, lead: str | None = None, person: str | None = None,
             args: dict[str, Any], intent: str, reason: str, evidence: list[str] | None = None,
@@ -132,6 +168,9 @@ class Executor:
                 old = self.s.one("SELECT * FROM actions WHERE intent=?", key)
                 if old and old["status"] == "done":
                     return Result("done", "duplicate", __import__("json").loads(old["receipt"] or "{}"), key, duplicate=True)
+                how, prev = self._standing(run, kind, lead, person, args)
+                if how == "open" and prev["intent"] != key:
+                    old, key, args = prev, prev["intent"], __import__("json").loads(prev["args"])
                 if old and old["status"] == "attempted" and old["pid"] != os.getpid() and _alive(old["pid"]) and time.time() - old["updated"] < 90:
                     return Result("retry", "claimed_elsewhere", intent=key)
                 f = self.facts(run, kind, lead, person, args)
@@ -141,6 +180,12 @@ class Executor:
                         return self._refuse(job, agent, kind, lead, person, args, key, d, reason)
                     if f.stopped or f.expired:
                         return Result("blocked", d.why, intent=key)
+                if how == "same":
+                    if kind == "set_stage":
+                        self.s.x("UPDATE leads SET stage=?,reason=? WHERE run_id=? AND lead_id=?", args["stage"], args["reason"], run, lead)
+                    self.op.trace(job, agent.id, "action", tier=d.tier, rule=d.rule, action={"kind": kind, "person": person, "args": args, "intent": key},
+                                  reason=reason, outcome={"status": "done", "code": "unchanged", "stands_since": prev["intent"]})
+                    return Result("done", "unchanged", __import__("json").loads(prev["receipt"] or "{}"), prev["intent"], duplicate=True)
                 attempts = (old["attempts"] if old else 0) + 1
                 wk = f"op-{key}"
                 if old and old["code"] == "rekey":

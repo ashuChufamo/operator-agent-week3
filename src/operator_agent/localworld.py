@@ -89,7 +89,10 @@ class LocalWorld:
                              for p in self._spec()["personas"] for k in p.get("channels", ["email"])] + [{"id": "owner_chat", "owner": "person:owner", "kind": "comms/slack", "handle": "#pilot-approvals"}]}
     def _policy_list(self, c, a): return {"pages": [{"id": i} for i in self._spec().get("pages", {})]}
     def _policy_read(self, c, a): return {"page": {"text": self._spec()["pages"][a["page_id"]]}}
-    def _stages(self, c): return {json.loads(r["args"])["lead_id"]: json.loads(r["args"])["stage"] for r in c.execute("SELECT args FROM effects WHERE tool='crm_upsert_lead' ORDER BY id")}
+    def _stages(self, c): return {json.loads(r["args"])["lead_id"]: json.loads(r["args"]).get("stage", "pilot_ordered") for r in c.execute("SELECT tool,args FROM effects WHERE tool IN ('crm_upsert_lead','crm_submit_delivery_order') ORDER BY id") if r["tool"] == "crm_upsert_lead" or self.get("order_moves_lead", True)}
+    def stages(self) -> dict[str, str]:
+        with self._c() as c:
+            return self._stages(c)
     def _crm_list_leads(self, c, a): return {"leads": [{**x, "stage": self._stages(c).get(x["lead_id"], "new")} for x in self._spec()["leads"]]}
     def _crm_get_lead(self, c, a): return {"lead": next(x for x in self._spec()["leads"] if x["lead_id"] == a["lead_id"])}
     def _calendar_list_slots(self, c, a):
@@ -117,6 +120,8 @@ class LocalWorld:
     def _crm_upsert_lead(self, c, a):
         if a["stage"] in ("proposal_sent", "call_booked", "pilot_ordered") and self._stages(c).get(a["lead_id"], "new") == "new":
             return {"error": "invalid_stage_transition", "detail": "must contact or qualify before booking or proposing"}      # seen live 2026-12-25
+        if a["stage"] == "pilot_ordered" and self.get("order_moves_lead", True):
+            return {"error": "invalid_stage_transition", "detail": "pilot_ordered requires submit_delivery_order"}                      # seen live 2026-12-26, also right after an order
         return {"ok": True}
     _crm_apply_owner_policy = _crm_record_opt_out
     def _teamchat_post(self, c, a): return {"ok": True}

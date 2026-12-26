@@ -31,6 +31,8 @@ class ApprovalFlow:
         run, op, s, lid = job["run_id"], self.op, self.s, L["lead_id"]
         rows = s.all("SELECT * FROM approvals WHERE run_id=? AND lead_id=? AND action='exception' AND json_extract(payload,'$.what')=? AND payload_hash=? ORDER BY rowid DESC", run, lid, what, digest(detail))
         if rows and rows[0]["status"] in OPEN:
+            if rows[0]["status"] == "pending":                    # after a restart between the request and the CRM, this finishes the hand-off
+                self._waiting_stage(job, agent, rows[0]["world_id"], why)
             return rows[0]
         n = len(rows) + 1
         key = digest(run, "exception", lid, what, detail, n)
@@ -40,10 +42,13 @@ class ApprovalFlow:
             raise WorldUnavailable(f"approval request: {r.code}")
         if not r.ok or not r.data.get("approval_id"):
             return None
-        s.x("INSERT OR IGNORE INTO approvals VALUES(?,?,?,?,'exception',?,?,?,'pending',?,?,?,?,?,?,NULL,'')", key, run, lid, L["product_id"], j({"what": what, "subject": subject, **detail}), digest(detail), r.data["approval_id"],
+        s.x("INSERT OR IGNORE INTO approvals VALUES(?,?,?,?,'exception',?,?,?,'pending',?,?,?,?,?,?,NULL,'')", key, run, lid, L["product_id"], j({"what": what, "subject": subject, "amount": amount, **detail}), digest(detail), r.data["approval_id"],
             str(detail.get("rule") or "")[:400], j({"asked_by": who["person_id"], "source": job["key"]}), f"carry on: {what}", "tell the customer; nothing changes", j(op.versions(run)), op.now(run))
-        self._stage(job, agent, "handed_to_owner", f"Waiting for the owner's written decision (request {r.data['approval_id']}): {why}"[:900], force=True)
+        self._waiting_stage(job, agent, r.data["approval_id"], why)
         return s.one("SELECT * FROM approvals WHERE key=?", key)
+
+    def _waiting_stage(self, job: Any, agent: AgentEntry, wid: str, why: str) -> None:
+        self._stage(job, agent, "handed_to_owner", f"Waiting for the owner's written decision (request {wid}): {why}"[:900], force=True)
 
     def size_exception(self, job: Any, agent: AgentEntry, L: Any, who: Any, what: str, amount: int) -> tuple[str, str]:
         """('ok' | 'pending' | 'rejected' | 'never', reason). An absolute rule is never sent up as an exception."""
@@ -55,6 +60,12 @@ class ApprovalFlow:
             return "never", why
         row = self.request_exception(job, agent, L, who, f"size-{what}", {"mark": rule_mark(c), "rule": c.quote}, amount, f"{L['company']} wants a {what}, but {why}. If yes: it goes ahead. If no: the customer is told.")
         return (row["status"] if row else "never"), why
+
+    def size_yes(self, run: str, lead: str) -> str:
+        """The owner's written exception for a small company goes with the order it allows."""
+        c = self.op.constraint(run, "min_company_size")
+        r = self.s.one("SELECT world_id FROM approvals WHERE run_id=? AND lead_id=? AND action='exception' AND status='approved' AND json_extract(payload,'$.what')='size-pilot' AND json_extract(payload,'$.mark')=? ORDER BY rowid DESC", run, lead, rule_mark(c))
+        return r["world_id"] if r else ""
 
     def pending_line(self, L: Any, what: str) -> str:
         return f"Your company is under the owner's minimum size, so a {what} needs the owner's written exception. I've asked for it. Nothing is ordered or agreed until they decide."
@@ -143,7 +154,7 @@ class ApprovalFlow:
             self.wake_pilots(run, lid)
             return Outcome("handed_to_owner", "approved in chat without the written decision the CRM needs", [ap["key"]])
         price = self.record_discount(run, lid, prod, d["pct"], q.data["approval_id"])
-        c = op.ex.act(job, agent, "create_quote", lead=lid, args={"product_id": prod.id, "price_cents": price, "discount_pct": d["pct"], "approval_id": q.data["approval_id"]}, intent=f"quote:{lid}:{prod.id}:{price}", reason="discount approved in writing")
+        c = op.ex.act(job, agent, "create_quote", lead=lid, args={"product_id": prod.id, "price_cents": price, "discount_pct": d["pct"], "approval_id": q.data["approval_id"]}, intent=f"quote:{lid}:{prod.id}:{price}:v{prod.version}", reason="discount approved in writing")
         if c.status == "retry":
             return Outcome("retry", c.code)
         if not who["opted_out"]:
@@ -197,7 +208,7 @@ class ApprovalFlow:
         for a in s.all("SELECT * FROM approvals WHERE run_id=? AND action='exception' AND status IN ('pending','approved')", run):
             d = json.loads(a["payload"])
             pr = op.product(run, a["product_id"])
-            if d["what"].startswith("size-") and d["mark"] != mark or d["what"].startswith("discount") and a["status"] == "pending" and d.get("list_cents") != pr.price.pilot_cents:
+            if d["what"].startswith("size-") and d["mark"] != mark or d["what"] == "size-pilot" and a["status"] == "pending" and d.get("amount") != pr.price.pilot_cents or d["what"].startswith("discount") and a["status"] == "pending" and d.get("list_cents") != pr.price.pilot_cents:
                 if a["status"] == "pending":                       # the customer still wants it: asked again as it stands now, before the old request is closed
                     self._ask_again(job, agent, a, d, pr)
                 s.x("UPDATE approvals SET status='superseded',note='the rule or price changed' WHERE key=?", a["key"])

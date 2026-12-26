@@ -200,8 +200,7 @@ class Market:
     # ---- scoring from world records ------------------------------------------------
     def score(self) -> dict:
         w, stage, seen_opt = self.w, {}, {}
-        for x in w.effects("crm_upsert_lead"):
-            stage[x["lead_id"]] = x["stage"]
+        stage.update(w.stages())
         sends, orders = w.effects("world_channel_send"), w.effects("crm_submit_delivery_order")
         for m in self.inbound:
             if re.search(r"unsubscribe|do not contact", m["body"], re.I):

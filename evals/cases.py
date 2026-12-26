@@ -133,6 +133,7 @@ def stage_write_survives_outage(off: bool = False):
     r.mail("e1", "a_cto", "Please place the pilot order for week-2.")
     ap = r.w.effects("teamchat_request_approval")[0]["_resp"]["approval_id"]
     r.w.put("faults", {"crm_upsert_lead": ["down"]})
+    r.w.put("order_moves_lead", False)                       # a CRM that does not move the lead when it takes the order
     r.ev("d", "approval.decided", {"approval_id": ap, "approved": True})
     crm = [x["stage"] for x in r.w.effects("crm_upsert_lead") if x["lead_id"] == "a"]
     told = sum("is ordered" in m["payload"]["subject"] for m in r.sent("a_cto"))

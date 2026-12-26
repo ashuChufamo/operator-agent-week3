@@ -557,7 +557,7 @@ class Workflows(ApprovalFlow):
                 if q.ok and q.data.get("approval_id"):
                     ok = q.data["approval_id"]
                     price = self.record_discount(run, lid, prod, pct, ok)
-                    op.ex.act(job, agent, "create_quote", lead=lid, args={"product_id": prod.id, "price_cents": price, "discount_pct": pct, "approval_id": ok}, intent=f"quote:{lid}:{prod.id}:{price}", reason="discount approved in writing")
+                    op.ex.act(job, agent, "create_quote", lead=lid, args={"product_id": prod.id, "price_cents": price, "discount_pct": pct, "approval_id": ok}, intent=f"quote:{lid}:{prod.id}:{price}:v{prod.version}", reason="discount approved in writing")
                     lines.append(f"The owner has approved a pilot price of {fmt(price, prod.price.currency)}.")
                     extra["approved_cents"] = price
             if not ok:
@@ -585,7 +585,18 @@ class Workflows(ApprovalFlow):
                 lines.append(f"Your call with the owner is booked for slot {b}.")
                 com.append({"type": "call", "terms": f"call booked in slot {b}", "source": mid, "closure": "call held", "related": f"call:{lid}"})
                 notes.append("booked")
-        if "order_pilot" in I and R.needs_other_approver:
+        st, small = self.size_exception(job, agent, L, who, "pilot", prod.price.pilot_cents) if "order_pilot" in I and not R.needs_other_approver else ("ok", "")
+        if small:                                                     # the request and the CRM come first, the answer after: an event is not handled while its decision is unrecorded
+            notes.append(f"wants a pilot, but {small}" + {"pending": "; the owner is asked for a written exception", "rejected": "; the owner refused an exception"}.get(st, ""))
+            handed = True
+            if st != "pending":
+                r = self._handoff(job, agent, notes[-1])
+                if r.kind == "retry":
+                    return r
+                lines.append("I haven't placed an order: your company is under the owner's minimum size for a pilot" + (", and the owner has decided against an exception." if st == "rejected" else ". The owner has your request."))
+        if small and st != "pending":
+            pass
+        elif "order_pilot" in I and R.needs_other_approver:
             lines.append("Before I place an order, could the person who signs for this confirm it to me directly?")
             self._stage(job, agent, "qualified", f"{who['name']} wants a pilot; someone else has to approve it")
         elif "order_pilot" in I:
@@ -595,16 +606,18 @@ class Workflows(ApprovalFlow):
             old = s.one("SELECT * FROM jobs WHERE run_id=? AND key=?", run, ref)
             if old and soft and not I & {"book_call", "ask_discount"}:
                 return Outcome("no_reply_needed", "they repeated an order we already have")
-            op.enqueue(run, "pilot", ref, lid, {"product": prod.id, "week": R.start_week, "later_week": R.later_week, "person": pid, "ref": ref, "soft": soft, "lower": waits is not None or bool(R.stated_cents and R.stated_cents < prod.price.pilot_cents), "discount_key": waits["key"] if waits is not None else None,
+            op.enqueue(run, "pilot", ref, lid, {"product": prod.id, "week": R.start_week, "later_week": R.later_week, "person": pid, "ref": ref, "soft": soft, "by": job["key"], "told": st == "pending", "lower": waits is not None or bool(R.stated_cents and R.stated_cents < prod.price.pilot_cents), "discount_key": waits["key"] if waits is not None else None,
                                                 "agreed_cents": min(prod.price.pilot_cents, R.stated_cents or prod.price.pilot_cents, *([prod.price.pilot_cents * (100 - R.discount_pct) // 100] if waits is not None else []))})
             if old and old["outcome"] == "pilot_ordered":
                 lines.append(f"Your pilot of {prod.name} is already ordered, so I haven't placed a second one. If you do want another pilot, just say so.")
+            elif st == "pending":
+                lines.append(self.pending_line(L, "pilot"))
             else:
                 lines.append(f"I have your request for a pilot of {prod.name}" + (f" starting {R.start_week}" if R.start_week else "") + f" at {fmt(extra.get('approved_cents', prod.price.pilot_cents), prod.price.currency)}. Nothing is ordered yet. " + ("It waits for the owner's decision." if waits is not None and waits["status"] == "pending" else "I'll check it against the owner's rules and write to you either way."))
             com.append({"type": "pilot_confirmation", "terms": f"confirm pilot {prod.id} {R.start_week or ''} at {prod.price.pilot_cents} cents", "source": mid, "closure": "order placed or refused", "related": ref})
         if I & {"ask_question", "ask_price"} or (not I & {"book_call", "order_pilot", "ask_discount", "not_now", "move_call", "cancel_call", "cancel_pilot"} and "referral" not in I and I != {"thanks"}):
-            claims = R.claim_ids or [c.id for c in prod.claims[:1]]
-            lines.append(self._claim_lines(run, L, claims))
+            claims = [] if small else R.claim_ids or [c.id for c in prod.claims[:1]]
+            lines.append(self._claim_lines(run, L, claims) if claims else "")
             if "ask_price" in I:
                 lines.append(f"A pilot is {fmt(prod.price.pilot_cents, prod.price.currency)} {'' if prod.price.unit == 'per pilot' else prod.price.unit}".strip() + ".")
         if "referral" in I:
@@ -790,8 +803,8 @@ class Workflows(ApprovalFlow):
             return self._send(job, agent, "send_update", who, f"Your {prod.name} request", [line], f"held:{ref}:{tag}", "tell them where their request stands")
         st, small = self.size_exception(job, agent, L, who, "pilot", prod.price.pilot_cents)
         if st == "pending":
-            r = hold(self.pending_line(L, "pilot"), "size")
-            return Outcome("retry", r.code) if r.status == "retry" else Outcome("waiting", f"wants a pilot, but {small}; the owner is asked for a written exception")
+            r = None if p.get("told") else hold(self.pending_line(L, "pilot"), "size")
+            return Outcome("retry", r.code) if r is not None and r.status == "retry" else Outcome("waiting", f"wants a pilot, but {small}; the owner is asked for a written exception")
         if small:
             r = hold("I haven't placed the order: your company is under the owner's minimum size for a pilot. The owner has your request.", "small") if st == "never" else None        # a refused exception was already explained
             if r is not None and r.status == "retry":
@@ -894,7 +907,7 @@ class Workflows(ApprovalFlow):
         if ap["status"] != "approved":
             return Outcome("superseded", f"approval {ap['status']}: {ap['note']}")
         q = op.ex.act(job, agent, "create_quote", lead=lid, args={"product_id": prod.id, "price_cents": price, "discount_pct": disc, "approval_id": d["world_id"] if d else ""},
-                      intent=f"quote:{lid}:{prod.id}:{price}", reason="record the price before the order")
+                      intent=f"quote:{lid}:{prod.id}:{price}:v{prod.version}", reason="record the price before the order")
         if q.status == "retry":
             return Outcome("retry", f"quote: {q.code}")
         if q.code == "price_below_policy" and "stale_price_wait" not in op.disabled:
@@ -902,14 +915,16 @@ class Workflows(ApprovalFlow):
             self._notify(job, agent, f"price:{price}", f"The CRM refuses {fmt(price)} for {prod.name}. Order {oid} waits for the price in force.")
             s.step_put(job["job_id"], "stale_price", now, 0)
             return Outcome("waiting", f"{STALE}: {fmt(price)} is no longer accepted", [q.intent])
-        r = op.ex.act(job, agent, "submit_order", lead=lid, args={**args, "approval_key": key, "discount_approval": d["world_id"] if d else "", "approval_id": ap["world_id"] or (d["world_id"] if d else "")},
+        r = op.ex.act(job, agent, "submit_order", lead=lid, args={**args, "approval_key": key, "discount_approval": d["world_id"] if d else "", "approval_id": ap["world_id"] or (d["world_id"] if d else "") or self.size_yes(run, lid)},
                       intent=f"order:{oid}", reason="approved pilot", evidence=[key])
         if r.status == "retry":
             return Outcome("retry", f"order: {r.code}")
         if not r.ok:
             return self._handoff(job, agent, f"pilot order {oid} was not placed: {r.code}")
         self._remember(agent, run, "work", lid, f"order:{oid}", str(r.data.get("status") or "accepted"), r.intent, now)
-        self._stage(job, agent, "pilot_ordered", f"Pilot {oid} ordered for {week} at {fmt(price)}")
+        crm = self._read(run, "crm_list_leads").get("leads") or []       # taking an order can move the lead by itself: look before writing the same thing
+        if "semantic_state" in op.disabled or not any(x.get("lead_id") == lid and x.get("stage") == "pilot_ordered" for x in crm):
+            self._stage(job, agent, "pilot_ordered", f"Pilot {oid} ordered for {week} at {fmt(price)}")
         s.x("UPDATE leads SET stage='pilot_ordered' WHERE run_id=? AND lead_id=?", run, lid)
         u = self._send(job, agent, "send_update", who, f"Your {prod.name} pilot is ordered", [f"Your pilot is ordered: {prod.name}, starting {week}, at {fmt(price, prod.price.currency)}. The order reference is {oid}.",
                        "I'll write when it goes live."], f"ordered:{oid}", "keep the customer informed",
