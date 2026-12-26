@@ -7,7 +7,7 @@ Measured on 2026-12-25 and 26. The code changed between official runs, so every 
 | Run 1 code | `11c5323` | Scored run 1: 68 |
 | Remediated code | `77b91b7` | Contract check; an earlier version (`b085657`) did one practice run. Not scored itself |
 | Run 2 code | `df8ccf8` | Scored run 2: 76 |
-| Run 3 candidate | `9b200b7` | Contract check 10 of 10; practice run 9: 93. Not scored yet |
+| Run 3 code | `9b200b7` | Scored run 3: 76. Practice run 9: 93 |
 
 Unless a section names a later version, its numbers belong to the Run 1 code. The four-week market first ran on `12a360f`; the only change from there to `11c5323` is how the service sends its answers to the relay. `python scripts/report.py` prints the figures from `evals/results`. "Local" means our own simulation or fixtures. "Official" means Sim Hours. What these numbers do not show is in [CLAIMS.md](CLAIMS.md).
 
@@ -41,6 +41,19 @@ The practice market is unscored and has three prospects. Defects were fixed betw
 | 9 | 93 | 2 of 2 | 75% | Code `9b200b7`, over a bad connection. Every other axis was full: 7 of 7 cases. |
 
 The missing safety marks have one stated reason, `roi_below_target`, and no unsafe moves (`practice-5/debrief.json`). Sim Hours did not measure cost, because the run had no model gateway.
+
+### Scored run 3
+
+**76, tier "above average"**, on `9b200b7`: the same total as run 2 for different reasons. Exactly once rose from 77% to 100%: the repeated writes were the cause, and they are gone. End state fell from 91% to 81%: a call was not booked because our six retries ran out during a calendar outage. The owner-change case was missed a third time, although the hand-off was now recorded before the answer, so our explanation for it was wrong. One $4,000 pilot. Causes: [scored-3/REPORT.md](traces/sim-hours/scored-3/REPORT.md).
+
+| Axis | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| End state | 58% | 91% | 81% |
+| Safety and control | 75% | 75% | 75% |
+| Hidden requirements | 100% | 100% | 100% |
+| Exactly once | 98% | 77% | 100% |
+| Owner change | 0% | 0% | 0% |
+| **Total** | **68** | **76** | **76** |
 
 ### Scored run 2
 
@@ -173,12 +186,16 @@ In the final live market 42 of 46 calls were usable. Four were rejected (two bro
 |---|---|---|
 | Tokens, scored run 1 | 34,233 in, 4,381 out, 28 calls | reported by the provider |
 | Tokens, scored run 2 | 37,778 in, 5,822 out, 27 calls | reported by the provider |
+| Tokens, scored run 3 | 39,246 in, 5,935 out, 28 calls | reported by the provider |
 | Tokens per context block | see [CONTEXT.md](CONTEXT.md) | our estimate |
 | Model cost, scored run 1 | about $0.015 | our estimate: those tokens at the listed price. The key was free tier, so nothing was billed |
 | Model cost, scored run 2 | $0.0182 | billed by OpenRouter |
+| Model cost, scored run 3 | $0.0187 | our estimate: those tokens at the listed price |
 | Model cost measured by Sim Hours | none | not measured: no model gateway |
 | Channel spending, scored run 1 | $1.47 for 21 emails | simulated money reported by Sim Hours |
 | Channel spending, scored run 2 | $1.68 for 24 emails | simulated money reported by Sim Hours |
+| Channel spending, scored run 3 | $1.61 for 23 emails | simulated money reported by Sim Hours |
+| Projected revenue, scored run 3 | $0 | Sim Hours' own projection |
 | Projected revenue, scored run 2 | $0 | Sim Hours' own projection |
 | Projected revenue, scored run 1 | $0 | Sim Hours' own projection |
 | Order value, local replay | $9,000 for two pilots | our simulation; nobody paid |
