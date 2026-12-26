@@ -39,6 +39,6 @@ Typed limits read by code:
 |---|---|
 | conversation | request_exception: act, send_reply: act, record_opt_out: act, record_inbound: act, set_stage: act, book_call: tell, request_discount: act, create_quote: act, notify_owner: act, ask_prospect: act |
 | lead | request_exception: act, notify_owner: act, set_stage: act, apply_policy: act |
-| outreach | send_intro: tell, send_followup: tell, ask_prospect: act, set_stage: act, notify_owner: act |
+| outreach | send_intro: tell, send_followup: tell, ask_prospect: act, set_stage: act, notify_owner: act, request_exception: act, publish_post: wait |
 | pilot | request_exception: act, request_discount: act, request_approval: act, create_quote: act, submit_order: wait, send_update: act, set_stage: act, notify_owner: act, ask_prospect: act |
 | research | ask_owner: act |

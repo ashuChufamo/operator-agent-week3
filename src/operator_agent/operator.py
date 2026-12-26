@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import re
 import threading
 import time
@@ -15,6 +16,7 @@ from . import VERSION
 from .context import ContextBuilder
 from .executor import CLOSED, Executor
 from .gateway import Gateway
+from .interpret import limits_contact
 from .registry import AgentEntry, Constraint, OwnerEntry, ProductEntry, Registry
 from .store import Store, digest, j
 from .truth import norm
@@ -24,8 +26,10 @@ from .world import McpWorld, WorldAmbiguous, WorldUnavailable
 TERMINAL = {"replied", "handed_to_owner", "no_reply_needed", "declined", "opted_out", "booked", "pilot_ordered", "done", "superseded"}
 # A question takes the live world about 20 s and blocks other calls, so people who wrote to us and first messages go ahead of it.
 PRIORITY = {"stop": 0, "owner_change": 1, "discover": 2, "approval": 3, "owner_message": 3, "reply": 4, "call": 5, "pilot": 5, "order_update": 6, "heartbeat": 7, "first_contact": 8, "follow_up": 9,
-            "owner_question": 10, "question": 11}
-MAX_ATTEMPTS = 6
+            "owner_question": 10, "question": 11, "publish": 12}
+MAX_ATTEMPTS = 6                # for our own defects, and the least number of tries before anything is given up
+RECOVERY_S = 1200.0             # a service that is down gets this long, measured in time: six quick tries once all fell inside one outage
+RETRY_CAP_S = 20.0              # the longest pause between tries, so work resumes soon after a service is back
 
 
 def shift(v: str, days: float) -> str:
@@ -38,14 +42,15 @@ WORLD_HOSTS = set(os.getenv("OPERATOR_WORLD_HOSTS", "simhours.10academy.org,loca
 
 class Operator:
     def __init__(self, var: Path, gateway_routes: dict[str, Any] | None = None, registry: Registry | None = None, world_factory: Any = None,
-                 disabled: set[str] | None = None, retry_base: float = 5.0) -> None:
+                 disabled: set[str] | None = None, retry_base: float = 5.0, recovery_s: float | None = None, clock: Any = time.time) -> None:
         self.var = Path(var)
         self.s = Store(self.var / "operator.db")
         self.reg = registry or Registry()
         self.disabled = frozenset(disabled or ())            # fault fixtures only; refused for remote worlds in world()
         self.gw = Gateway(self.s, gateway_routes or {}, validate_finish="finish_validation" not in self.disabled)
         self.ex, self.ctx, self.wf = Executor(self.s, self), ContextBuilder(self), Workflows(self)
-        self.world_factory, self.retry_base = world_factory, retry_base
+        self.world_factory, self.retry_base, self.clock = world_factory, retry_base, clock
+        self.recovery_s = recovery_s if recovery_s is not None else RECOVERY_S if retry_base else 0.0       # fixtures without pauses count tries only
         self._worlds: dict[str, Any] = {}
         self._cv = threading.Condition()
         self._event_locks: dict[str, threading.Lock] = {}
@@ -114,7 +119,7 @@ class Operator:
         have = {(c.type, str(c.value), norm(c.quote)) for c in o.constraints}
         new = [c for c in cons if (c.type, str(c.value), norm(c.quote)) not in have]
         if new:
-            single = {"min_company_size", "discount_max_pct", "earliest_start_week", "max_pilots_per_week", "pilot_needs_approval", "allowed_weeks"}
+            single = {"min_company_size", "discount_max_pct", "earliest_start_week", "max_pilots_per_week", "pilot_needs_approval", "allowed_weeks", "size_reply_ok"}
             repl = {c.type for c in new} & single
             self.put_entry(run, "owner", o.model_copy(update={"constraints": [c for c in o.constraints if c.type not in repl] + new}), source)
 
@@ -133,6 +138,26 @@ class Operator:
                 return None                                        # the owner allowed this one, in writing, against this very rule
             return f"company size {L['size']} is under the owner's minimum of {c.value} ({c.quote})"
         return None
+
+    def contact_hold(self, run: str, lead: str | None) -> str | None:
+        """The owner's size rule, when it forbids writing to this company and no written approval against this very rule exists."""
+        c, why = self.constraint(run, "min_company_size"), self.size_problem(run, lead, "contact")
+        if not why or not limits_contact(c.quote):
+            return None
+        from .approvals import rule_mark
+        ok = self.s.one("SELECT 1 FROM approvals WHERE run_id=? AND lead_id=? AND action='exception' AND status='approved' AND json_extract(payload,'$.what') LIKE 'size-%' AND json_extract(payload,'$.mark')=?", run, lead, rule_mark(c))
+        return None if ok else why
+
+    def may_answer(self, run: str, lead: str | None) -> bool:
+        """The owner said replies are fine under this rule, or we already owe this company service on an order or a booked call."""
+        from .approvals import rule_mark
+        r = self.constraint(run, "size_reply_ok")
+        return bool(r and r.value == rule_mark(self.constraint(run, "min_company_size"))) or bool(
+            self.s.one("SELECT 1 FROM actions WHERE run_id=? AND lead_id=? AND kind IN ('submit_order','book_call') AND status='done'", run, lead))
+
+    def held(self, run: str, lead: str | None) -> str | None:
+        why = None if "size_contact" in self.disabled else self.contact_hold(run, lead)
+        return why if why and not self.may_answer(run, lead) else None
 
     def week_problem(self, run: str, week: str) -> str | None:
         m = re.search(r"\d+", week or "")
@@ -204,7 +229,7 @@ class Operator:
                 "SELECT q.* FROM jobs q JOIN runs r ON r.run_id=q.run_id WHERE q.status='queued' AND r.state NOT IN ('stopped','closed') "
                 "AND q.retry_at<=? AND (? IS NULL OR q.run_id=?) AND (q.not_before IS NULL OR q.not_before<=r.virtual_now) " + lock +
                 "ORDER BY q.priority, (SELECT max(last_served) FROM jobs m WHERE m.run_id=q.run_id AND m.lead_id=q.lead_id), q.job_id LIMIT 1",
-                time.time(), run, run)
+                self.clock(), run, run)
             if not r:
                 return None
             self.s.x("UPDATE jobs SET status='running',lease_pid=?,lease_until=?,attempts=attempts+1,last_served=? WHERE job_id=?",
@@ -230,7 +255,7 @@ class Operator:
         except (WorldUnavailable, WorldAmbiguous) as e:
             out = Outcome("retry", f"world call did not complete: {e}")
         except Exception as e:                                  # a defect in one work unit never takes the others down
-            out = Outcome("retry", f"{type(e).__name__}: {str(e)[:200]}")
+            out = Outcome("retry", f"{type(e).__name__}: {str(e)[:200]}", defect=True)
         self.finish(job, agent, out)
         return True
 
@@ -238,21 +263,35 @@ class Operator:
         """A job is terminal only with a recorded business outcome; everything else keeps a continuation."""
         s, jid = self.s, job["job_id"]
         if out.kind in TERMINAL and not out.reason:
-            out = Outcome("retry", "handler returned no reason")
+            out = Outcome("retry", "handler returned no reason", defect=True)
         with s.tx():
+            since = None
+            if out.kind == "retry":                                  # durable, so a restart in the middle of an outage does not start the wait again
+                since = s.step_get(jid, "failing_since")
+                if since is None:
+                    since = self.clock()
+                    s.step_put(jid, "failing_since", since, 0)
+            else:
+                s.x("DELETE FROM checkpoints WHERE job_id=? AND step='failing_since'", jid)
             if s.one("SELECT state s FROM runs WHERE run_id=?", job["run_id"])["s"] == "stopped":
                 s.x("UPDATE jobs SET status='cancelled',outcome='stopped',reason='owner stop' WHERE job_id=?", jid)
             elif out.kind in TERMINAL:
                 s.x("UPDATE jobs SET status='done',outcome=?,reason=?,evidence=?,lease_pid=NULL WHERE job_id=?", out.kind, out.reason, j(out.evidence), jid)
             elif out.kind == "waiting":
                 s.x("UPDATE jobs SET status='waiting',outcome='waiting',reason=?,evidence=?,lease_pid=NULL WHERE job_id=?", out.reason, j(out.evidence), jid)
-            elif job["attempts"] >= MAX_ATTEMPTS and job["kind"] not in ("owner_change", "discover"):
+            elif job["attempts"] >= MAX_ATTEMPTS and job["kind"] not in ("owner_change", "discover") and (out.defect or "outage_budget" in self.disabled or self.clock() - since >= self.recovery_s):
                 s.x("UPDATE jobs SET status='parked',outcome='parked',reason=?,lease_pid=NULL WHERE job_id=?", out.reason, jid)
             else:
                 s.x("UPDATE jobs SET status='queued',outcome='retry',reason=?,retry_at=?,lease_pid=NULL WHERE job_id=?", out.reason,
-                    time.time() + min(self.retry_base * 2 ** (job["attempts"] - 1), 120), jid)
+                    self.clock() + self.pause(job["attempts"]), jid)
         self.trace(job, agent.id, "outcome", reason=out.reason, outcome={"kind": out.kind, "evidence": out.evidence, "attempt": job["attempts"]})
         self.poke()
+
+    def pause(self, attempt: int) -> float:
+        """Doubles up to a cap, with jitter so that jobs waiting for the same service do not all come back at once."""
+        if "outage_budget" in self.disabled:
+            return min(self.retry_base * 2 ** (attempt - 1), 120)
+        return min(self.retry_base * 2 ** min(attempt - 1, 10), RETRY_CAP_S) * random.uniform(0.75, 1.0)
 
     def poke(self) -> None:
         with self._cv:
@@ -305,7 +344,15 @@ class Operator:
                 "repo_url": "https://github.com/ashuChufamo/operator-agent-week3", "products": sorted(self.reg.products),
                 "models": sorted({r.model for rs in self.gw.routes.values() for r in rs}), "capabilities": sorted(self.reg.agents)}
 
-    def start_session(self, a: dict[str, Any]) -> dict[str, Any]:
+    def start_session(self, a: dict[str, Any], hold_s: float = 0.0) -> dict[str, Any]:
+        """Recorded first, then answered once the owner's pages and gating rules are read, or when `hold_s` is over: the first events should meet an operator that knows the rules."""
+        resp, end = self._open_session(a), time.time() + hold_s
+        while resp.get("accepted") and time.time() < end and self.s.one(
+                "SELECT 1 FROM jobs j JOIN runs r USING(run_id) WHERE j.run_id=? AND r.state NOT IN ('stopped','closed') AND j.status IN ('queued','running') AND (j.kind='discover' OR j.kind='owner_question' AND j.priority=3)", str(a["run_id"])):
+            time.sleep(0.2)
+        return resp
+
+    def _open_session(self, a: dict[str, Any]) -> dict[str, Any]:
         run = str(a["run_id"])
         with self._mu:
             old = self.s.one("SELECT response FROM runs WHERE run_id=?", run)

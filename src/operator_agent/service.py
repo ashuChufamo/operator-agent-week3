@@ -162,6 +162,8 @@ class Relay:
             check(tool, a)
             if tool == "deliver":
                 return {"output": self.op.deliver({**a, "run_id": it.get("run_id")} if it.get("run_id") else a, budget_s=max(1.0, min(left - 12, 95)))}
+            if tool == "start_session":
+                return {"output": self.op.start_session(a, hold_s=max(0.0, min(left - 14, 45)))}
             return {"output": self.op.call_tool(tool, {**a, "run_id": it["run_id"]} if tool == "stop" and it.get("run_id") else a)}
         except Exception as e:
             log("handler error", tool, type(e).__name__, str(e)[:200])

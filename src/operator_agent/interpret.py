@@ -280,6 +280,20 @@ def read_owner(text: str, source: str) -> list[Constraint]:
 EXCEPTION = re.compile(r"\b(unless|except|without|only with|other than)\b.{0,80}\b(approv\w+|permission|sign-?off|written|authori[sz]\w+|agree\w*)|\b(requires?|needs?|subject to|only after|only by)\b.{0,60}\b(approv\w+|permission|sign-?off|authori[sz]\w+)|\bexceptions?\b.{0,60}\b(approv\w+|me|owner|ask|written)\b", re.I | re.S)
 
 
+CONTACT = re.compile(r"\b(outreach|contact\w*|messag\w+|e-?mail\w*|approach\w*|solicit\w*|prospecting|writ(e|ing) to)\b", re.I)
+
+
+def limits_contact(rule: str) -> bool:
+    """Does a size rule stop us writing to the company, or only taking its order?"""
+    return bool(CONTACT.search(rule))
+
+
+def allows_replies(answer: str) -> bool:
+    """Only a plain yes about answering people who write in. A condition or a pointer elsewhere leaves the rule as it was."""
+    return bool(re.search(r"\b(yes|you (can|may)|(fine|ok(ay)?|free|allowed) to|go ahead)\b", answer, re.I) and re.search(r"\b(repl(y|ies|ying)|answer\w*|respond\w*|write back)\b", answer, re.I)
+                and not re.search(r"\b(no|not|never|don'?t|cannot|can'?t|unless|until|only|without|approv\w+|first|check)\b", answer, re.I))
+
+
 def exception_allowed(rule: str) -> bool:
     """Only a rule that itself names a way to approve exceptions may be put to the owner. Every other rule is absolute here."""
     return bool(EXCEPTION.search(rule)) and not re.search(r"\bno exceptions?\b", rule, re.I)

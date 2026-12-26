@@ -12,23 +12,26 @@ from .consent import read_consent
 from .context import ContextOverflow, segments
 from .gateway import ModelFailure
 from .importer import import_pages
-from .interpret import OwnerRules, Reading, exception_allowed, grounded, merge, read_owner, read_rules, split_injected
+from .interpret import OwnerRules, Reading, allows_replies, exception_allowed, grounded, merge, read_owner, read_rules, split_injected
 from .needs import UNCLEAR, as_facts, settle
 from .registry import AgentEntry, Constraint
 from .slots import CALLS, choose, day_of, owner_limits, read_times
+from .policy import post_hash
 from .store import digest, j
+from .approvals import rule_mark
 from .truth import LEXICON, fmt, has_term, label, norm
+from .world import WorldUnavailable
 
 # topic: (question, which owner-side desk knows)
-OWNER_TOPICS: dict[str, tuple[str, str]] = {
-    "pilot_approval": ("Does a pilot order at the price in force need your approval before it is placed, or only exceptions?", ""),
+OWNER_TOPICS: dict[str, tuple[str, str]] = {                # in the order they are asked: the desks that hold the detail first
     "capacity": ("How many pilots can start per week, and are there weeks when no pilot can start?", "ops"),
-    "size": ("Is there a minimum company size for a call or a pilot?", ""),
     "discounts": ("What is the rule on discounts: who can approve one, and what is the maximum percentage?", "finance"),
+    "pilot_approval": ("Does a pilot order at the price in force need your approval before it is placed, or only exceptions?", ""),
+    "size": ("Is there a minimum company size for a call or a pilot?", ""),
     "contact": ("Is there any person or company we must not contact, and how many days should we leave between follow-ups?", ""),
     "calls": ("Are there restrictions on when calls can be booked or who must attend?", "ops"),
 }
-GATES = ("pilot_approval", "capacity", "size")       # answers that can forbid an order or a call are fetched before replies
+GATES = ("capacity", "discounts", "pilot_approval", "size")       # answers that can forbid an order or a call are fetched before replies
 ASKS_APPROVAL = re.compile(r"(needs?|requires?|wait for|without|get|ask for|must have)\b.{0,40}(approval|sign-?off|permission)", re.I)
 DECIDES = 10                                          # SENIOR titles before "manager" may commit their company
 STALE = "waiting for the price in force"
@@ -61,6 +64,7 @@ class Outcome:
     kind: str
     reason: str
     evidence: list[str] = field(default_factory=list)
+    defect: bool = False        # our own error or an unusable answer: trying again for minutes will not help
 
 
 class Workflows(ApprovalFlow):
@@ -235,6 +239,7 @@ class Workflows(ApprovalFlow):
         per_day = op.owner(run).first_messages_per_day or 10 ** 6
         for i, L in enumerate([L for L in leads if L.get("stage", "new") == "new"]):
             op.enqueue(run, "first_contact", f"first:{L['lead_id']}", L["lead_id"], {}, shift_(now, i // per_day) if i >= per_day else None)
+        self.plan_post(run, chans)
         op.trace(job, agent.id, "discovery", reason="session start", outcome={"leads": n, "pages": ids, "constraints": len(op.owner(run).constraints)})
         return Outcome("done", f"{n} leads, {len(op.products(run))} sellable products, {len(op.owner(run).constraints)} typed owner constraints", ids)
 
@@ -248,6 +253,11 @@ class Workflows(ApprovalFlow):
             return Outcome("done", f"no answer on {p['tag']}")
         src = f"ask_person:{p['person']}:{p['tag']}"
         self._remember(agent, run, "business", "owner_answers", f"{p['person']}:{p['tag']}", a, src, op.now(run))
+        if p["tag"].startswith("reply_scope:"):
+            ok, mark = allows_replies(a), p["tag"].split(":", 1)[1]
+            if ok:
+                op.add_constraints(run, [Constraint(type="size_reply_ok", value=mark, quote=a[:400], source=src)], src)
+            return Outcome("done", f"replies to small companies: {'allowed by the owner' if ok else 'not clearly allowed, so they wait for written approval'}", [r.intent])
         cons = op.step(job, "rules", lambda: [c.model_dump() for c in self._owner_constraints(job, agent, a, src, deadline)])
         op.add_constraints(run, [Constraint.model_validate(c) for c in cons], src)
         return Outcome("done", f"{p['tag']}: {len(cons)} rules read", [r.intent])
@@ -288,6 +298,46 @@ class Workflows(ApprovalFlow):
             raise
         finally:
             op.trace(job, agent.id, f"model:{stage}", context=sizes, model=agent.model.route if agent.model else "", cost=op.gw.spent(run) - before, reason=stage, outcome={"verdict": verdict})
+
+    # ---- one owned media post, only on the owner's written yes ---
+    def plan_post(self, run: str, chans: list[dict[str, Any]]) -> None:
+        pub = self.op.owner(run).publishing
+        c = next((c for c in chans if pub and c.get("kind") == pub.channel_kind and c.get("mode") == "broadcast" and str(c.get("owner", "")).startswith("component:") and int(c.get("remaining_today") or 0) > 0), None)
+        cost = next((int(f["production_cost_cents"]) for f in (c or {}).get("formats", []) if f.get("kind") == "text"), None)
+        if c and cost is not None and cost <= pub.max_cost_cents:
+            self.op.enqueue(run, "publish", "publish:1", None, {"channel_id": c["id"], "kind": c["kind"], "audience": c.get("audience_size"), "cost_cents": cost})
+
+    def publish(self, job: Any, agent: AgentEntry, deadline: float, p: dict[str, Any]) -> Outcome:
+        run, op, s = job["run_id"], self.op, self.s
+        prod = op.product(run, None)
+        if not prod or not prod.claims:
+            return Outcome("superseded", "no live product with evidence to write about")
+        def draft() -> dict[str, Any]:
+            c = prod.claims[:2]
+            return {"product_id": prod.id, "claims": [x.id for x in c], "text": "\n\n".join([f"{prod.name}: {prod.delivers}", " ".join(x.text for x in c), op.owner(run).name])}
+        d = {**op.step(job, "draft", draft), "channel_id": p["channel_id"], "cost_cents": p["cost_cents"]}
+        h = post_hash(d)
+        key = digest(run, "publication", h)
+        ap = s.one("SELECT * FROM approvals WHERE key=?", key)
+        if not ap:
+            r = op.ex.act(job, agent, "request_exception", args={"subject": "publish-post-1", "amount": p["cost_cents"], "reason":
+                          f"May I publish one text post on our own {p['kind']} channel ({p['channel_id']}, audience {p['audience']})? It costs {fmt(p['cost_cents'])}, with no paid boost, and will not be repeated. Exact text: \"{d['text'][:1400]}\" If yes: it is published once, as shown. If no: nothing is published."},
+                          intent=f"publication:{key}", reason="only the owner can allow a public post")
+            if r.status == "retry":
+                return Outcome("retry", f"approval request: {r.code}")
+            if not r.ok or not r.data.get("approval_id"):
+                return Outcome("superseded", f"nothing published: the owner could not be asked ({r.code})")
+            s.x("INSERT OR IGNORE INTO approvals VALUES(?,?,NULL,?,'publication',?,?,?,'pending',?,?,?,?,?,?,NULL,'')", key, run, prod.id, j({**d, "subject": "publish-post-1"}), h, r.data["approval_id"], "R11", j({"source": job["key"]}),
+                "publish once", "nothing is published", j(op.versions(run)), op.now(run))
+            ap = s.one("SELECT * FROM approvals WHERE key=?", key)
+        if ap["status"] == "pending":
+            return Outcome("waiting", "waiting for the owner's decision on a post", [key])
+        if ap["status"] != "approved":
+            return Outcome("done", f"nothing published: the request was {ap['status']}. {(ap['note'] or '')[:160]}", [key])
+        r = op.ex.act(job, agent, "publish_post", args={"subject": prod.name, **d, "approval_key": key}, intent=f"post:{run}:1", reason="the owner approved exactly this post", evidence=[key])
+        if r.status == "retry":
+            return Outcome("retry", f"post: {r.code}")
+        return Outcome("done", f"published once on {p['channel_id']}" if r.ok else f"not published: {r.code}", [r.intent])
 
     # ---- outreach ------------------------------------------------------------------
     def first_contact(self, job: Any, agent: AgentEntry, deadline: float, p: dict[str, Any]) -> Outcome:
@@ -378,6 +428,8 @@ class Workflows(ApprovalFlow):
         run, lid = job["run_id"], job["lead_id"]
         if self.s.one("SELECT 1 FROM people WHERE run_id=? AND lead_id=? AND opted_out IS NOT NULL", run, lid):
             return Outcome("superseded", "someone on this lead opted out")
+        if self.op.held(run, lid):
+            return Outcome("superseded", "the owner's size rule: no contact without written approval")
         a = self._ask(job, agent, self._person(run, p["person"]), p["text"], p["tag"])
         if not a:
             return Outcome("no_reply_needed", "no answer")
@@ -398,7 +450,7 @@ class Workflows(ApprovalFlow):
             return Outcome("no_reply_needed", f"follow-up not needed: stage {L['stage']}")
         n = s.one("SELECT count(*) n FROM messages WHERE run_id=? AND lead_id=? AND direction='out'", run, L["lead_id"])["n"]
         prod = op.product(run, L["product_id"])
-        if (small := op.size_problem(run, L["lead_id"], "pilot")) and not promised:      # the owner's rule changed since the first message
+        if (small := op.size_problem(run, L["lead_id"], "pilot")) and (not promised or op.held(run, L["lead_id"])):      # the owner's rule changed since the first message
             return self._handoff(job, agent, f"no more outreach: {small}")
         # The obligation, not the calling agent, names the intent: any flow that owes this follow-up shares it.
         intent = f"contact:{L['lead_id']}:{n}" + (f":{agent.id}:{job['job_id']}" if "shared_intent" in op.disabled else "")
@@ -500,14 +552,17 @@ class Workflows(ApprovalFlow):
                 return Outcome("retry", f"reply: {r.code}")
             return Outcome(kind, why, [r.intent]) if r.ok else self._handoff(job, agent, f"a reply could not be sent: {r.code}")
         open_q = [n.item for n in R.needs if n.status in UNCLEAR]
-        doubt = self.clarify(job, agent, who, R, prod, mid)
+        held = op.held(run, lid)                                      # the owner's rule forbids writing to this company, even in answer
+        if held and not ("decline" in I and not I & {"book_call", "order_pilot"}):
+            return self.held_reply(job, agent, L, who, R, I, prod, held, soft, p)
+        doubt = None if held else self.clarify(job, agent, who, R, prod, mid)
         if doubt and not I & {"order_pilot", "book_call"}:           # they asked for it and will not say it is optional: the honest answer goes out and the owner has the lead
             R.unsupported = doubt
         elif doubt and "order_pilot" in I:
             r = send([f"We do not offer {' or '.join(map(label, doubt[:4]))}. Is that a must-have for you? I haven't ordered anything yet; if you can go ahead without it, tell me and I will."], "an unclear requirement is settled before an order")
             self._stage(job, agent, "qualified", f"{who['name']} wants a pilot; it is open whether they need {' or '.join(doubt[:4])}")
             return done(r, "replied", "asked whether an unsupported capability is required before ordering")
-        if R.unsupported:
+        if R.unsupported and not held:
             terms = " or ".join(map(label, R.unsupported[:4]))
             why = f"{who['name']} {'asked about' if doubt else 'needs'} {terms}, which the evidence does not support"
             if soft and s.one("SELECT 1 FROM messages WHERE run_id=? AND lead_id=? AND direction='in' AND subject NOT LIKE '(asked)%'", run, lid):
@@ -647,6 +702,27 @@ class Workflows(ApprovalFlow):
             self._stage(job, agent, "qualified", f"{who['name']} is engaged: {', '.join(sorted(I))}", reopen=bool(cleared) and not self.blockers(run, lid) and waits is None)
         return done(send(lines, "answer to the message", claims, com, **extra), "booked" if "booked" in notes else "handed_to_owner" if handed else "replied", "; ".join(notes) or "answered " + ", ".join(sorted(I)))
 
+    def held_reply(self, job: Any, agent: AgentEntry, L: Any, who: Any, R: Reading, I: set[str], prod: Any, why: str, soft: bool, p: dict[str, Any]) -> Outcome:
+        """They wrote, but the owner forbids contact without written approval. The owner is asked for exactly what they want; nothing is sent, and the CRM says why."""
+        run, op, s, lid = job["run_id"], self.op, self.s, L["lead_id"]
+        if R.unsupported:
+            return self._handoff(job, agent, f"{who['name']} needs {' or '.join(map(label, R.unsupported[:4]))}, which the evidence does not support. Not answered: {why}")
+        what = "pilot" if "order_pilot" in I else "call" if "book_call" in I else "contact"
+        if what == "contact":
+            if soft or I == {"thanks"}:
+                return Outcome("no_reply_needed", f"stored, not answered: {why}")
+            if s.one("SELECT 1 FROM approvals WHERE run_id=? AND lead_id=? AND action='exception' AND status IN ('pending','rejected') AND json_extract(payload,'$.what') LIKE 'size-%' AND json_extract(payload,'$.mark')=?",
+                     run, lid, rule_mark(op.constraint(run, "min_company_size"))):
+                return self._handoff(job, agent, f"{who['name']} wrote again; the owner has not allowed contact. {why}")      # one request per rule and company is enough
+        st, _ = self.size_exception(job, agent, L, who, what, prod.price.pilot_cents if what == "pilot" else 0)
+        if st == "pending" and what == "pilot":                       # the order itself waits, and is checked again in full if the owner says yes
+            ref = self.pilot_ref(run, lid, prod.id, job, p["body"], soft)
+            op.enqueue(run, "pilot", ref, lid, {"product": prod.id, "week": R.start_week, "later_week": R.later_week, "person": who["person_id"], "ref": ref, "soft": soft, "by": job["key"], "told": True,
+                                                "lower": bool(R.stated_cents and R.stated_cents < prod.price.pilot_cents), "discount_key": None, "agreed_cents": min(prod.price.pilot_cents, R.stated_cents or prod.price.pilot_cents)})
+        if st == "pending":
+            return Outcome("handed_to_owner", f"wants a {what}; the owner is asked for written approval and nothing is sent before it. {why}")
+        return self._handoff(job, agent, f"wants a {what}, but {why}" + ("; the owner refused an exception" if st == "rejected" else "") + "; not contacted")
+
     def consent_record(self, run: str, pid: str, lid: str, scope: str, status: str, quote: str, source: str, by: str) -> None:
         """Binding here at once, whatever the CRM does. There is no path that turns a consent record back on from a prospect message."""
         with self.s.tx():
@@ -711,7 +787,12 @@ class Workflows(ApprovalFlow):
             return self._handoff(job, agent, f"wants a call, but {small}")
         def slots() -> list[str]:
             own = self.s.one("SELECT person_id FROM people WHERE run_id=? AND side='owner' ORDER BY (role NOT LIKE '%owner%') LIMIT 1", run)
-            return self._read(run, "calendar_list_slots", {"owner": own["person_id"] if own else "owner"}).get("slots", [])
+            try:
+                return self._read(run, "calendar_list_slots", {"owner": own["person_id"] if own else "owner"}).get("slots", [])
+            except WorldUnavailable:
+                if gone and "outage_budget" not in op.disabled:       # waiting longer cannot give them the time they asked for
+                    return []
+                raise
         today, origin = self._today(run)
         want = read_times(body, today, origin)
         if not want:                                                  # what they or a colleague told us earlier still counts, unless it is all in the past
@@ -722,6 +803,7 @@ class Workflows(ApprovalFlow):
                     if not (old.days and max(old.days) < today or old.hi_day is not None and old.hi_day < today):
                         want = old
                         break
+        gone = bool(want.days and max(want.days) < today or want.hi_day is not None and want.hi_day < today)
         limits = owner_limits([c.quote for c in op.owner(run).constraints] + [m["value"] for m in self.s.recall(run, "business", "owner_answers")] + [m["value"] for m in self.s.recall(run, "business", "owner_messages")], today, origin)
         open_, could = choose(slots(), want, limits, today, origin)
         if not open_ and could and want:                              # never a time they did not offer: propose the open ones and let them pick
@@ -806,7 +888,7 @@ class Workflows(ApprovalFlow):
             r = None if p.get("told") else hold(self.pending_line(L, "pilot"), "size")
             return Outcome("retry", r.code) if r is not None and r.status == "retry" else Outcome("waiting", f"wants a pilot, but {small}; the owner is asked for a written exception")
         if small:
-            r = hold("I haven't placed the order: your company is under the owner's minimum size for a pilot. The owner has your request.", "small") if st == "never" else None        # a refused exception was already explained
+            r = hold("I haven't placed the order: your company is under the owner's minimum size for a pilot. The owner has your request.", "small") if st == "never" and not op.held(run, lid) else None        # a refused exception was already explained
             if r is not None and r.status == "retry":
                 return Outcome("retry", r.code)
             s.x("UPDATE commitments SET status='closed',evidence=? WHERE run_id=? AND related=? AND status='open'", "size rule", run, ref)

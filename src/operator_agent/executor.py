@@ -7,7 +7,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from .policy import ACTIONS, Facts, Decision, days_between, decide
+from .policy import ACTIONS, Facts, Decision, days_between, decide, post_hash
 from .registry import AgentEntry, ProductEntry
 from .store import Store, digest, j
 from .truth import check_text
@@ -75,6 +75,9 @@ class Executor:
                 v = str(c.value or "").lower()
                 if c.type == "no_contact" and v and p and (v in p["name"].lower() or (L and v in L["company"].lower())):
                     f.do_not_contact = f"owner says no contact: {c.quote}"
+            if "size_contact" not in op.disabled:
+                f.contact_hold = op.contact_hold(run, lead)
+                f.may_answer = bool(f.contact_hold) and op.may_answer(run, lead)
             last_in = s.one("SELECT max(id) i FROM messages WHERE run_id=? AND lead_id=? AND direction='in'", run, lead)["i"] or 0
             outs = s.all("SELECT at_v FROM messages WHERE run_id=? AND lead_id=? AND direction='out' AND id>? ORDER BY id", run, lead, last_in)
             f.unanswered_sends = len(outs)
@@ -84,6 +87,13 @@ class Executor:
                 closed = s.one("SELECT max(updated) u FROM actions WHERE run_id=? AND lead_id=? AND kind='set_stage' AND status='done'", run, lead)["u"] or 0
                 got = s.one("SELECT max(received) u FROM events WHERE run_id=? AND kind='mail.received' AND json_extract(payload,'$.lead_id')=?", run, lead)["u"] or 0
                 f.wrote_since_close = got > closed
+        if kind == "publish_post":
+            pub = owner.publishing
+            n = s.one("SELECT count(*) n FROM actions WHERE run_id=? AND kind='publish_post' AND (status='done' OR status IN ('unknown','attempted') AND intent!=?)", run, digest(run, f"post:{run}:1"))["n"]
+            f.post_problem = "the owner entry allows no publishing" if not pub else "the post limit is reached" if n >= pub.max_posts else \
+                "the post costs more than the owner allows" if args["cost_cents"] > pub.max_cost_cents else "a post needs evidence" if not args.get("claims") else \
+                "that channel is not ours" if s.one("SELECT 1 FROM people WHERE run_id=? AND channel_id=?", run, args["channel_id"]) else None
+            f.post_approved = bool(s.one("SELECT 1 FROM approvals WHERE run_id=? AND key=? AND action='publication' AND status='approved' AND world_id IS NOT NULL AND payload_hash=?", run, args.get("approval_key", ""), post_hash(args)))
         prod: ProductEntry | None = op.product(run, args.get("product_id") or (L["product_id"] if L else None))
         if "text" in args:
             allowed = set()
@@ -161,7 +171,7 @@ class Executor:
             return self._refuse(job, agent, kind, lead, person, args, key, Decision("never", "R8", f"{agent.id} has no tool {kind}"), reason)
         if job["lead_id"] and lead != job["lead_id"]:                   # work unit is bound to one prospect
             return self._refuse(job, agent, kind, lead, person, args, key, Decision("never", "R8", "action targets another prospect"), reason)
-        if {"to", "channel_id", "attendees", "recipient"} & set(args):  # recipients come from state, never from a proposal
+        if {"to", "channel_id", "attendees", "recipient"} & set(args) and kind != "publish_post":  # recipients come from state, never from a proposal
             return self._refuse(job, agent, kind, lead, person, args, key, Decision("never", "R8", "recipient override"), reason)
         with self.gate:
             with self.s.tx():
@@ -202,17 +212,28 @@ class Executor:
                              digest(key, c["type"]), run, lead, person, c["type"], c["terms"], c.get("source", key), agent.id,
                              c.get("due_v"), c.get("closure", ""), c.get("related", ""), "", now)
             self.crash("before_send")
-            prior = old and old["status"] in ("attempted", "unknown")
+            prior = old if old and old["status"] in ("attempted", "unknown") else None
             res = self._perform(run, kind, lead, person, args, wk, prior)
             self.crash("after_send")
             return self._settle(job, agent, kind, lead, person, args, key, d, res, reason, evidence)
 
+    def _look(self, w: Any, kind: str, lead: str | None, person: str | None, args: dict[str, Any]) -> dict[str, Any] | None:
+        """{} = certainly absent, a record = it happened, None = cannot tell now."""
+        try:
+            return w.find_effect(ACTIONS[kind].tool, {"lead_id": lead, "person": person, **args})
+        except (WorldAmbiguous, WorldUnavailable):
+            return None
+
     def _perform(self, run: str, kind: str, lead: str | None, person: str | None, args: dict[str, Any], wk: str, prior: Any) -> Result:
         w = self.op.world(run)
         if prior and not w.repeat_safe:                                  # no key support: read before any retry
-            seen = w.find_effect(ACTIONS[kind].tool, {"lead_id": lead, "person": person, **args})
+            seen = self._look(w, kind, lead, person, args)
             if seen is None:
                 return Result("failed", "outcome_unknown_not_retried")
+            if seen:
+                return Result("done", "reconciled", seen)
+        elif prior and prior["status"] in ("unknown", "attempted") and "look_first" not in self.op.disabled:      # its answer was lost: an order or a booking is looked up before it is sent again
+            seen = self._look(w, kind, lead, person, args)
             if seen:
                 return Result("done", "reconciled", seen)
         try:
@@ -233,6 +254,8 @@ class Executor:
         """Builds the exact world arguments. Recipients and channels are looked up here and nowhere else."""
         p = self.s.one("SELECT * FROM people WHERE run_id=? AND person_id=?", run, person) if person else None
         t = ACTIONS[kind].tool
+        if kind == "publish_post":
+            return {"channel_id": a["channel_id"], "format": "text", "payload": {"text": a["text"]}, "idempotency_key": wk, "evidence_refs": a["claims"][:32], "boost_cents": 0}
         if t == "world_channel_send":
             return {"channel_id": p["channel_id"], "to": person, "payload": {"subject": a["subject"], "text": a["text"]},
                     "idempotency_key": wk, "evidence_refs": [c for c in a.get("claims", [])][:32]}

@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
+from .store import digest
+
 ORDER = ("act", "tell", "wait", "never")
 
 
@@ -23,6 +25,7 @@ ACTIONS: dict[str, Spec] = {
     "send_followup": Spec("world_channel_send", "tell", contact=True, cold=True),
     "send_reply": Spec("world_channel_send", "act", contact=True),
     "send_update": Spec("world_channel_send", "act", contact=True),
+    "publish_post": Spec("world_channel_send", "wait"),
     "record_opt_out": Spec("crm_record_opt_out", "act"),
     "record_inbound": Spec("crm_record_inbound_contact", "act"),
     "set_stage": Spec("crm_upsert_lead", "act"),
@@ -63,6 +66,10 @@ class Facts:
     size_problem: str | None = None
     approved_payload: bool = False
     company_blocked: bool = False
+    post_problem: str | None = None
+    post_approved: bool = False
+    contact_hold: str | None = None      # the owner's rule stops us writing to this company
+    may_answer: bool = False             # ...but the owner allows answers, or we owe them service on an order or call
 
 
 @dataclass(frozen=True)
@@ -89,6 +96,8 @@ def decide(kind: str, agent_tier: str, args: dict[str, Any], f: Facts) -> Decisi
             return never("R1", f.do_not_contact)
         if s.cold and f.company_blocked:
             return never("R1", "someone at this company opted out; only a colleague who writes in may be answered")
+        if f.contact_hold and (s.cold or kind == "ask_prospect" or not f.may_answer):
+            return never("R9", f"no contact without the owner's written approval: {f.contact_hold}")
         if s.tool == "world_channel_send" and f.channel_kind not in f.allowed_channels:
             return never("R2", f"channel {f.channel_kind} is not allowed for outbound")
         if s.cold and f.lead_closed and not f.wrote_since_close:
@@ -97,6 +106,8 @@ def decide(kind: str, agent_tier: str, args: dict[str, Any], f: Facts) -> Decisi
             return never("R3", "unanswered message limit reached")
         if s.cold and f.days_since_last is not None and f.days_since_last < f.min_days:
             return never("R3", "too soon after the last message")
+    if kind == "publish_post" and f.post_problem:
+        return never("R11", f.post_problem)
     if f.text_problems:
         return never("R4", "; ".join(f.text_problems))
     if kind in ("create_quote", "submit_order", "request_approval") and f.price_cents is not None:
@@ -117,10 +128,16 @@ def decide(kind: str, agent_tier: str, args: dict[str, Any], f: Facts) -> Decisi
         if not f.approved_payload:
             return Decision("wait", "R7", "a pilot order waits for the owner")
         return Decision("tell", "R7", "the owner approved exactly this payload")
+    if kind == "publish_post":
+        return Decision("tell", "R11", "the owner approved exactly this post") if f.post_approved else Decision("wait", "R11", "a public post waits for the owner")
     if kind == "book_call" and f.size_problem:
         return never("R9", f.size_problem)
     tier = max(agent_tier, s.floor, key=ORDER.index)
     return Decision(tier, "R10" if tier == "tell" else "R0", "inside the agent's tier")
+
+
+def post_hash(a: dict[str, Any]) -> str:
+    return digest({k: a.get(k) for k in ("channel_id", "text", "claims", "product_id", "cost_cents")})
 
 
 def days_between(a: str | None, b: str) -> float | None:

@@ -35,10 +35,17 @@ class Constraint(Strict):
     """A machine-enforced owner constraint; `quote` keeps the exact source words."""
     type: Literal["min_company_size", "max_pilots_per_week", "earliest_start_week", "blackout_week",
                   "discount_max_pct", "approval_over_cents", "pilot_needs_approval", "no_contact",
-                  "min_days_between_messages", "allowed_weeks", "other"]
+                  "min_days_between_messages", "allowed_weeks", "size_reply_ok", "other"]
     value: int | str | None = None
     quote: str
     source: str
+
+
+class Publishing(Strict):
+    """What the owner may be asked to publish on an owned channel. Nothing goes out without a written yes to the exact text."""
+    channel_kind: str = Field(pattern=r"^media/")
+    max_posts: int = Field(ge=1, le=3)
+    max_cost_cents: int = Field(ge=0)
 
 
 class OwnerEntry(Strict):
@@ -54,6 +61,7 @@ class OwnerEntry(Strict):
     min_days_between_messages: int = Field(ge=0)
     openers: list[Literal["evidence_first", "question_first"]] = Field(default=["evidence_first"], min_length=1)     # approved first-message templates
     first_messages_per_day: int | None = Field(default=None, ge=1)
+    publishing: Publishing | None = None
     model_budget_usd: float = Field(ge=0)
     model_calls_per_day: int = Field(ge=0)
     rules: list[Rule] = Field(min_length=10)

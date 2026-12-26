@@ -11,6 +11,8 @@ tools:
   ask_prospect: act
   set_stage: act
   notify_owner: act
+  request_exception: act
+  publish_post: wait
 context:
 - source: product
   budget_tokens: 250
@@ -41,6 +43,7 @@ triggers:
 - first_contact
 - follow_up
 - question
+- publish
 evals:
 - S1
 - S2

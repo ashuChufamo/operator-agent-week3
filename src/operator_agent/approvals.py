@@ -5,7 +5,7 @@ import json
 import re
 from typing import Any
 
-from .interpret import exception_allowed, read_owner
+from .interpret import exception_allowed, limits_contact, read_owner
 from .policy import days_between
 from .registry import AgentEntry, Constraint
 from .store import digest, j
@@ -19,6 +19,10 @@ OPEN = ("pending", "approved", "rejected")
 def rule_mark(c: Constraint | None) -> str:
     """Identifies the exact rule an exception was granted against. A changed rule needs a new decision."""
     return digest(str(c.value), c.quote) if c else ""
+
+
+def said_yes(p: dict[str, Any]) -> bool:
+    return p.get("approved") is True or str(p.get("decision") or p.get("status") or "").lower() == "approved"
 
 
 class ApprovalFlow:
@@ -58,7 +62,8 @@ class ApprovalFlow:
         c = self.op.constraint(job["run_id"], "min_company_size")
         if not exception_allowed(c.quote):
             return "never", why
-        row = self.request_exception(job, agent, L, who, f"size-{what}", {"mark": rule_mark(c), "rule": c.quote}, amount, f"{L['company']} wants a {what}, but {why}. If yes: it goes ahead. If no: the customer is told.")
+        row = self.request_exception(job, agent, L, who, f"size-{what}", {"mark": rule_mark(c), "rule": c.quote}, amount, f"{L['company']} {'wrote to us and is not answered yet' if what == 'contact' else f'wants a {what}'}, but {why}. " + (
+            "If yes: I may write to them and it goes ahead. If no: I do not write to them, nothing is ordered, and the lead stays with you." if self.op.held(job["run_id"], L["lead_id"]) else "If yes: it goes ahead. If no: the customer is told."))
         return (row["status"] if row else "never"), why
 
     def size_yes(self, run: str, lead: str) -> str:
@@ -74,16 +79,22 @@ class ApprovalFlow:
     def approval(self, job: Any, agent: AgentEntry, deadline: float, p: dict[str, Any]) -> Any:
         from .workflows import Outcome
         run, op, s = job["run_id"], self.op, self.s
-        ap = s.one("SELECT * FROM approvals WHERE run_id=? AND action IN ('pilot_order','exception') AND (world_id=? OR ?!='' AND ? IN (json_extract(payload,'$.order_id'),json_extract(payload,'$.subject'))) ORDER BY (world_id IS ?) DESC, rowid DESC LIMIT 1",
+        ap = s.one("SELECT * FROM approvals WHERE run_id=? AND action IN ('pilot_order','exception','publication') AND (world_id=? OR ?!='' AND ? IN (json_extract(payload,'$.order_id'),json_extract(payload,'$.subject'))) ORDER BY (world_id IS ?) DESC, rowid DESC LIMIT 1",
                    run, p.get("approval_id"), p.get("subject") or "", p.get("subject") or "", p.get("approval_id"))
         if not ap:
             return Outcome("no_reply_needed", "a decision for an approval we did not ask for")
         what = json.loads(ap["payload"]).get("order_id") or json.loads(ap["payload"]).get("subject")
+        if ap["action"] == "publication":
+            if ap["status"] == "pending":
+                s.x("UPDATE approvals SET status=?,decided_v=?,note=? WHERE key=? AND status='pending'", "approved" if said_yes(p) else "rejected", op.now(run), str(p.get("note") or "")[:400], ap["key"])
+                s.x("UPDATE jobs SET status='queued',retry_at=0,attempts=0 WHERE run_id=? AND kind='publish' AND status='waiting'", run)
+                op.poke()
+            return Outcome("done", f"decision on {what} recorded", [ap["key"]])
         if ap["status"] != "pending" and not s.step_get(job["job_id"], "decided"):
             if ap["status"] in ("expired", "cancelled", "superseded"):      # too late: the request it answers no longer exists
                 self._notify(dict(job) | {"lead_id": ap["lead_id"]}, agent, f"late:{ap['key']}", f"Your decision on {what} came after that request was {ap['status']} ({ap['note'] or 'no longer needed'}). Nothing was done with it.")
             return Outcome("superseded", f"already {ap['status']}; the first decision stands")
-        yes = p.get("approved") is True or str(p.get("decision") or p.get("status") or "").lower() == "approved"
+        yes = said_yes(p)
         note = str(p.get("note") or "")
         if ap["action"] == "exception":
             return self._exception_decided(job, agent, ap, yes, note)
@@ -118,7 +129,7 @@ class ApprovalFlow:
             self._remember(agent, run, "business", "owner_decisions", ap["world_id"], {"approved": yes, "note": note, "exception": d["subject"]}, "approval.decided", op.now(run))
         told = lambda lines, tag: self._send(sub, agent, "send_update", who, "Your request: the owner's decision", lines, f"decision:{ap['key']}:{tag}", "tell them what the owner decided")
         if not yes:
-            r = None if who["opted_out"] else told(["The owner has decided against an exception, so I can't go ahead with it. " + (f"The pilot price stays {fmt(op.product(run, L['product_id']).price.pilot_cents)}." if d["what"].startswith("discount") else "Nothing has been ordered.")], "no")
+            r = None if who["opted_out"] or op.held(run, lid) else told(["The owner has decided against an exception, so I can't go ahead with it. " + (f"The pilot price stays {fmt(op.product(run, L['product_id']).price.pilot_cents)}." if d["what"].startswith("discount") else "Nothing has been ordered.")], "no")
             if r is not None and r.status == "retry":
                 return Outcome("retry", r.code)
             s.x("UPDATE commitments SET status='closed',evidence=? WHERE run_id=? AND related=? AND status='open'", ap["key"], run, ap["key"])
@@ -131,9 +142,17 @@ class ApprovalFlow:
                 return out
         elif d["what"] == "size-call":
             op.enqueue(run, "call", f"call:{ap['key']}", lid, {"person": who["person_id"], "source": ap["key"]})
+        elif d["what"] == "size-contact":
+            self._answer_now(run, lid, ap)
         s.x("UPDATE commitments SET status='kept',evidence=? WHERE run_id=? AND related=? AND status='open'", ap["key"], run, ap["key"])
         self.wake_pilots(run, lid)
         return Outcome("done", f"owner approved {d['subject']}", [ap["key"]])
+
+    def _answer_now(self, run: str, lid: str, ap: Any) -> None:
+        """The message that had to wait is read again and answered under the rules in force."""
+        src = self.s.one("SELECT payload FROM jobs WHERE run_id=? AND key=?", run, json.loads(ap["evidence"])["source"])
+        if src:
+            self.op.enqueue(run, "reply", f"allowed:{ap['key']}", lid, json.loads(src["payload"]))
 
     def _discount_approved(self, job: Any, agent: AgentEntry, ap: Any, d: dict[str, Any], L: Any, who: Any, told: Any) -> Any:
         """A yes in chat names money, not a percentage. The CRM must hold the written decision before a price is quoted."""
@@ -192,6 +211,9 @@ class ApprovalFlow:
             what = d.get("order_id") or d.get("subject")
             self.s.x("UPDATE approvals SET status='expired',note=? WHERE key=? AND status='pending'", f"no decision in {EXPIRES_DAYS} days", a["key"])
             self.s.x("UPDATE commitments SET status='closed',evidence=? WHERE run_id=? AND related=? AND status='open'", a["key"], run, a["key"])
+            if not a["lead_id"]:
+                self.s.x("UPDATE jobs SET status='queued',retry_at=0 WHERE run_id=? AND kind='publish' AND status='waiting'", run)
+                continue
             self._stage(dict(job) | {"lead_id": a["lead_id"]}, agent, "handed_to_owner", f"No owner decision on {what} within {EXPIRES_DAYS} days; nothing was agreed or ordered")
             self.wake_pilots(run, a["lead_id"])
             did.append(f"request {what} expired")
@@ -204,7 +226,10 @@ class ApprovalFlow:
     def reconcile(self, job: Any, agent: AgentEntry, changed: list[str]) -> list[str]:
         """After an owner change: what was open is checked against the new rules, what was promised is listed, nothing old stays authority."""
         run, op, s, out = job["run_id"], self.op, self.s, []
-        mark = rule_mark(op.constraint(run, "min_company_size"))
+        rule = op.constraint(run, "min_company_size")
+        mark = rule_mark(rule)
+        if rule and limits_contact(rule.quote) and exception_allowed(rule.quote) and any(c.startswith("min_company_size") for c in changed):
+            self._clarify_contact(run, rule, mark)
         for a in s.all("SELECT * FROM approvals WHERE run_id=? AND action='exception' AND status IN ('pending','approved')", run):
             d = json.loads(a["payload"])
             pr = op.product(run, a["product_id"])
@@ -229,12 +254,21 @@ class ApprovalFlow:
             self._notify(job, agent, f"reconcile:{job['key']}", "After your change I checked open work. " + "; ".join(out)[:1500] + ". Booked calls and placed orders stand unless you tell me otherwise.")
         return out
 
+    def _clarify_contact(self, run: str, rule: Constraint, mark: str) -> None:
+        """The rule names outreach but not answers to people who write in. The owner says which; until then no answer goes out either."""
+        own = self.s.one("SELECT person_id FROM people WHERE run_id=? AND side='owner' ORDER BY (role NOT LIKE '%owner%' AND person_id NOT LIKE '%ceo%'), person_id LIMIT 1", run)
+        if own:
+            self.op.enqueue(run, "owner_question", f"owner_q:reply_scope:{mark}", None, {"person": own["person_id"], "tag": f"reply_scope:{mark}", "question":
+                            f"Your rule says: \"{rule.quote[:260]}\" If a company under {rule.value} people writes to us first, may I reply without your written approval, or does the rule cover replies too?"}, priority=2)
+
     def _ask_again(self, job: Any, agent: AgentEntry, a: Any, d: dict[str, Any], pr: Any) -> None:
         run, sub = job["run_id"], dict(job) | {"lead_id": a["lead_id"]}
         L, who = self._lead(run, a["lead_id"]), self._person(run, json.loads(a["evidence"])["asked_by"])
         if L["stage"] != "handed_to_owner" or who["opted_out"]:
             return
-        if d["what"] == "size-call":
+        if d["what"] == "size-contact":
+            self._answer_now(run, a["lead_id"], a)
+        elif d["what"] == "size-call":
             self.op.enqueue(run, "call", f"call:again:{a['key']}", a["lead_id"], {"person": who["person_id"], "source": a["key"]})
         elif d["what"].startswith("discount"):
             price = pr.price.pilot_cents * (100 - d["pct"]) // 100

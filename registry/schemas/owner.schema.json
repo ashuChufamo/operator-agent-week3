@@ -15,6 +15,8 @@
             "pilot_needs_approval",
             "no_contact",
             "min_days_between_messages",
+            "allowed_weeks",
+            "size_reply_ok",
             "other"
           ],
           "title": "Type",
@@ -74,6 +76,35 @@
         "effective_at"
       ],
       "title": "Lineage",
+      "type": "object"
+    },
+    "Publishing": {
+      "additionalProperties": false,
+      "description": "What the owner may be asked to publish on an owned channel. Nothing goes out without a written yes to the exact text.",
+      "properties": {
+        "channel_kind": {
+          "pattern": "^media/",
+          "title": "Channel Kind",
+          "type": "string"
+        },
+        "max_posts": {
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Max Posts",
+          "type": "integer"
+        },
+        "max_cost_cents": {
+          "minimum": 0,
+          "title": "Max Cost Cents",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "channel_kind",
+        "max_posts",
+        "max_cost_cents"
+      ],
+      "title": "Publishing",
       "type": "object"
     },
     "Rule": {
@@ -197,6 +228,17 @@
       ],
       "default": null,
       "title": "First Messages Per Day"
+    },
+    "publishing": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Publishing"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "model_budget_usd": {
       "minimum": 0,
