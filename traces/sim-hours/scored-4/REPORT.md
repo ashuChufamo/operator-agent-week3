@@ -17,7 +17,7 @@ Official result: **86, tier "high"** (runs 1 to 3: 68, 76, 76). Run `01a2b208-37
 - **About 7 are the grader's.** Projected revenue was $0 again and nothing was published, yet the revenue deduction is gone. In practice, where every other axis was full, the same change moved the total from 93 to 100.
 - **About 3 are ours.** MW-18 is solved, so end state went from 81% to 91%.
 
-Sim Hours does not publish the axis weights. These shares are our estimate from the five totals we have.
+*Corrected later the same day:* we first wrote that the weights are not published. The assignment brief gives them: 27, 22, 13, 9 and 9 out of 80. They give 6.9 points for the grader change and 3.1 for MW-18.
 
 ## What the run settled
 

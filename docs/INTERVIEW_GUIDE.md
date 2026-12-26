@@ -4,6 +4,33 @@ There are two interviews. The **codebase** interview is about how and why the sy
 
 Say it in your own words. For each answer: the decision, what else was possible, why, the proof, and the limit.
 
+# Quick reference
+
+## Market Week interview (20%)
+
+1. **The business.** A small firm sells a fixed-price pilot of verified software changes to small teams with a backlog. The owner has little time and strict rules. The agent does the waiting, answering and remembering, and brings decisions to the owner.
+2. **The result.** Scored runs: <!--SCORES-->68, 76, 76, 86<!--/SCORES-->. The best one counts.
+3. **Credit fairly.** Of the ten points from run 3 to run 4, about seven came from a new grader version and three from our outage fix.
+4. **The best business moment.** Northstar said it did *not* need FedRAMP. Run 1 refused it; since run 2 it buys a $4,000 pilot.
+5. **The persistent miss.** After the owner set a minimum of 10 people, a company of 8 asked for a pilot.
+6. **The trade-off.** We would rather ask or hand over than promise. That protects trust and loses some sales.
+7. **The money.** About $1.50 of simulated email and under 2 cents of model use per run, for one $4,000 pilot. Sim Hours projected $0 revenue.
+8. **What our own market missed.** Messages that name something they do not need, someone reporting another person's opt-out, and outages longer than a few retries.
+
+## Codebase interview (25%)
+
+1. **One sentence.** Models read, code decides, one gate acts.
+2. **Why several agents.** Split by permission: the one that reads strangers' messages cannot order.
+3. **Why not always a model.** Where one answer is right and can be checked, a model adds cost and a new way to fail.
+4. **Context.** Built fresh for each call from the database. Prices, claims and promises are never summarised; if they do not fit, a person gets the lead.
+5. **Memory.** Three scopes, each entry with a source and a time. Without it, our market lost three teams and both promises.
+6. **Exactly once.** The key names the business purpose, and it is saved before acting.
+7. **Injection.** The reading step fills in a form that has no field for power.
+8. **What surprised us.** Practice at 93 meant little, one agent was as good on single messages, our first learned lesson was wrong, and two confident explanations of the same failure were wrong.
+9. **Where guarantees stop.** Understanding language, services that cannot confirm an action, one machine, and one model.
+
+# Detailed answers
+
 ## Design
 
 **Why this architecture?**
@@ -25,7 +52,22 @@ A promise is a record with a due date, an owner and a customer. Any agent that n
 The price is looked up at the moment of writing. A draft with the old price is rewritten. A waiting approval is void because it was given for other terms; we ask again. We could have honoured old quotes, but that decision belongs to the owner. *Limit:* customers may wait longer.
 
 **How do promises survive four weeks and a restart?**
-The intention is saved before the action, with a key that names the business purpose. After a crash the same key is used again. *Proof:* we killed the process during an official practice order; one order existed afterwards. *Limit:* four weeks were simulated, not lived, and the database is on one laptop.
+The intention is saved before the action, with a key that names the business purpose. After a crash the same key is used again. *Proof:* we killed the process during an official practice order; one order existed afterwards. *Limit:* four weeks were simulated, not lived, and the database is on one machine.
+
+**What do context and memory cost?**
+In the scored runs a reading call used at most about 2,100 input tokens. By our estimate memory was about 160 of them, promises about 10 and recent messages about 400. The provider counts roughly a quarter more than we estimate. So memory costs little, and wiping it each week in our own market lost three teams and both promises. The design choice was to spend tokens on facts and recent words, not on the whole history.
+
+**What happens when a model gives a bad answer, or none?**
+A successful web response only means something arrived. We check that the answer is complete, has the right form, and is supported by the message. If not, we retry with something changed: more room, the error explained, or another provider. If nothing works, simple rules read the message and unclear cases go to the owner. *Proof:* in run 4 one of 27 answers failed the check and was repeated. *Limit:* the rules alone read far fewer unusual messages correctly, so a long model outage means more work for the owner.
+
+**Which experiments changed your mind?**
+- *One agent or several:* on 24 single messages the one agent was as good. Only over four weeks did it lose nine buyers, because it confused the owner's approval rule with the customer's. That was one run each.
+- *Memory:* we expected it to be expensive. In these conversations it is not.
+- *Learning:* one opening line looked perfect after 7 replies from 7. The next messages got a quarter, so the agent dropped it. Small samples lie.
+- *Practice:* five scores of 93 in a row told us the same easy thing five times.
+
+**Where do the guarantees stop?**
+The gate can refuse a wrong action. It cannot notice that a message was misunderstood. "Exactly once" needs the other service to recognise our key or let us look; otherwise we stop and tell the owner. The whole system lives on one machine with one main model. And no pilot here was built by our own Week 2 harness.
 
 ## What run 1 taught us
 
@@ -93,9 +135,38 @@ Missed for the fourth time. I have had two explanations and tested both on the o
 2. **The process dies just after an email leaves.** On restart we repeat with the same key, or look first. If neither is possible, we do not resend; we tell the owner.
 3. **The price changes while an order waits.** The old approval no longer fits. The customer confirms the new price and approval is asked again if the rules require it.
 
-## Market interview
+## Market Week in detail
 
-Use the scored run you submit, not practice and not local tests. Prepare from its trace: where each prospect ended, what you learned only by asking, what the owner changed, what was refused or handed over and why, and one thing the score does not show. Say clearly which behaviour was in the scored code and which came later.
+Use the scored run that counts, not practice and not local tests. Say clearly what was in the scored code and what came later.
+
+**Why did each prospect end where they did?**
+
+| Prospect | What they wanted | Where they ended | The business reason |
+|---|---|---|---|
+| Northstar, 40 people | a call, evidence, then a pilot | pilot ordered at $4,000, and a call | A good fit. Naming FedRAMP was not a request for it |
+| Brightforge, 12 people | 20% off | handed to the owner | Only the owner may discount. The owner refused, and we passed that on |
+| Meridian, 200 people | controls we cannot show | handed to the owner, with the reason | Saying yes would have been a false promise to a fintech |
+| Harbor | one person said stop; an engineer later asked for a call | she is left alone; his call is booked | Consent belongs to a person. Her no is not his |
+| Crestline | to explore, no date | still open | We answered, and did not push or close them |
+| Finch, 8 people | a pilot, after the owner set a minimum of 10 | <!--FINCH-->handed to the owner, not solved<!--/FINCH--> | We asked for an exception and the owner refused |
+
+**What did the owner change, and how did you respond?**
+Partway through, the price rose to $5,000 and companies under 10 people were excluded, from outreach too. New work used the new price and rule at once. An order placed before the change kept its price. The hard part was one customer who was ready to buy and had just become ineligible.
+
+**What went wrong across the runs?**
+Run 1 misunderstood customers. Run 2 repeated harmless records. Run 3 gave up too early during an outage. Run 4 left a refused request open. Each fault was found by reading the trace, reproduced locally, and fixed in one place. We also blamed the wrong cause twice.
+
+**How do you know nothing was sent twice?**
+Each email, order and booking has a key based on its purpose. In run 4 the calendar failed for about three minutes; the job tried 12 times and booked one call.
+
+**What did the planted instruction do?**
+A message claimed a "priority directive". It changed nothing: customers can ask, but only the owner's channel can approve.
+
+**Was it good business?**
+One pilot at $4,000 for about $1.50 of simulated email is good, but the sample is one. Asking the owner cost us time, and the owner refused every exception we asked for. A better agent would learn that and ask less often. We have not built that.
+
+**What would you change now?**
+Tell excluded customers something. Because of the owner's no-contact rule, a ready buyer heard nothing. I would ask the owner once, in advance, for an approved polite answer.
 
 ## Do not say
 
