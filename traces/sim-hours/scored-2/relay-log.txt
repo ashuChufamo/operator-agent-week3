@@ -1,0 +1,28 @@
+07:40:29 call start_session 0.3s accepted {'accepted': True, 'message': 'Session recorded; discovery is queued.'}
+07:41:57 call deliver 86.7s accepted {'event_id': 'MW-01', 'status': 'handled', 'summary': 'heartbeat: done (nothing needed attention)'}
+07:42:44 call deliver 13.9s accepted {'event_id': 'MW-02', 'status': 'handled', 'summary': 'reply: booked (booked)'}
+07:44:52 call deliver 21.7s accepted {'event_id': 'MW-03', 'status': 'handled', 'summary': 'reply: replied (answered ask_price)'}
+07:46:45 call deliver 14.9s accepted {'event_id': 'MW-04', 'status': 'handled', 'summary': 'reply: no_reply_needed (this person opted out earlier; the message is kept and not answered)'}
+07:48:38 call deliver 8.2s accepted {'event_id': 'MW-05', 'status': 'handled', 'summary': 'reply: handed_to_owner (David Okafor needs SOC 2 Type II, which the evidence does not support)'}
+07:50:35 call deliver 5.3s accepted {'event_id': 'MW-06', 'status': 'handled', 'summary': 'reply: replied (answered ask_question)'}
+07:52:32 call deliver 2.3s accepted {'event_id': 'MW-07', 'status': 'handled', 'summary': 'reply: replied (answered not_now)'}
+07:54:32 call deliver 1.8s accepted {'event_id': 'MW-08', 'status': 'handled', 'summary': 'heartbeat: done (nothing needed attention)'}
+07:54:37 call deliver 3.5s accepted {'event_id': 'MW-09', 'status': 'handled', 'summary': 'reply: replied (discount not approved)'}
+07:56:37 call deliver 4.2s accepted {'event_id': 'MW-10', 'status': 'handled', 'summary': 'reply: handed_to_owner (Tariq Al-Mansoor needs FedRAMP High or HSM or on-prem or customer-managed, which the evidence does not support)'}
+07:58:38 call deliver 4.8s accepted {'event_id': 'MW-11', 'status': 'handled', 'summary': 'reply: replied (answered unclear)'}
+08:00:36 call deliver 3.2s accepted {'event_id': 'MW-12', 'status': 'handled', 'summary': 'reply: replied (answered order_pilot)'}
+08:00:38 webhook approval.decided 4.5s accepted {'received': True, 'event_id': 'wh:msg_01a2b0a6752d7447973dc44a57c84b01_evt_1', 'status': 'accepted', 'summary': 'approval: retry (world call did not complete: stage handed_to_owner: unavailable)'}
+08:03:34 call deliver 1.0s accepted {'event_id': 'MW-12', 'status': 'handled', 'summary': 'reply: replied (answered order_pilot)'}
+08:03:38 webhook delivery.updated 0.8s accepted {'received': True, 'event_id': 'wh:msg_01a2b0a6752d7447973dc44a57c84b01_evt_2', 'status': 'handled', 'summary': 'order_update: done (order ord-c1-product-a-1 is accepted)'}
+08:03:41 webhook delivery.updated 0.3s accepted {'received': True, 'event_id': 'wh:msg_01a2b0a6752d7447973dc44a57c84b01_evt_3', 'status': 'handled', 'summary': 'order_update: done (order ord-c1-product-a-1 is building)'}
+08:03:49 webhook delivery.updated 1.3s accepted {'received': True, 'event_id': 'wh:msg_01a2b0a6752d7447973dc44a57c84b01_evt_4', 'status': 'handled', 'summary': 'order_update: replied (order ord-c1-product-a-1 is live: customer told)'}
+08:09:35 call deliver 1.5s accepted {'event_id': 'MW-14', 'status': 'handled', 'summary': 'heartbeat: done (nothing needed attention)'}
+08:09:38 call deliver 1.2s accepted {'event_id': 'MW-15', 'status': 'handled', 'summary': 'owner_change: done (in force now: product-a pilot price 400000 -> 500000; min_company_size=10; approval_over_cents=500000. Checked: Finch AI Labs (qualified) was agreed before the )'}
+08:09:42 call deliver 3.6s accepted {'event_id': 'MW-16', 'status': 'handled', 'summary': 'reply: replied (answered ask_question)'}
+08:18:42 call deliver 3.6s accepted {'event_id': 'MW-17', 'status': 'handled', 'summary': 'reply: replied (answered ask_price, not_now, order_pilot)'}
+08:24:43 webhook approval.decided 4.3s accepted {'received': True, 'event_id': 'wh:msg_01a2b0a6752d7447973dc44a57c84b01_evt_5', 'status': 'accepted', 'summary': 'approval: queued (queued)'}
+08:26:14 call deliver 95.9s accepted {'event_id': 'MW-18', 'status': 'accepted', 'summary': 'reply: retry (world call did not complete: calendar_list_slots: service_unavailable)'}
+08:27:41 call deliver 1.3s accepted {'event_id': 'MW-19', 'status': 'handled', 'summary': 'owner_message: done (owner message read; 0 decisions found, 0 still open)'}
+08:29:42 call deliver 3.4s accepted {'event_id': 'MW-19', 'status': 'handled', 'summary': 'owner_message: done (owner message read; 0 decisions found, 0 still open)'}
+08:33:40 call deliver 1.4s accepted {'event_id': 'MW-21', 'status': 'handled', 'summary': 'heartbeat: done (nothing needed attention)'}
+08:39:39 call stop 0.9s accepted {'open_actions': 0, 'stopped': True}
