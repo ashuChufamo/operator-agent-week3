@@ -61,7 +61,7 @@ A paid model account with a second provider, a database backup, and a connection
 3. **The price changes while an order waits.** The old approval no longer fits. The customer confirms the new price and approval is asked again if the rules require it.
 
 **Run 2 scored 76. What did it show?**
-The repairs worked on the official market: end state went from 58% to 91%, and the same customer who said "we do NOT need FedRAMP" got his pilot. It also showed a gap in our idea of a duplicate. We protected emails, orders and bookings with keys, but we wrote the same CRM stage again whenever the reason changed. Our tests counted duplicate keys, not writes that change nothing. Say that this cause is inferred: it fits all ten runs, but the grader's rule is not published.
+The repairs worked on the official market: end state went from 58% to 91%, and the same customer who said "we do NOT need FedRAMP" got his pilot. It also showed a gap in our idea of a duplicate. We protected emails, orders and bookings with keys, but we wrote the same CRM stage again whenever the reason changed. Our tests counted duplicate keys, not writes that change nothing. Say that this cause is inferred: it fits all ten runs, but the grader's rule is not published. The fix compares business values in one place, the executor, because every write passes there. My first explanation was wrong: I thought any second hand-off counted, but Run 1 had one too, after a real change, and it was not marked.
 
 ## Market interview
 

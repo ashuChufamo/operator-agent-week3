@@ -48,6 +48,7 @@ Each agent is a registry record: role, instructions, context recipe, tools with 
 ## Where each guarantee lives
 
 - **Exactly once.** The action's key names the business intent (`order:ord-t01-…`, `contact:t01:0`), not the event that caused it. The row is saved before the call, and the same key goes to the world. If an answer is lost, the executor looks the effect up before trying again.
+- **Only real changes.** For writes that set a value (lead stage, known contact, opt-out, quote, owner policy) the executor also compares the value with the last one the CRM confirmed. If nothing would change, nothing is sent, even when another workflow asks with another key. An unanswered write is finished with its first key. If the CRM's value is in doubt, we write.
 - **Crash safety.** Every step is saved before the next begins. A new process requeues work whose owner died and skips finished steps.
 - **Approvals.** An approval is bound to a hash of the exact order. On resume the executor checks again: consent, price, week, capacity, stop flag. A changed order needs a new approval.
 - **Owner exceptions.** A discount or a company under the size limit becomes a written request (`approvals.py`) with its terms and rule version. Only the authenticated owner channel can answer it; a prospect's words never can. It lapses after ten days, and a changed price or rule voids it and asks again.

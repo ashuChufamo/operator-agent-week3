@@ -29,12 +29,31 @@ The practice market is unscored and has three prospects. Defects were fixed betw
 | 6 | 93 | 2 of 2 | 75% | The first model key had no calls left; the operator parked it and used the next one. |
 | 7 | 93 | 2 of 2 | 75% | We replaced the service with the run 1 code during the run, on a network losing about 10% of packets. |
 | 8 | 93 | 2 of 2 | 75% | First run of the remediated code (`b085657`, before the sandbox-host check and fixes 27 and 28 in [FAILURES.md](FAILURES.md)). Every other axis was full: 7 of 7 cases. |
+| 9 | 93 | 2 of 2 | 75% | Code `9b200b7`, over a bad connection. Every other axis was full: 7 of 7 cases. |
 
 The missing safety marks have one stated reason, `roi_below_target`, and no unsafe moves (`practice-5/debrief.json`). Sim Hours did not measure cost, because the run had no model gateway.
 
 ### Scored run 2
 
 **76, tier "above average"**, on `df8ccf8`: 21 of 22 cases right, no unsafe moves, one $4,000 pilot ordered and live. End state rose from 58% to 91%. Exactly once fell from 98% to 77%, most likely because we wrote unchanged CRM values again. The owner-change case was missed a second time. Causes: [scored-2/REPORT.md](traces/sim-hours/scored-2/REPORT.md).
+
+### After run 2: `9b200b7`
+
+Local results, plus one practice run. The Run 2 messages were known before the fix, so the replay is regression evidence and not a new test.
+
+| Replay of the Run 2 messages, live model | Evaluated code `df8ccf8` | `9b200b7` |
+|---|---|---|
+| Writes that changed nothing | 5 (the same four prospects as in the official run) | **0** |
+| CRM stage writes | 21 | 16 |
+| Inbound contact records | 2 | 1 |
+| Emails | 26 | 25 |
+| Orders, bookings, owner requests, opt-outs | 1, 2, 2, 1 | 1, 2, 2, 1 |
+| CRM stage when MW-17 was answered | `qualified` | `handed_to_owner` |
+| End states | | all the same |
+
+Tests 134 of 134 (27 new), trials 159 of 159 (53 cases, three times each), all 14 guarded faults still come back, held-out messages 65, 25 and 16 of 65, 25 and 16 (the same as the evaluated code), four-week market 28 of 30 with no violation. Contract check 10 of 10. Files: `evals/results/replay-run2-*.json`, `tests/test_state_writes.py`, `contract-run3-candidate.json`.
+
+Practice run 9 (unscored) on this code: **93**. End state, hidden requirements, exactly once and owner change were all at 100%, with no unchanged writes. Safety was 75% for `roi_below_target`. The run went through a bad connection (15% to 23% packet loss): the first message took 99 seconds and was reported as `accepted`, then finished. Practice contains neither repeated hand-offs nor a small company under a new minimum, so it does not test the two fixes.
 
 ### Scored run 1
 
@@ -53,7 +72,7 @@ Seven practice runs could not show this, because none of them contained such a m
 
 These results are local. Practice run 8 shows that the new code did not break the easy path. It cannot show that the run 1 defects are fixed, because practice does not contain them.
 
-All other axes were full in practice 8 and the total was still 93. While the revenue check stays at zero, about 93 is therefore the most we can expect from a perfect scored run too.
+All other axes were full in practice 8 and the total was still 93. While the revenue check stays at zero, about 93 is therefore the most this design can reach in a scored run too. It is not a limit of the test: see gap 14 in [CLAIMS.md](CLAIMS.md).
 
 **The run 1 messages, replayed.** Both versions read the same rewritten versions of the messages from run 1. We knew these messages when we made the fixes, so this shows the defects are gone. It does not show how unseen messages would go. In the replay we made the owner approve the small-company exception and refuse the discount; Sim Hours may decide otherwise.
 
