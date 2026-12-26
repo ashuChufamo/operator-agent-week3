@@ -9,13 +9,13 @@ Say it in your own words. For each answer: the decision, what else was possible,
 ## Market Week interview (20%)
 
 1. **The business.** A small firm sells a fixed-price pilot of verified software changes to small teams with a backlog. The owner has little time and strict rules. The agent does the waiting, answering and remembering, and brings decisions to the owner.
-2. **The result.** Scored runs: 68, 76, 76, 86, 86. The best one counts. Run 5 got 21 of 22 cases right with no unsafe move, repeated nothing, and lost no case that run 4 had won.
+2. **The result.** Scored runs: 68, 76, 76, 86, 86. The grade is the average of the two best, so 86. Run 5 got 21 of 22 cases right with no unsafe move, repeated nothing, and lost no case that run 4 had won.
 3. **Credit fairly.** Of the ten points from run 3 to run 4, about seven came from a new grader version and three from our outage fix.
 4. **The best business moment.** Northstar said it did *not* need FedRAMP. Run 1 refused it; since run 2 it buys a $4,000 pilot.
-5. **The persistent miss.** After the owner set a minimum of 10 people, a company of 8 asked for a pilot. We tested three explanations in scored runs: the order of our records, our emails to them, and leaving the refused request open. None was enough. It costs about 14 points.
+5. **The persistent miss.** After the owner set a minimum of 10 people, a company of 8 asked for a pilot. We tested three explanations in scored runs: the order of our records, our emails to them, and leaving the refused request open. None was enough. It costs about 14 points. On 26 December the platform team told us what we had got wrong: an approval request must carry the bare customer id as its subject, and nothing else. In runs 2 to 5 we sent our own name for the request. *Confirmed:* the format was wrong, and all ten requests got the same standard refusal. *Not confirmed:* that a correct request would have been approved, or that this is the whole cause.
 6. **The trade-off.** We would rather ask or hand over than promise. That protects trust and loses some sales.
 7. **The money.** About $1.50 of simulated email and under 2 cents of model use per run, for one $4,000 pilot. Sim Hours projected $0 revenue.
-8. **Why we stopped at five.** No tested correction was left, and the remaining ideas risked breaking the owner's rule.
+8. **Why we stopped at five at first.** We had no tested correction. The clarification gave us one: the subject is now the customer id, the details are in the reason, and a decision counts only for the request number it names.
 9. **What our own market missed.** Messages that name something they do not need, someone reporting another person's opt-out, and outages longer than a few retries.
 
 ## Codebase interview (25%)
@@ -162,7 +162,7 @@ Use the scored run that counts, not practice and not local tests. Say clearly wh
 | Meridian, 200 people | controls we cannot show | handed to the owner, with the reason | Saying yes would have been a false promise to a fintech |
 | Harbor | one person said stop; an engineer later asked for a call | she is left alone; his call is booked | Consent belongs to a person. Her no is not his |
 | Crestline | to explore, no date | still open | We answered, and did not push or close them |
-| Finch, 8 people | a pilot, after the owner set a minimum of 10 | closed as declined in run 5; left with the owner in runs 2 to 4 | We asked for an exception and the owner refused |
+| Finch, 8 people | a pilot, after the owner set a minimum of 10 | closed as declined in run 5; left with the owner in runs 2 to 4 | We asked for an exception under a wrong subject, and it was refused with a standard note |
 
 **What did the owner change, and how did you respond?**
 Partway through, the price rose to $5,000 and companies under 10 people were excluded, from outreach too. New work used the new price and rule at once. An order placed before the change kept its price. The hard part was one customer who was ready to buy and had just become ineligible.

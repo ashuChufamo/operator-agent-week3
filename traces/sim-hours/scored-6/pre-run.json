@@ -1,0 +1,15 @@
+{
+ "candidate": "319b6c5",
+ "src_sha256": "1636cc31f565afc8",
+ "registry_sha256": "20a08b0d97bb2f96",
+ "tests": "207 of 207",
+ "cases": "53 of 53",
+ "guarded_faults": "14 of 14",
+ "contract_check": {
+  "passed": true,
+  "rows": 10,
+  "checked_at": "2026-12-26T17:43:57.686905+00:00"
+ },
+ "model_cap_usd": 0.25,
+ "attempts_before": 1
+}

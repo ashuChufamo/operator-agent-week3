@@ -49,7 +49,7 @@ In runs 1 to 9 the missing safety marks have one stated reason, `roi_below_targe
 
 ### Scored run 5
 
-**86, tier "high"**, on `4c0a8d1`: the same as run 4 on every axis, with no case lost. The best run counts, so 86 is our result, reached twice. One attempt was left unused.
+**86, tier "high"**, on `4c0a8d1`: the same as run 4 on every axis, with no case lost. The grade is the mean of the two best runs, so 86. One attempt is left.
 
 We tested one idea: a company the owner refuses in writing should end as `declined`. The CRM did end that way, inside the graded phase, and MW-17 was still wrong. We kept the change because the record is now correct, and we claim no points for it. Details: [scored-5/REPORT.md](traces/sim-hours/scored-5/REPORT.md).
 

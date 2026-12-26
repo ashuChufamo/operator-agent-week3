@@ -89,3 +89,7 @@ Fixed after the run; the scored code is unchanged at `11c5323`. The evidence is 
 ## Found in the final sales week
 
 36. **An honest refusal was blocked (t22).** The claim filter took "our security certifications" in a sentence that says we do not offer SOC 2 for a claim. The customer got no reply; the owner was told. **Not fixed:** found after the last scored run, and we kept the scored code unchanged. The repair is to check whether the sentence denies the word, and to hand the draft to the owner if it is blocked.
+
+## Found through the platform team
+
+37. **Approval requests carried the wrong subject.** The tool description did not say what a subject must be, and we put our own request name there. The platform team confirmed on 26 December that it must be the CRM `lead_id` and nothing else. All ten requests in runs 2 to 5 were wrong. We should have noticed that a discount, a public post and a small-company exception all drew the same standard refusal, and asked sooner. Now the subject is the lead id, our own name and all terms go in the reason, a decision counts only for the request id it names, and a request without a CRM lead, such as a public post, is not sent. Guard: `tests/test_approval_contract.py`.
