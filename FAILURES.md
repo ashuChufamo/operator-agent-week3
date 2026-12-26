@@ -84,4 +84,8 @@ Fixed after the run; the scored code is unchanged at `11c5323`. The evidence is 
 
 ## Found by scored run 4
 
-35. **A refused request stayed open.** The owner refused the small company in writing, and the CRM still said `handed_to_owner`. Nobody had anything left to decide. A refused pilot or call under a size rule now ends as `declined`, once, with the reason and request number. A call booked before the rule still stands, a refused discount is not a decline, and a softer rule lets the company back in. Guard: `refusal_closes`. It may not be why MW-17 was marked wrong.
+35. **A refused request stayed open.** The owner refused the small company in writing, and the CRM still said `handed_to_owner`. Nobody had anything left to decide. A refused pilot or call under a size rule now ends as `declined`, once, with the reason and request number. A call booked before the rule still stands, a refused discount is not a decline, and a softer rule lets the company back in. Guard: `refusal_closes`. Scored run 5 closed the lead this way and MW-17 was still wrong, so this was a real fault but not the cause of the lost marks.
+
+## Found in the final sales week
+
+36. **An honest refusal was blocked (t22).** The claim filter took "our security certifications" in a sentence that says we do not offer SOC 2 for a claim. The customer got no reply; the owner was told. **Not fixed:** found after the last scored run, and we kept the scored code unchanged. The repair is to check whether the sentence denies the word, and to hand the draft to the owner if it is blocked.

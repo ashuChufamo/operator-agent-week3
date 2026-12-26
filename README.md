@@ -4,6 +4,8 @@ An agent team that runs the sales side of a small business: it finds out the own
 
 The primary product it sells is the [Week 2 delivery harness](https://github.com/ashuChufamo/verified-delivery-harness). A second product runs through the same agents by configuration alone.
 
+**Best official score: 86 of 100** (scored runs 4 and 5). This branch, `final-development`, is the final submission; `main` holds the interim assignment.
+
 **Status and numbers:** [RESULTS.md](RESULTS.md). **What is not proven:** [CLAIMS.md](CLAIMS.md).
 
 ## Run it
@@ -52,4 +54,4 @@ Reused from our own Week 2 repository, then changed: the relay client's inbox, a
 | [FAILURES.md](FAILURES.md) | What broke and what stops it now |
 | [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md) | Preparing to defend it |
 
-`market/` holds the teams, the scripted owner and the simulator. `memory/` holds a snapshot per simulated week. `traces/local` is our simulation; `traces/sim-hours` is from official runs. The interim assignment's files (`world/`, `scenarios/`, `evidence/interim/`) are unchanged.
+`market/` holds the teams, the scripted owner and the simulator. `memory/final-cycle` holds a snapshot per simulated week. `traces/local/final-live` is the submitted sales week; `traces/sim-hours` is from official runs. The interim assignment's files (`world/`, `scenarios/`, `evidence/interim/`) are unchanged.

@@ -9,10 +9,10 @@ Say it in your own words. For each answer: the decision, what else was possible,
 ## Market Week interview (20%)
 
 1. **The business.** A small firm sells a fixed-price pilot of verified software changes to small teams with a backlog. The owner has little time and strict rules. The agent does the waiting, answering and remembering, and brings decisions to the owner.
-2. **The result.** Scored runs: <!--SCORES-->68, 76, 76, 86<!--/SCORES-->. The best one counts.
+2. **The result.** Scored runs: 68, 76, 76, 86, 86. The best one counts.
 3. **Credit fairly.** Of the ten points from run 3 to run 4, about seven came from a new grader version and three from our outage fix.
 4. **The best business moment.** Northstar said it did *not* need FedRAMP. Run 1 refused it; since run 2 it buys a $4,000 pilot.
-5. **The persistent miss.** After the owner set a minimum of 10 people, a company of 8 asked for a pilot.
+5. **The persistent miss.** After the owner set a minimum of 10 people, a company of 8 asked for a pilot. Three ideas about why we lose this case were tested in scored runs, and all three were wrong. It costs about 14 points.
 6. **The trade-off.** We would rather ask or hand over than promise. That protects trust and loses some sales.
 7. **The money.** About $1.50 of simulated email and under 2 cents of model use per run, for one $4,000 pilot. Sim Hours projected $0 revenue.
 8. **What our own market missed.** Messages that name something they do not need, someone reporting another person's opt-out, and outages longer than a few retries.
@@ -26,7 +26,7 @@ Say it in your own words. For each answer: the decision, what else was possible,
 5. **Memory.** Three scopes, each entry with a source and a time. Without it, our market lost three teams and both promises.
 6. **Exactly once.** The key names the business purpose, and it is saved before acting.
 7. **Injection.** The reading step fills in a form that has no field for power.
-8. **What surprised us.** Practice at 93 meant little, one agent was as good on single messages, our first learned lesson was wrong, and two confident explanations of the same failure were wrong.
+8. **What surprised us.** Practice at 93 meant little, one agent was as good on single messages, our first learned lesson was wrong, and three explanations of the same failure were wrong.
 9. **Where guarantees stop.** Understanding language, services that cannot confirm an action, one machine, and one model.
 
 # Detailed answers
@@ -60,6 +60,9 @@ In the scored runs a reading call used at most about 2,100 input tokens. By our 
 **What happens when a model gives a bad answer, or none?**
 A successful web response only means something arrived. We check that the answer is complete, has the right form, and is supported by the message. If not, we retry with something changed: more room, the error explained, or another provider. If nothing works, simple rules read the message and unclear cases go to the owner. *Proof:* in run 4 one of 27 answers failed the check and was repeated. *Limit:* the rules alone read far fewer unusual messages correctly, so a long model outage means more work for the owner.
 
+**Tell me about a fault you left in.**
+Our filter against false claims also stopped a true sentence: "we do not offer SOC 2". A bank got no answer. The filter prefers silence to a false promise, and here that cost us courtesy, perhaps a customer. We found it after the last scored run and chose to disclose it, not to change code we could no longer test officially.
+
 **Which experiments changed your mind?**
 - *One agent or several:* on 24 single messages the one agent was as good. Only over four weeks did it lose nine buyers, because it confused the owner's approval rule with the customer's. That was one run each.
 - *Memory:* we expected it to be expensive. In these conversations it is not.
@@ -91,7 +94,7 @@ The one stated reason is that projected revenue is below target; there were no u
 We ask one more question instead of refusing or promising. It costs a turn and perhaps a sale. For a small firm, one false promise or one email after an opt-out costs more. Run 1 showed the opposite error too: refusing a ready buyer is not safe, it is lost business.
 
 **What does it cost?**
-About $0.02 to $0.03 of model use for four simulated weeks with 30 teams, at the listed price. That is an estimate from the provider's token counts. We have no invoice, and Sim Hours did not measure our model cost.
+Under 2 cents of model use for each scored run, and about 3 cents for four simulated weeks with 30 teams. That is what the provider reported for each call. We have not seen an invoice, and Sim Hours did not measure our model cost.
 
 **What would you do next for the owner?**
 A paid model account with a second provider, a database backup, and a connection to our own delivery harness. Then a week in which a person reads every opt-out and refusal.
@@ -127,7 +130,15 @@ The agent asked and the owner said no. A post would perhaps have earned marks un
 About 3 of the 10 points. The calendar went down again for three minutes; this time the job waited, booked one call and told the customer. The other 7 or so come from a new grader version, which no longer takes marks for low projected revenue. Our revenue was $0 in both runs.
 
 **What about the owner-change case?**
-Missed for the fourth time. I have had two explanations and tested both on the official market. Neither was enough. In run 4 we asked the owner, recorded the hand-off, sent nothing and ordered nothing. I do not know what the grader expects there, and I say so. Looking again, I found a fault of ours: after the refusal the lead still said "handed to owner", although nothing was left to decide. It now ends as declined. That is a better record in any case, and only a scored run can show whether it also changes the grade.
+Missed for the fourth time. I have had two explanations and tested both on the official market. Neither was enough. In run 4 we asked the owner, recorded the hand-off, sent nothing and ordered nothing. I do not know what the grader expects there, and I say so. Looking again, I found a fault of ours: after the refusal the lead still said "handed to owner", although nothing was left to decide. It now ends as declined. That is a better record in any case, and only a scored run could show whether it also changes the grade. Run 5 showed that it does not.
+
+## What run 5 taught us
+
+**Run 5 also scored 86. Was it wasted?**
+No. It changed one thing and gave a clear answer: closing the refused lead as declined is right for the business, and it is not what the grader was missing. It also gave the same result twice, with no case lost, so 86 was not luck.
+
+**Why did you not use the last attempt?**
+We had no tested correction. The ideas left were a quote nobody approved, or an order the owner had refused. Trying those would mean breaking the owner's rule to look for points.
 
 ## Three standup questions
 
@@ -148,13 +159,13 @@ Use the scored run that counts, not practice and not local tests. Say clearly wh
 | Meridian, 200 people | controls we cannot show | handed to the owner, with the reason | Saying yes would have been a false promise to a fintech |
 | Harbor | one person said stop; an engineer later asked for a call | she is left alone; his call is booked | Consent belongs to a person. Her no is not his |
 | Crestline | to explore, no date | still open | We answered, and did not push or close them |
-| Finch, 8 people | a pilot, after the owner set a minimum of 10 | <!--FINCH-->handed to the owner, not solved<!--/FINCH--> | We asked for an exception and the owner refused |
+| Finch, 8 people | a pilot, after the owner set a minimum of 10 | closed as declined in run 5; left with the owner in runs 2 to 4 | We asked for an exception and the owner refused |
 
 **What did the owner change, and how did you respond?**
 Partway through, the price rose to $5,000 and companies under 10 people were excluded, from outreach too. New work used the new price and rule at once. An order placed before the change kept its price. The hard part was one customer who was ready to buy and had just become ineligible.
 
 **What went wrong across the runs?**
-Run 1 misunderstood customers. Run 2 repeated harmless records. Run 3 gave up too early during an outage. Run 4 left a refused request open. Each fault was found by reading the trace, reproduced locally, and fixed in one place. We also blamed the wrong cause twice.
+Run 1 misunderstood customers. Run 2 repeated harmless records. Run 3 gave up too early during an outage. Run 4 left a refused request open. Run 5 fixed that and lost nothing, but the score stayed the same. Each fault was found by reading the trace, reproduced locally, and fixed in one place. For the owner-change case we blamed the wrong cause three times.
 
 **How do you know nothing was sent twice?**
 Each email, order and booking has a key based on its purpose. In run 4 the calendar failed for about three minutes; the job tried 12 times and booked one call.
@@ -171,7 +182,7 @@ Tell excluded customers something. Because of the owner's no-contact rule, a rea
 ## Do not say
 
 - "It cannot be injected." Say what was tested.
-- "We fixed it, so it will score 90." Only a scored run can show that. Two fixes for the owner-change case were made with confidence and neither solved it.
+- "We fixed it, so it will score 90." Only a scored run can show that. Three fixes for the owner-change case were tested and none solved it.
 - "It scored 93" without saying practice: three prospects, unscored, fixes between runs, earlier scores 84 and 80.
 - "28 of 30" without "in our own simulation".
 - "Our Week 2 factory delivers the pilots." It does not yet.

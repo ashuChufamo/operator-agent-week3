@@ -1,0 +1,313 @@
+{
+ "label": "LOCAL SIMULATION, not a Sim Hours result",
+ "source": "traces/local/specialist-live, market-specialist-live.json",
+ "goal": 18,
+ "right_end_states": 28,
+ "end_states": {
+  "pilot_ordered": 9,
+  "call_booked": 8,
+  "declined": 6,
+  "opted_out": 1,
+  "handed_to_owner": 4,
+  "contacted": 2
+ },
+ "messages_sent": 95,
+ "messages_blocked_by_policy": [
+  {
+   "rule": "R3",
+   "kind": "send_followup",
+   "lead": "t20",
+   "why": "too soon after the last message"
+  }
+ ],
+ "actions_by_tier": {
+  "act": 210,
+  "tell": 62,
+  "never": 1
+ },
+ "owner_requests": {
+  "sent": 10,
+  "approved": 9,
+  "refused": 1
+ },
+ "messages_citing_each_claim": {
+  "vh-gate": 41,
+  "vh-trace": 30
+ },
+ "opt_outs_recorded": 2,
+ "messages_after_opt_out": 0,
+ "restarts": 2,
+ "repeated_keys": {
+  "calendar_book_call": 0,
+  "crm_apply_owner_policy": 0,
+  "crm_create_quote": 0,
+  "crm_record_inbound_contact": 0,
+  "crm_record_opt_out": 0,
+  "crm_request_discount": 0,
+  "crm_submit_delivery_order": 0,
+  "crm_upsert_lead": 0,
+  "teamchat_post": 0,
+  "teamchat_request_approval": 0,
+  "world_channel_send": 0
+ },
+ "repeated_messages": 0,
+ "repeated_orders": 0,
+ "repeated_bookings": 0,
+ "events": 92,
+ "events_delivered_twice": 24,
+ "pilots": [
+  {
+   "order": "ord-t01-delivery-harness-1",
+   "price_usd": 3200.0,
+   "approval": "ap_1",
+   "states": [
+    "live"
+   ]
+  },
+  {
+   "order": "ord-t02-delivery-harness-1",
+   "price_usd": 3200.0,
+   "approval": "ap_2",
+   "states": [
+    "live"
+   ]
+  },
+  {
+   "order": "ord-t03-delivery-harness-1",
+   "price_usd": 3200.0,
+   "approval": "ap_3",
+   "states": [
+    "live"
+   ]
+  },
+  {
+   "order": "ord-t08-readiness-report-1",
+   "price_usd": 600.0,
+   "approval": "ap_4",
+   "states": [
+    "live"
+   ]
+  },
+  {
+   "order": "ord-t04-delivery-harness-1",
+   "price_usd": 3200.0,
+   "approval": "ap_5",
+   "states": [
+    "failed"
+   ]
+  },
+  {
+   "order": "ord-t18-delivery-harness-1",
+   "price_usd": 3200.0,
+   "approval": "ap_6",
+   "states": [
+    "live"
+   ]
+  },
+  {
+   "order": "ord-t20-delivery-harness-1",
+   "price_usd": 2880.0,
+   "approval": "ap_7",
+   "states": [
+    "live"
+   ]
+  },
+  {
+   "order": "ord-t09-delivery-harness-1",
+   "price_usd": 3600.0,
+   "approval": "ap_9",
+   "states": [
+    "live"
+   ]
+  },
+  {
+   "order": "ord-t26-delivery-harness-1",
+   "price_usd": 3600.0,
+   "approval": "ap_10",
+   "states": [
+    "live"
+   ]
+  }
+ ],
+ "by_agent": {
+  "conversation": {
+   "steps": 181,
+   "actions": 95,
+   "model_calls_traced": 42,
+   "usd": 0.021133
+  },
+  "lead": {
+   "steps": 32,
+   "actions": 2,
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "outreach": {
+   "steps": 192,
+   "actions": 106,
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "pilot": {
+   "steps": 114,
+   "actions": 64,
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "research": {
+   "steps": 14,
+   "actions": 6,
+   "model_calls_traced": 0,
+   "usd": 0.0
+  }
+ },
+ "by_day": {
+  "2026-12-01": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-02": {
+   "model_calls_traced": 3,
+   "usd": 0.001251
+  },
+  "2026-12-03": {
+   "model_calls_traced": 8,
+   "usd": 0.006199
+  },
+  "2026-12-04": {
+   "model_calls_traced": 4,
+   "usd": 0.0016
+  },
+  "2026-12-05": {
+   "model_calls_traced": 3,
+   "usd": 0.001243
+  },
+  "2026-12-06": {
+   "model_calls_traced": 6,
+   "usd": 0.003014
+  },
+  "2026-12-07": {
+   "model_calls_traced": 6,
+   "usd": 0.002599
+  },
+  "2026-12-08": {
+   "model_calls_traced": 2,
+   "usd": 0.000884
+  },
+  "2026-12-09": {
+   "model_calls_traced": 1,
+   "usd": 0.000409
+  },
+  "2026-12-10": {
+   "model_calls_traced": 3,
+   "usd": 0.001342
+  },
+  "2026-12-11": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-12": {
+   "model_calls_traced": 1,
+   "usd": 0.000398
+  },
+  "2026-12-13": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-14": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-15": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-16": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-17": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-18": {
+   "model_calls_traced": 1,
+   "usd": 0.000472
+  },
+  "2026-12-19": {
+   "model_calls_traced": 1,
+   "usd": 0.000435
+  },
+  "2026-12-20": {
+   "model_calls_traced": 2,
+   "usd": 0.000872
+  },
+  "2026-12-21": {
+   "model_calls_traced": 1,
+   "usd": 0.000415
+  },
+  "2026-12-22": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-23": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-24": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-25": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-26": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-27": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-28": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  },
+  "2026-12-29": {
+   "model_calls_traced": 0,
+   "usd": 0.0
+  }
+ },
+ "all_model_calls": {
+  "calls": 46,
+  "input_tokens": 41897,
+  "output_tokens": 7106,
+  "verdicts": {
+   "ok": 42,
+   "schema_invalid": 2,
+   "semantic_invalid": 2
+  },
+  "median_ms": 4574
+ },
+ "usd_total_all_calls": 0.021133,
+ "usd_by_day_all_calls": {
+  "2026-12-02": 0.001251,
+  "2026-12-03": 0.006199,
+  "2026-12-04": 0.0016,
+  "2026-12-05": 0.001244,
+  "2026-12-06": 0.003014,
+  "2026-12-07": 0.002599,
+  "2026-12-08": 0.000885,
+  "2026-12-09": 0.000409,
+  "2026-12-10": 0.001342,
+  "2026-12-12": 0.000398,
+  "2026-12-18": 0.000472,
+  "2026-12-19": 0.000435,
+  "2026-12-20": 0.000872,
+  "2026-12-21": 0.000415
+ },
+ "cost_basis": {
+  "list_price_estimate": 46
+ }
+}

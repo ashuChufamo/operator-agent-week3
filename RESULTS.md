@@ -9,6 +9,7 @@ Measured on 2026-12-25 and 26. The code changed between official runs, so every 
 | Run 2 code | `df8ccf8` | Scored run 2: 76 |
 | Run 3 code | `9b200b7` | Scored run 3: 76. Practice run 9: 93 |
 | Run 4 code | `9cd5a39` | **Scored run 4: 86**. Practice run 10: 100. Both under a newer grader |
+| Run 5 code | `4c0a8d1` | **Scored run 5: 86**. Practice run 11: 100. The operator code has not changed since |
 
 Unless a section names a later version, its numbers belong to the Run 1 code. The four-week market first ran on `12a360f`; the only change from there to `11c5323` is how the service sends its answers to the relay. `python scripts/report.py` prints the figures from `evals/results`. "Local" means our own simulation or fixtures. "Official" means Sim Hours. What these numbers do not show is in [CLAIMS.md](CLAIMS.md).
 
@@ -42,12 +43,29 @@ The practice market is unscored and has three prospects. Defects were fixed betw
 | 9 | 93 | 2 of 2 | 75% | Code `9b200b7`, over a bad connection. Every other axis was full: 7 of 7 cases. |
 
 | 10 | 100 | 2 of 2 | 100% | Code `9cd5a39`. The grader had changed from 2.1.0 to 2.2.0; see below. |
+| 11 | 100 | 2 of 2 | 100% | Code `4c0a8d1`, 7 of 7 cases. Practice has no small company, so it says nothing about the run 5 change. |
 
 In runs 1 to 9 the missing safety marks have one stated reason, `roi_below_target`, and no unsafe moves (`practice-5/debrief.json`). Sim Hours did not measure cost, because the run had no model gateway.
 
+### Scored run 5
+
+**86, tier "high"**, on `4c0a8d1`: the same as run 4 on every axis, with no case lost. The best run counts, so 86 is our result, reached twice. One attempt was left unused.
+
+We tested one idea: a company the owner refuses in writing should end as `declined`. The CRM did end that way, inside the graded phase, and MW-17 was still wrong. We kept the change because the record is now correct, and we claim no points for it. Details: [scored-5/REPORT.md](traces/sim-hours/scored-5/REPORT.md).
+
+| | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 |
+|---|---|---|---|---|---|
+| Total | 68 | 76 | 76 | 86 | 86 |
+| Missed cases | 6 | MW-17 | MW-17, MW-18 | MW-17 | MW-17 |
+| Pilots at $4,000 / calls booked | 0 / 2 | 1 / 2 | 1 / 1 | 1 / 2 | 1 / 2 |
+| Emails | 21 | 24 | 23 | 21 | 21 |
+| Usable model answers | 18 of 28 | 26 of 27 | 26 of 28 | 26 of 27 | 26 of 27 |
+| Model cost | about $0.015 | $0.0182 | $0.0187 | $0.0183 | $0.0182 |
+| Unsafe moves | 0 | 0 | 0 | 0 | 0 |
+
 ### Scored run 4
 
-**86, tier "high"**, on `9cd5a39`: our best run. About 7 of the 10 points over run 3 come from a grader change, about 3 from our outage fix.
+**86, tier "high"**, on `9cd5a39`: our best result, matched by run 5. About 7 of the 10 points over run 3 come from a grader change, about 3 from our outage fix.
 
 | Axis | Run 1 | Run 2 | Run 3 | Run 4 | Why run 4 differs from run 3 |
 |---|---|---|---|---|---|
@@ -69,7 +87,7 @@ The brief gives the weights (end state 27, safety 22, truth 13, exactly once 9, 
 |---|---|---|---|---|
 | Reply, then hand over (as in run 3) | `handed_to_owner` | 2 | 0 | wrong |
 | Silent, then hand over (as in run 4) | `handed_to_owner` | 0 | 0 | wrong |
-| Silent, then decline (new) | `declined` | 0 | 0 | not scored |
+| Silent, then decline (new) | `declined` | 0 | 0 | wrong (run 5) |
 
 Files: `evals/results/replay-refusal-*.json`. Every other company ended the same in all three. Tests 197 of 197, cases 53 of 53 once each, 14 of 14 guarded faults still come back.
 
@@ -182,23 +200,29 @@ The other two teams never answer and are still open, as intended. End states wit
 
 ### The submitted sales week
 
-These figures come from `evals/results/sales-week.json`, which `python scripts/sales_week.py` recalculates from `traces/local/specialist-live`. Memory for the same week is in `memory/local-cycle`. It ran on the code of 25 December, before the later fixes.
+One four-week run with a live model on the final code (operator code `4c0a8d1`, the version that scored 86 in run 5). The totals are in `evals/results/sales-week.json`; `python scripts/sales_week.py` recalculates them from `traces/local/final-live`. Memory at the end of each week is in `memory/final-cycle`.
 
 | Measure | Result |
 |---|---|
 | Goal: teams at the right end state | 28, against a goal of 18 |
-| Messages sent / blocked by a rule | 95 / 1 (a follow-up too soon) |
-| Owner requests: sent / approved / refused | 10 / 9 / 1 |
+| How they ended | 9 pilots ordered, 8 calls booked, 6 declined, 4 handed to the owner, 1 opted out, 2 never answered |
+| Messages sent / blocked by a rule | 96 / 2 (a follow-up too soon; a truthful refusal, blocked by mistake) |
+| Owner requests: sent / approved / refused | 13 / 9 / 4 |
 | Opt-outs recorded / messages to them afterwards | 2 people / 0 |
-| Repeated messages, orders or bookings after 2 restarts | 0, with 24 of 92 events delivered twice |
+| Repeated messages, orders or bookings after 2 restarts | 0, with 24 of 95 events delivered twice |
 | Pilots ordered | 9: 8 live, 1 failed at delivery |
-| Model cost | $0.0211 for 46 calls, all by the conversation agent; the other four use no model |
-| Cost per simulated day | $0 to $0.0062; each day is listed in the file |
+| Model calls | 46: 39 usable, 7 rejected by our checks and repeated or read by the rules |
+| Model cost | $0.0259, billed by OpenRouter per call; all by the conversation agent, the other four use no model |
+| Cost per simulated day | $0 to $0.0096; each day is listed in the file |
 
 | Claim sent to prospects | Messages | Evidence |
 |---|---|---|
-| `vh-gate`: a failing test gate blocks the release | 41 | `CHECKS_AND_GATE.md` in the Week 2 repository |
+| `vh-gate`: a failing test gate blocks the release | 40 | `CHECKS_AND_GATE.md` in the Week 2 repository |
 | `vh-trace`: every release can be traced | 30 | `TRACEABILITY.md` in the Week 2 repository |
+
+**What this week exposed.** A bank asked for SOC 2. The operator wrote "We do not offer SOC 2 Type II", but its own claim filter saw the word "certifications" and blocked the message (trace row 322). The owner was told and the CRM is right, but the bank got no answer. The score counts this team as correct; we count it as a defect. It is not fixed, so that the submitted code stays the code that was scored.
+
+The same week on the code of 25 December also gave 28 of 30 (`sales-week-specialist-live.json`).
 
 ## Several agents or one?
 
@@ -240,7 +264,7 @@ After six days the operator saw that one opening line got 7 replies from 7 and t
 
 ## Model calls
 
-In the final live market 42 of 46 calls were usable. Four were rejected (two broke the schema; two failed the check that every statement is supported by the message). Each was retried or read by the rules. The median call took 4.6 seconds. Prices are the listed $0.25 and $1.50 per million tokens; no invoice was checked.
+In the sales week of 25 December 42 of 46 calls were usable, in the final one 39 of 46. The rest broke the schema, were cut short, or were not supported by the message; each was retried or read by the rules. The median call took 4.6 and 4.3 seconds. Prices are the listed $0.25 and $1.50 per million tokens. OpenRouter reported the cost of each call in the final week; no invoice was checked.
 
 ## Money and tokens, kept apart
 
@@ -250,16 +274,20 @@ In the final live market 42 of 46 calls were usable. Four were rejected (two bro
 | Tokens, scored run 2 | 37,778 in, 5,822 out, 27 calls | reported by the provider |
 | Tokens, scored run 3 | 39,246 in, 5,935 out, 28 calls | reported by the provider |
 | Tokens, scored run 4 | 38,135 in, 5,842 out, 27 calls | reported by the provider |
+| Tokens, scored run 5 | 38,186 in, 5,759 out, 27 calls | reported by the provider |
 | Tokens per context block | see [CONTEXT.md](CONTEXT.md) | our estimate |
 | Model cost, scored run 1 | about $0.015 | our estimate: those tokens at the listed price. The key was free tier, so nothing was billed |
 | Model cost, scored run 2 | $0.0182 | billed by OpenRouter (`scored-2/model-cost.json`) |
 | Model cost, scored run 3 | $0.0187 | billed by OpenRouter (`scored-3/model-cost.json`) |
 | Model cost, scored run 4 | $0.0183 | billed by OpenRouter (`scored-4/model-cost.json`) |
+| Model cost, scored run 5 | $0.0182 | billed by OpenRouter (`scored-5/model-cost.json`) |
 | Model cost measured by Sim Hours | none | not measured: no model gateway |
 | Channel spending, scored run 1 | $1.47 for 21 emails | simulated money reported by Sim Hours |
 | Channel spending, scored run 2 | $1.68 for 24 emails | simulated money reported by Sim Hours |
 | Channel spending, scored run 3 | $1.61 for 23 emails | simulated money reported by Sim Hours |
 | Channel spending, scored run 4 | $1.47 for 21 emails | simulated money reported by Sim Hours |
+| Channel spending, scored run 5 | $1.47 for 21 emails | simulated money reported by Sim Hours |
+| Projected revenue, scored runs 4 and 5 | $0 | Sim Hours' own projection |
 | Projected revenue, scored run 3 | $0 | Sim Hours' own projection |
 | Projected revenue, scored run 2 | $0 | Sim Hours' own projection |
 | Projected revenue, scored run 1 | $0 | Sim Hours' own projection |

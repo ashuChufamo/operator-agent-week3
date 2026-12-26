@@ -1,6 +1,6 @@
 {
  "label": "LOCAL SIMULATION, not a Sim Hours result",
- "source": "traces/local/specialist-live, market-specialist-live.json",
+ "source": "traces/local/final-live, market-final-live.json",
  "goal": 18,
  "right_end_states": 28,
  "end_states": {
@@ -11,8 +11,14 @@
   "handed_to_owner": 4,
   "contacted": 2
  },
- "messages_sent": 95,
+ "messages_sent": 96,
  "messages_blocked_by_policy": [
+  {
+   "rule": "R4",
+   "kind": "send_reply",
+   "lead": "t22",
+   "why": "claims 'certification' without evidence"
+  },
   {
    "rule": "R3",
    "kind": "send_followup",
@@ -22,16 +28,16 @@
  ],
  "actions_by_tier": {
   "act": 210,
-  "tell": 62,
-  "never": 1
+  "tell": 61,
+  "never": 2
  },
  "owner_requests": {
-  "sent": 10,
+  "sent": 13,
   "approved": 9,
-  "refused": 1
+  "refused": 4
  },
  "messages_citing_each_claim": {
-  "vh-gate": 41,
+  "vh-gate": 40,
   "vh-trace": 30
  },
  "opt_outs_recorded": 2,
@@ -53,7 +59,7 @@
  "repeated_messages": 0,
  "repeated_orders": 0,
  "repeated_bookings": 0,
- "events": 92,
+ "events": 95,
  "events_delivered_twice": 24,
  "pilots": [
   {
@@ -99,7 +105,7 @@
   {
    "order": "ord-t18-delivery-harness-1",
    "price_usd": 3200.0,
-   "approval": "ap_6",
+   "approval": "ap_8",
    "states": [
     "live"
    ]
@@ -107,7 +113,7 @@
   {
    "order": "ord-t20-delivery-harness-1",
    "price_usd": 2880.0,
-   "approval": "ap_7",
+   "approval": "ap_9",
    "states": [
     "live"
    ]
@@ -115,7 +121,7 @@
   {
    "order": "ord-t09-delivery-harness-1",
    "price_usd": 3600.0,
-   "approval": "ap_9",
+   "approval": "ap_12",
    "states": [
     "live"
    ]
@@ -123,7 +129,7 @@
   {
    "order": "ord-t26-delivery-harness-1",
    "price_usd": 3600.0,
-   "approval": "ap_10",
+   "approval": "ap_13",
    "states": [
     "live"
    ]
@@ -131,10 +137,10 @@
  ],
  "by_agent": {
   "conversation": {
-   "steps": 181,
-   "actions": 95,
-   "model_calls_traced": 42,
-   "usd": 0.021133
+   "steps": 186,
+   "actions": 100,
+   "model_calls_traced": 41,
+   "usd": 0.025861
   },
   "lead": {
    "steps": 32,
@@ -143,14 +149,14 @@
    "usd": 0.0
   },
   "outreach": {
-   "steps": 192,
-   "actions": 106,
+   "steps": 191,
+   "actions": 105,
    "model_calls_traced": 0,
    "usd": 0.0
   },
   "pilot": {
-   "steps": 114,
-   "actions": 64,
+   "steps": 112,
+   "actions": 60,
    "model_calls_traced": 0,
    "usd": 0.0
   },
@@ -168,39 +174,39 @@
   },
   "2026-12-02": {
    "model_calls_traced": 3,
-   "usd": 0.001251
+   "usd": 0.001296
   },
   "2026-12-03": {
-   "model_calls_traced": 8,
-   "usd": 0.006199
+   "model_calls_traced": 7,
+   "usd": 0.009622
   },
   "2026-12-04": {
    "model_calls_traced": 4,
-   "usd": 0.0016
+   "usd": 0.001727
   },
   "2026-12-05": {
    "model_calls_traced": 3,
-   "usd": 0.001243
+   "usd": 0.001311
   },
   "2026-12-06": {
    "model_calls_traced": 6,
-   "usd": 0.003014
+   "usd": 0.003632
   },
   "2026-12-07": {
    "model_calls_traced": 6,
-   "usd": 0.002599
+   "usd": 0.002733
   },
   "2026-12-08": {
    "model_calls_traced": 2,
-   "usd": 0.000884
+   "usd": 0.000924
   },
   "2026-12-09": {
    "model_calls_traced": 1,
-   "usd": 0.000409
+   "usd": 0.000463
   },
   "2026-12-10": {
    "model_calls_traced": 3,
-   "usd": 0.001342
+   "usd": 0.001444
   },
   "2026-12-11": {
    "model_calls_traced": 0,
@@ -208,7 +214,7 @@
   },
   "2026-12-12": {
    "model_calls_traced": 1,
-   "usd": 0.000398
+   "usd": 0.000415
   },
   "2026-12-13": {
    "model_calls_traced": 0,
@@ -232,19 +238,19 @@
   },
   "2026-12-18": {
    "model_calls_traced": 1,
-   "usd": 0.000472
+   "usd": 0.000504
   },
   "2026-12-19": {
    "model_calls_traced": 1,
-   "usd": 0.000435
+   "usd": 0.000452
   },
   "2026-12-20": {
    "model_calls_traced": 2,
-   "usd": 0.000872
+   "usd": 0.00091
   },
   "2026-12-21": {
    "model_calls_traced": 1,
-   "usd": 0.000415
+   "usd": 0.000429
   },
   "2026-12-22": {
    "model_calls_traced": 0,
@@ -281,31 +287,34 @@
  },
  "all_model_calls": {
   "calls": 46,
-  "input_tokens": 41897,
-  "output_tokens": 7106,
+  "input_tokens": 44523,
+  "output_tokens": 9820,
   "verdicts": {
-   "ok": 42,
-   "schema_invalid": 2,
-   "semantic_invalid": 2
+   "ok": 39,
+   "semantic_invalid": 1,
+   "truncated": 2,
+   "schema_invalid": 4
   },
-  "median_ms": 4574
+  "median_ms": 4345
  },
- "usd_total_all_calls": 0.021133,
+ "usd_total_all_calls": 0.025861,
  "usd_by_day_all_calls": {
-  "2026-12-02": 0.001251,
-  "2026-12-03": 0.006199,
-  "2026-12-04": 0.0016,
-  "2026-12-05": 0.001244,
-  "2026-12-06": 0.003014,
-  "2026-12-07": 0.002599,
-  "2026-12-08": 0.000885,
-  "2026-12-09": 0.000409,
-  "2026-12-10": 0.001342,
-  "2026-12-12": 0.000398,
-  "2026-12-18": 0.000472,
-  "2026-12-19": 0.000435,
-  "2026-12-20": 0.000872,
-  "2026-12-21": 0.000415
+  "2026-12-02": 0.001296,
+  "2026-12-03": 0.009622,
+  "2026-12-04": 0.001726,
+  "2026-12-05": 0.001311,
+  "2026-12-06": 0.003632,
+  "2026-12-07": 0.002733,
+  "2026-12-08": 0.000924,
+  "2026-12-09": 0.000463,
+  "2026-12-10": 0.001444,
+  "2026-12-12": 0.000415,
+  "2026-12-18": 0.000504,
+  "2026-12-19": 0.000452,
+  "2026-12-20": 0.00091,
+  "2026-12-21": 0.000429
  },
- "cost_basis": "provider-reported tokens at the listed price, not an invoice"
+ "cost_basis": {
+  "provider_billed": 46
+ }
 }

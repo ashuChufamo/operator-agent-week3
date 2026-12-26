@@ -153,5 +153,43 @@
     "max": 95
    }
   }
+ },
+ "scored-5": {
+  "calls": 27,
+  "usable": 26,
+  "input_tokens": 38186,
+  "output_tokens": 5759,
+  "largest_input": 2067,
+  "provider_input_over_our_estimate": 1.25,
+  "median_ms": 1022,
+  "providers": {
+   "openrouter": 27
+  },
+  "conversation_blocks_est": {
+   "memory": {
+    "mean": 171,
+    "max": 292
+   },
+   "commitments": {
+    "mean": 6,
+    "max": 52
+   },
+   "recent_messages": {
+    "mean": 383,
+    "max": 677
+   },
+   "claims": {
+    "mean": 182,
+    "max": 182
+   },
+   "product": {
+    "mean": 38,
+    "max": 38
+   },
+   "inbound": {
+    "mean": 38,
+    "max": 95
+   }
+  }
  }
 }

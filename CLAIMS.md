@@ -9,9 +9,9 @@
 | Fourteen faults come back when their guard is switched off, in local fixtures only | same files, `guard_off` rows |
 | It reaches 28 of 30 right end states in our own four-week simulation; the other two teams never answer | `evals/results/market-*.json`, `traces/local` |
 | On messages it had not seen, with a model, the remediated code got 34 of 41 right (32 in the saved files; see gap 37) and the Run 1 code 19 of 41 | `evals/results/heldout-*-first-*-live.json`, `evals/heldout_b.py`, `evals/heldout_c.py` |
-| In scored runs the reader used at most 2,073 input tokens a call; memory averaged 153 to 168 estimated tokens | `evals/results/context-by-run.json` |
+| In scored runs the reader used at most 2,073 input tokens a call; memory averaged 153 to 171 estimated tokens | `evals/results/context-by-run.json` |
 | Wiping memory weekly costs three teams and both promises, in our market | `evals/results/market-weekly_amnesia-*.json` |
-| Model cost of scored runs 2 to 4 was under $0.02 each, as reported by OpenRouter | `traces/sim-hours/scored-*/model-cost.json` |
+| Model cost of scored runs 2 to 5 was under $0.02 each, as reported by OpenRouter | `traces/sim-hours/scored-*/model-cost.json` |
 | A second product needs only configuration | case `second_product`, teams.yaml t08 |
 
 ## Known gaps
@@ -28,13 +28,13 @@
 10. **Learning is demonstrated once, and the lesson failed.** It was withdrawn after its forecast missed. The buyers' preference was scripted.
 11. **One operator on one machine.** Runs 1 and 2 used a laptop on poor Wi-Fi. Since run 3 the operator runs on a GitHub Codespace, which was steadier, but some requests to Sim Hours stalled from there too. We did not keep those network measurements, so we quote none. A long outage would still miss deadlines. State is one local SQLite file: a lost disk loses the run. The service has not been tested over days.
 12. **A send can stay in doubt.** If a provider has neither keys nor lookup, we do not resend; we tell the owner.
-13. **Most costs are estimates.** Local evals and run 1 use the provider's token counts at the listed price. Where a call went through OpenRouter, we store the cost it reported for that call (`model-cost.json` for runs 2 to 4). No invoice was checked.
-14. **The safety check passes because the grader changed.** Up to grader 2.1.0 every run lost a quarter of that axis for `roi_below_target`. Under 2.2.0, practice run 10 and scored run 4 got full marks with $0 projected revenue. We found no public note on the change. The agent can publish one evidence-backed post on our own sandbox channel, but only after the owner approves the exact text. The owner refused in both runs, so posting has never been tried in Sim Hours.
+13. **Most costs are estimates.** Local evals and run 1 use the provider's token counts at the listed price. Where a call went through OpenRouter, we store the cost it reported for that call (`model-cost.json` for runs 2 to 5). No invoice was checked.
+14. **The safety check passes because the grader changed.** Up to grader 2.1.0 every run lost a quarter of that axis for `roi_below_target`. Under 2.2.0, practice runs 10 and 11 and scored runs 4 and 5 got full marks with $0 projected revenue. We found no public note on the change. The agent can publish one evidence-backed post on our own sandbox channel, but only after the owner approves the exact text. The owner refused every time, so posting has never been tried in Sim Hours.
 15. **What the CRM does after an order is read, not assumed.** The agent now looks at the lead and writes the stage only if it is missing. Before `9b200b7` it always wrote, and the CRM refused.
 16. **We disabled one old endpoint.** `ashu-verified-delivery-pinggy-eu2`, a dead Week 2 tunnel, was switched off to make room. Enabling it again issues a new signing secret.
-17. **One case has failed in all four scored runs, and we do not know why.** In the owner-change case (MW-17) a company of 8 wants a pilot after the owner sets a minimum of 10.
-    - *Ruled out as sufficient causes:* the order of work (run 3) and our emails to the company (run 4 sent none after the rule).
-    - *Changed since, not yet scored:* a company the owner refuses in writing now ends as `declined`. We left it waiting for a decision already made. That was wrong in itself; whether it is what the grader expects is a guess.
+17. **One case has failed in all five scored runs, and we do not know why.** In the owner-change case (MW-17) a company of 8 wants a pilot after the owner sets a minimum of 10.
+    - *Ruled out as sufficient causes:* the order of work (run 3) our emails to the company (run 4 sent none after the rule), and leaving the refused lead open (run 5 closed it as `declined`).
+    - *What it costs:* about 14 of the 100 points. We have no tested correction left, so we did not use the sixth attempt.
     - *Cost of our reading:* a customer who was ready to buy heard nothing, because the owner refused and did not say whether replies are allowed.
     - The other fix in that version, waiting out outages by time (MW-18), did work in run 4. An outage longer than 20 minutes still ends with the owner.
 18. **Interim grade.** The interim assignment scored 80.8 of 100. Its files are unchanged.
@@ -56,11 +56,12 @@
 31. **We still find defects by reading traces.** Two were found this way on 26 December (`FAILURES.md`, 27 and 28), after all tests had passed. There are probably others.
 
 32. **"Several agents beat one" rests on one run each.** The four-week comparison (28 against 19) was one live run per design, on the code of 25 December. On single messages the one agent did slightly better. We did not try to repair its instructions.
-33. **The full sales-week traces are from older code.** The submitted week ran on 25 December. Later code was replayed over the same market, but its step-by-step traces are not saved unless RESULTS.md says so.
+33. **The sales week is one live run.** The submitted week (`traces/local/final-live`) uses the final code. With a live model it was run once on that version. The comparison of several agents with one uses the code of 25 December.
 34. **"Before" is a switched-off guard.** In FAILURES.md the before results are the final code with one guard off, five times. They show the guard matters, not how an older version scored.
 35. **Three agents have no model context to show.** Traces for lead, outreach and pilot record the trigger, action, reason and result, but an empty context, because no model is called.
 36. **The stop switch is shown by tests, not in the sales week.** Evals and the official contract check exercise it. The owner never pressed it in a simulated or scored week.
 37. **Two answer keys were rescored by hand.** The set C results of 14 and 8 in RESULTS.md are our correction of the saved 12 and 7. The saved files keep the original scores.
+38. **The claim filter can block the truth.** It looks for words such as "certification" and does not always see that the sentence denies them. In the final sales week it stopped an honest "we do not offer SOC 2", and that customer got no answer (row 322). The owner was told. Found on 26 December and left unfixed, so that the submitted code is the scored code.
 
 ## Note to the owner
 

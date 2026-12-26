@@ -47,7 +47,7 @@ Examples from run 1:
 | Northstar, first reply | 942 / 233 | 800 | 214, 59, 0 |
 | Northstar, last reply | 2,047 / 223 | 1,504 | 679, 279, 23 |
 
-The recent-message block stopped growing at its limit (700) while memory kept the older facts. Over the four scored runs memory averaged 153 to 168 estimated tokens a call, 292 at most; promises 6 to 17, 75 at most (`evals/results/context-by-run.json`). In our local market it averages under 5, because those conversations are short.
+The recent-message block stopped growing at its limit (700) while memory kept the older facts. Over the five scored runs memory averaged 153 to 171 estimated tokens a call, 292 at most; promises 6 to 17, 75 at most (`evals/results/context-by-run.json`). In our local market it averages under 5, because those conversations are short.
 
 The size limits are tested too: a message with too many promises is handed to a person and no call is made (cases `context_overflow` and `context_overflow_handed_over`), and planted secrets from other prospects never appear (`context_isolation`).
 
@@ -73,4 +73,4 @@ Everything lives in one database, so agents share facts by reading rows, not by 
 4. **Memory entries have scope, source, time and version.** A new value supersedes the old one. "Forget" erases the values and leaves a note of what was forgotten and why.
 5. **Three scopes:** `prospect` (one lead), `work` (orders, inbox position), `business` (owner answers, lessons). Agents list which scopes they may read and write, and code enforces it.
 
-Token sizes above are local estimates (characters ÷ 4). Provider-reported usage is kept separately; both are in [RESULTS.md](RESULTS.md). Memory snapshots for each simulated week are in `memory/local-cycle` (run 1 code) and `memory/remediated-cycle` (new code, during a model outage).
+Token sizes above are local estimates (characters ÷ 4). Provider-reported usage is kept separately; both are in [RESULTS.md](RESULTS.md). Memory snapshots for each simulated week are in `memory/final-cycle` (final code, the submitted week), `memory/local-cycle` (run 1 code) and `memory/remediated-cycle` (new code, during a model outage).
