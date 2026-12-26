@@ -68,7 +68,7 @@ One did and one did not, and we can say which. We predicted that removing unchan
 A customer asked for a call while the calendar was down. We allow six tries for any failure, and all six fell inside the outage. Run 2 passed the same case because its last try came a little later. So 91% was partly luck, and the real fault is counting tries when we should measure time.
 
 **What did running it elsewhere show?**
-We moved the operator to a cloud machine because we blamed our Wi-Fi. A comparison showed about 5% of requests to Sim Hours stalled from there too, and none to two other sites. The move helped, but the retries are what make the operator safe.
+We moved the operator to a cloud machine because we blamed our Wi-Fi. Some requests to Sim Hours stalled from there too, but not to other sites. The move helped, but the retries are what make the operator safe.
 
 **What did you change after run 3?**
 Outages are waited out by time, not by a number of tries. The owner's "no outreach" rule is enforced where messages leave, so no prompt or agent can skip it. Owner rules are asked for before the first event arrives.

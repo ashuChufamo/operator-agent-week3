@@ -70,7 +70,7 @@ Each agent is a registry record: role, instructions, context recipe, tools with 
 
 ## Decisions
 
-- **No LangGraph.** We need durable steps, resumable approvals and atomic claims in one transaction with business state. That is about 600 lines over SQLite (`operator.py`, `store.py`). LangGraph would give checkpoints but not the shared transaction. Cost: we maintain it ourselves.
+- **No LangGraph.** We need durable steps, resumable approvals and atomic claims in one transaction with business state. That is about 670 lines over SQLite (`operator.py`, `store.py`). LangGraph would give checkpoints but not the shared transaction. Cost: we maintain it ourselves.
 - **One worker.** The live world handles one call at a time and a parallel call timed out in our probe. Priorities matter more than threads: replies and orders go before first messages, and questions (about 20 s each) go last.
 - **Fail towards the owner.** When something is unclear we ask or hand over. That protects trust and costs some sales; run 1 shows the cost.
 - **SQLite on one machine.** One file gives us transactions across jobs, approvals and promises. A lost disk loses the run, and a second machine cannot take over.

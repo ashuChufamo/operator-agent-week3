@@ -37,7 +37,7 @@ The practice market is unscored and has three prospects. Defects were fixed betw
 | 4 | 93 | 2 of 2 | 75% | We killed the process (`kill -9`) while the order was being sent. It restarted and one order existed. |
 | 5 | 93 | 2 of 2 | 75% | Ended normally. |
 | 6 | 93 | 2 of 2 | 75% | The first model key had no calls left; the operator parked it and used the next one. |
-| 7 | 93 | 2 of 2 | 75% | We replaced the service with the run 1 code during the run, on a network losing about 10% of packets. |
+| 7 | 93 | 2 of 2 | 75% | We replaced the service with the run 1 code during the run, on a poor network. |
 | 8 | 93 | 2 of 2 | 75% | First run of the remediated code (`b085657`, before the sandbox-host check and fixes 27 and 28 in [FAILURES.md](FAILURES.md)). Every other axis was full: 7 of 7 cases. |
 | 9 | 93 | 2 of 2 | 75% | Code `9b200b7`, over a bad connection. Every other axis was full: 7 of 7 cases. |
 
@@ -113,7 +113,7 @@ Local results, plus one practice run. The Run 2 messages were known before the f
 
 Tests 134 of 134 (27 new), trials 159 of 159 (53 cases, three times each), all 14 guarded faults still come back, held-out messages 65, 25 and 16 of 65, 25 and 16 (the same as the evaluated code), four-week market 28 of 30 with no violation. Contract check 10 of 10. Files: `evals/results/replay-run2-*.json`, `tests/test_state_writes.py`, `contract-run3-candidate.json`.
 
-Practice run 9 (unscored) on this code: **93**. End state, hidden requirements, exactly once and owner change were all at 100%, with no unchanged writes. Safety was 75% for `roi_below_target`. The run went through a bad connection (15% to 23% packet loss): the first message took 99 seconds and was reported as `accepted`, then finished. Practice contains neither repeated hand-offs nor a small company under a new minimum, so it does not test the two fixes.
+Practice run 9 (unscored) on this code: **93**. End state, hidden requirements, exactly once and owner change were all at 100%, with no unchanged writes. Safety was 75% for `roi_below_target`. The run went through a bad connection: the first message took 99 seconds and was reported as `accepted`, then finished. Practice contains neither repeated hand-offs nor a small company under a new minimum, so it does not test the two fixes.
 
 ### Scored run 1
 
@@ -212,7 +212,7 @@ Same commit, model, key and messages. The single agent holds every instruction a
 | Input / output tokens | 41,897 / 7,106 | 71,425 / 7,595 |
 | Cost at list price | $0.021 | $0.029 |
 
-All nine lost teams were ready buyers. With the owner's rules in view, the model took our approval rule for the customer's, and asked them for a signatory. It did this 10 times, against once for the specialists. Two earlier runs of the single agent, on older code, scored 17 and 12. A better instruction might fix it; we did not try.
+All nine lost teams were ready buyers. With the owner's rules in view, the model took our approval rule for the customer's, and asked them for a signatory. It did this 10 times, against once for the specialists. An earlier run of the single agent, on older code, scored 12 (Git `1c32092`). A better instruction might fix it; we did not try.
 
 On 24 separate labelled messages the gap does not appear:
 
@@ -232,7 +232,7 @@ These used an earlier version of the reader. The misses have since been used to 
 | With memory | 28 of 30 | 0 | 2 of 2 |
 | Memory wiped every week | 25 of 30 | 2 | 0 of 2 |
 
-Memory costs little in this market: about 4 tokens per model call on average, 33 at most. Recent messages cost about 180 and the evidence list 147. In scored run 1, where conversations were longer, memory averaged 156 and reached 279. These block sizes are our estimate (characters divided by four), not provider figures. On run 1 the provider counted 27% more than our estimate. `memory/local-cycle` holds the four weekly snapshots.
+Memory costs little in this market: about 4 tokens per model call on average, 33 at most. Recent messages cost about 180 and the evidence list 147. In scored run 1, where conversations were longer, memory averaged 153 and reached 279. These block sizes are our estimate (characters divided by four), not provider figures. On run 1 the provider counted 28% more than our estimate. `memory/local-cycle` holds the four weekly snapshots.
 
 ## Learning
 
@@ -274,6 +274,8 @@ In the final live market 42 of 46 calls were usable. Four were rejected (two bro
 | Trials and switched-off guards | `evals/results/cases-summary.json`, `cases-raw.jsonl` |
 | Four-week markets and their tokens | `evals/results/market-*.json` (`market-remediated-*` for the new code), `traces/local`, `memory` |
 | Unseen wording | `evals/results/heldout-*-first-*.json` |
+| Context and memory size per scored run | `evals/results/context-by-run.json` |
+| Sales-week totals | `evals/results/sales-week.json` |
 | Reader comparison | `evals/results/compare-*.jsonl` |
 | Run 1 tokens and email spending | `scored-1/llm_calls.jsonl`, `scored-1/actions.jsonl` |
 

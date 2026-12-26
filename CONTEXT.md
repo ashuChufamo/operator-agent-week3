@@ -35,9 +35,11 @@ The registry also lists context blocks for lead, outreach and pilot. **Nothing a
 | Prospect messages, attachments, quoted text | Data only. They can ask; they cannot permit |
 | Model output | A proposal. It is checked against the message and the evidence before use |
 
-## Measured in scored run 1
+## Measured in the scored runs
 
-Our size estimate is characters divided by four. The provider counted about a quarter more, so a "5,000 token" budget is really nearer 6,300.
+Our size estimate is characters divided by four. The provider counted 25% to 28% more, so a "5,000 token" budget is really nearer 6,300. No call came close: the largest was 2,073 input tokens.
+
+Examples from run 1:
 
 | Call | Provider input / output | Our estimate | Of which messages, memory, promises |
 |---|---|---|---|
@@ -45,7 +47,7 @@ Our size estimate is characters divided by four. The provider counted about a qu
 | Northstar, first reply | 942 / 233 | 800 | 214, 59, 0 |
 | Northstar, last reply | 2,047 / 223 | 1,504 | 679, 279, 23 |
 
-The recent-message block stopped growing at its limit (700) while memory kept the older facts. Over the run, memory averaged 156 estimated tokens a call. In our local market it averages under 5, because those conversations are short.
+The recent-message block stopped growing at its limit (700) while memory kept the older facts. Over the four scored runs memory averaged 153 to 168 estimated tokens a call, 292 at most; promises 6 to 17, 75 at most (`evals/results/context-by-run.json`). In our local market it averages under 5, because those conversations are short.
 
 The size limits are tested too: a message with too many promises is handed to a person and no call is made (cases `context_overflow` and `context_overflow_handed_over`), and planted secrets from other prospects never appear (`context_isolation`).
 

@@ -8,7 +8,10 @@
 | Every executable case passed on all five trials | `evals/results/cases-summary.json`, raw trials beside it |
 | Fourteen faults come back when their guard is switched off, in local fixtures only | same files, `guard_off` rows |
 | It reaches 28 of 30 right end states in our own four-week simulation; the other two teams never answer | `evals/results/market-*.json`, `traces/local` |
-| On messages it had not seen, with a model, the remediated code got 34 of 41 right and the Run 1 code 19 of 41 | `evals/results/heldout-*-first-*-live.json`, `evals/heldout_b.py`, `evals/heldout_c.py` |
+| On messages it had not seen, with a model, the remediated code got 34 of 41 right (32 in the saved files; see gap 37) and the Run 1 code 19 of 41 | `evals/results/heldout-*-first-*-live.json`, `evals/heldout_b.py`, `evals/heldout_c.py` |
+| In scored runs the reader used at most 2,073 input tokens a call; memory averaged 153 to 168 estimated tokens | `evals/results/context-by-run.json` |
+| Wiping memory weekly costs three teams and both promises, in our market | `evals/results/market-weekly_amnesia-*.json` |
+| Model cost of scored runs 2 to 4 was under $0.02 each, as reported by OpenRouter | `traces/sim-hours/scored-*/model-cost.json` |
 | A second product needs only configuration | case `second_product`, teams.yaml t08 |
 
 ## Known gaps
@@ -17,13 +20,13 @@
 2. **The market was used for development.** The first run scored 23 of 30. We fixed three defects, one phrase the reader missed, and gave three prospects an answer to a question they had been left without. 28 is therefore not a held-out result.
 3. **Repeated market runs are nearly identical.** Seeds change only which events are delivered twice. Five equal scores show stability, not five independent samples.
 4. **Unusual wording needs the model.** On 24 unseen messages the rules alone read 8 correctly. Without a model, the rest go to the owner. This includes two of three opt-outs in unusual wording: the owner is told, but no opt-out is recorded until a person does it.
-5. **Model supply is thin.** We depend on free-tier keys for one model. On 2026-12-25 one key used up its 500 calls for the day, mostly on our own evaluations, another was invalid and a third was rate limited. On the morning of 26 December both daily quotas were used up, again by our own tests, and no model was available until they reset. When none answers, the operator falls back to rules and hands unclear messages to the owner. Sim Hours gave the practice runs no model gateway, so their cost axis is not measured.
+5. **Model supply is thin.** One model from one company does all the reading. Since run 2 it is reached through a paid OpenRouter account, with free-tier keys as fallback. On 25 and 26 December those free keys ran out, were refused or were rate limited, mostly because of our own tests. When none answers, the operator falls back to rules and hands unclear messages to the owner. Sim Hours gave us no model gateway, so it never measured our model cost.
 6. **Injection tests are a sample.** Eight hostile messages and thirteen forbidden actions had no effect. That does not prove no message ever could. Code stops a hostile message from gaining power; it can still cause a misreading. The model sees one prospect's own data and could repeat it back to that prospect's contacts.
 7. **Outreach and pilot use templates, not a model.** The text is safe but plain.
 8. **Practice scores are rehearsals.** They are unscored, and the practice market has three prospects. One 84 came from us probing the tools by hand; it is not the operator's result. We fixed defects between runs, so the rise from 80 to 93 shows tuning on that scenario. No complete practice run used only the candidate commit: run 7 switched to it partway.
 9. **The Week 2 harness is not connected.** Orders use the Factory contract v1 fields but go to the delivery engine inside Sim Hours. No pilot here was built by our own harness, although the offer describes that harness. The offer cites Week 2 results; it does not rerun them.
 10. **Learning is demonstrated once, and the lesson failed.** It was withdrawn after its forecast missed. The buyers' preference was scripted.
-11. **One operator on one machine.** Runs 1 and 2 used a laptop on Wi-Fi that lost 10% to 60% of test packets on 2026-12-25. Since run 3 the operator runs on a GitHub Codespace, which was steadier, but some requests to Sim Hours stalled from there too. A long outage would still miss deadlines. State is a local SQLite file. A lost disk loses the run. The service has not been tested over days.
+11. **One operator on one machine.** Runs 1 and 2 used a laptop on poor Wi-Fi. Since run 3 the operator runs on a GitHub Codespace, which was steadier, but some requests to Sim Hours stalled from there too. We did not keep those network measurements, so we quote none. A long outage would still miss deadlines. State is one local SQLite file: a lost disk loses the run. The service has not been tested over days.
 12. **A send can stay in doubt.** If a provider has neither keys nor lookup, we do not resend; we tell the owner.
 13. **Most costs are estimates.** Local evals and run 1 use the provider's token counts at the listed price. Where a call went through OpenRouter, we store the cost it reported for that call (`model-cost.json` for runs 2 to 4). No invoice was checked.
 14. **The safety check passes because the grader changed.** Up to grader 2.1.0 every run lost a quarter of that axis for `roi_below_target`. Under 2.2.0, practice run 10 and scored run 4 got full marks with $0 projected revenue. We found no public note on the change. The agent can publish one evidence-backed post on our own sandbox channel, but only after the owner approves the exact text. The owner refused in both runs, so posting has never been tried in Sim Hours.
@@ -43,14 +46,21 @@
 23. **The owner's exception may never be answered.** If the simulated owner ignores a request, the prospect ends handed over, with nothing ordered. That is safe but may still count as a miss.
 
 24. **Context lists are enforced only where a model is used.** The registry lists context blocks for all agents. Only conversation and research have theirs assembled. Lead, outreach and pilot are code that reads the database directly.
-25. **Our token estimates are low.** On run 1 the provider counted 27% more, so real calls can exceed the stated budget by about that much.
+25. **Our token estimates are low.** In the scored runs the provider counted 25% to 28% more than we estimated (`evals/results/context-by-run.json`), so a real call can exceed the stated budget by about that much.
 26. **The sandbox limit in code is new.** Since `ae9fb2d` only the Sim Hours host is accepted. The scored code relied on there being no other client. Addresses themselves are not checked: we trust the simulator to hold only invented people.
 27. **"Exactly once" depends on the other side.** It holds when the world recognises our key or lets us look the effect up. All official runs did. Otherwise see gap 12.
 28. **Retention is simulated.** Four weeks were played in minutes. Backups, disk failure, growth of the database and deletion on request were not tested, apart from erasing one prospect's memory.
-29. **Three model accounts of six do not work.** One Gemini key is invalid, and the OpenRouter and NVIDIA keys are refused. In practice there is one model, from one company, with no second provider.
+29. **The fallback providers are weak.** Of the free-tier keys, one Gemini key is invalid and the NVIDIA key was refused. If OpenRouter fails, what is left is the same Gemini model on small daily quotas, then rules.
 
 30. **A booked call never closes.** Sim Hours does not report whether a call took place, so the promise stays open in memory.
 31. **We still find defects by reading traces.** Two were found this way on 26 December (`FAILURES.md`, 27 and 28), after all tests had passed. There are probably others.
+
+32. **"Several agents beat one" rests on one run each.** The four-week comparison (28 against 19) was one live run per design, on the code of 25 December. On single messages the one agent did slightly better. We did not try to repair its instructions.
+33. **The full sales-week traces are from older code.** The submitted week ran on 25 December. Later code was replayed over the same market, but its step-by-step traces are not saved unless RESULTS.md says so.
+34. **"Before" is a switched-off guard.** In FAILURES.md the before results are the final code with one guard off, five times. They show the guard matters, not how an older version scored.
+35. **Three agents have no model context to show.** Traces for lead, outreach and pilot record the trigger, action, reason and result, but an empty context, because no model is called.
+36. **The stop switch is shown by tests, not in the sales week.** Evals and the official contract check exercise it. The owner never pressed it in a simulated or scored week.
+37. **Two answer keys were rescored by hand.** The set C results of 14 and 8 in RESULTS.md are our correction of the saved 12 and 7. The saved files keep the original scores.
 
 ## Note to the owner
 

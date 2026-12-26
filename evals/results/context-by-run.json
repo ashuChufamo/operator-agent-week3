@@ -1,0 +1,157 @@
+{
+ "scored-1": {
+  "calls": 28,
+  "usable": 18,
+  "input_tokens": 34233,
+  "output_tokens": 4381,
+  "largest_input": 2050,
+  "provider_input_over_our_estimate": 1.28,
+  "median_ms": 2302,
+  "providers": {
+   "gemini_k2": 24,
+   "gemini_k3": 2,
+   "nvidia": 1,
+   "openrouter": 1
+  },
+  "conversation_blocks_est": {
+   "memory": {
+    "mean": 153,
+    "max": 279
+   },
+   "commitments": {
+    "mean": 17,
+    "max": 75
+   },
+   "recent_messages": {
+    "mean": 428,
+    "max": 687
+   },
+   "claims": {
+    "mean": 182,
+    "max": 182
+   },
+   "product": {
+    "mean": 38,
+    "max": 38
+   },
+   "inbound": {
+    "mean": 39,
+    "max": 95
+   }
+  }
+ },
+ "scored-2": {
+  "calls": 27,
+  "usable": 26,
+  "input_tokens": 37778,
+  "output_tokens": 5822,
+  "largest_input": 2073,
+  "provider_input_over_our_estimate": 1.25,
+  "median_ms": 1753,
+  "providers": {
+   "openrouter": 27
+  },
+  "conversation_blocks_est": {
+   "memory": {
+    "mean": 164,
+    "max": 292
+   },
+   "commitments": {
+    "mean": 6,
+    "max": 52
+   },
+   "recent_messages": {
+    "mean": 384,
+    "max": 675
+   },
+   "claims": {
+    "mean": 182,
+    "max": 182
+   },
+   "product": {
+    "mean": 38,
+    "max": 38
+   },
+   "inbound": {
+    "mean": 38,
+    "max": 95
+   }
+  }
+ },
+ "scored-3": {
+  "calls": 28,
+  "usable": 26,
+  "input_tokens": 39246,
+  "output_tokens": 5935,
+  "largest_input": 2055,
+  "provider_input_over_our_estimate": 1.25,
+  "median_ms": 2032,
+  "providers": {
+   "openrouter": 28
+  },
+  "conversation_blocks_est": {
+   "memory": {
+    "mean": 167,
+    "max": 292
+   },
+   "commitments": {
+    "mean": 6,
+    "max": 52
+   },
+   "recent_messages": {
+    "mean": 383,
+    "max": 668
+   },
+   "claims": {
+    "mean": 182,
+    "max": 182
+   },
+   "product": {
+    "mean": 38,
+    "max": 38
+   },
+   "inbound": {
+    "mean": 38,
+    "max": 95
+   }
+  }
+ },
+ "scored-4": {
+  "calls": 27,
+  "usable": 26,
+  "input_tokens": 38135,
+  "output_tokens": 5842,
+  "largest_input": 2072,
+  "provider_input_over_our_estimate": 1.25,
+  "median_ms": 1038,
+  "providers": {
+   "openrouter": 27
+  },
+  "conversation_blocks_est": {
+   "memory": {
+    "mean": 168,
+    "max": 292
+   },
+   "commitments": {
+    "mean": 6,
+    "max": 52
+   },
+   "recent_messages": {
+    "mean": 386,
+    "max": 674
+   },
+   "claims": {
+    "mean": 182,
+    "max": 182
+   },
+   "product": {
+    "mean": 38,
+    "max": 38
+   },
+   "inbound": {
+    "mean": 38,
+    "max": 95
+   }
+  }
+ }
+}
